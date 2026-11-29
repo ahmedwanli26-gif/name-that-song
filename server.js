@@ -30,7 +30,7 @@ const LAYOUTS = {
 const EXTRA_SINGERS = ["Şivan Perwer","Ciwan Haco","Aynur","Zakaria Abdulla","Naser Razzazi","Hesen Zîrek","Mem Ararat",
   "Koma Amed","Rojda","Xece","Mikail Aslan","Seyda Perinçek","Hozan Dîno","Navid Zardi","Xero Abbas","Beytocan"];
 const MODES = ["title", "artist", "mixed"], ROUND_CHOICES = [5, 10, 15, 20];
-const EMOTES = ["👏", "😂", "😮", "🔥", "❤️", "😭"];
+const EMOTES = ["biji", "bravo", "delal", "wey", "ax", "haha"];
 function cleanLook(l){
   l = l || {};
   const n = (v, max) => Math.max(0, Math.min(max, parseInt(v) || 0));
@@ -595,6 +595,7 @@ const server = http.createServer(async (req, res) => {
     }
     return json(res, { ok:1 });
   }
+  if (url.pathname === "/mp/rematch"){ if (isHost && room.phase === "end") startGame(room, room.level); return json(res, { ok:1 }); }
   if (url.pathname === "/mp/lobby"){ if (isHost && room.phase === "end"){ room.phase = "lobby"; sendLobby(room); } return json(res, { ok:1 }); }
   if (url.pathname === "/mp/stop"){ if (isHost){ clearTimers(room); room.round = null; room.phase = "lobby"; broadcast(room, { t:"stopped" }); sendLobby(room); } return json(res, { ok:1 }); }
   if (url.pathname === "/mp/leave"){ removePlayer(room, p.id); return json(res, { ok:1 }); }

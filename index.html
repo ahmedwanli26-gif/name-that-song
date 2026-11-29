@@ -73,7 +73,7 @@
   .levels button.on[data-g]{background:#c8323a;border-color:#c8323a;color:#fff}
   .kick{width:auto;padding:2px 10px;font-size:14px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--muted);margin-inline-start:8px}
   .emotes{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
-  .emotes button{width:auto;padding:6px 10px;font-size:22px;border-radius:999px;background:rgba(10,30,45,.55);line-height:1}
+  .emotes button{width:auto;padding:7px 11px;font-size:14px;font-weight:700;border-radius:999px;background:rgba(10,30,45,.6);line-height:1.1}
   .or-line{text-align:center;color:var(--muted) !important;margin:14px 0 0 !important}
   .code-input{text-align:center;letter-spacing:10px;text-transform:uppercase;font-size:28px !important;font-weight:800}
   .room-card{text-align:center}
@@ -118,6 +118,11 @@
   .reveal .big{font-size:22px;font-weight:800}
   .reveal .song{font-size:14px;opacity:.92;margin-top:3px}
   .reveal .ctrl{font-size:12px;opacity:.75;margin-top:3px}
+  .reveal a{pointer-events:auto;color:#ffd76a;font-weight:700;text-decoration:none}
+  .reveal .learn{font-size:13px}
+  #e-songs a{color:var(--sun);text-decoration:none;font-size:18px;padding:0 4px}
+  #e-songs span:nth-child(2){flex:1;min-width:0}
+  #podium{display:block;margin:0 auto;width:320px;height:240px;max-width:100%}
   .name-note{color:#ffb347;font-size:13px;margin:6px 0 0}
   .pop{animation:pop .35s ease}
   @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -232,8 +237,8 @@
     <div class="bottom">
       <div class="reveal" id="reveal"></div>
       <div class="emotes" id="emotes" style="display:none">
-        <button data-e="👏">👏</button><button data-e="😂">😂</button><button data-e="😮">😮</button>
-        <button data-e="🔥">🔥</button><button data-e="❤️">❤️</button><button data-e="😭">😭</button>
+        <button data-e="biji">Bijî! 🎉</button><button data-e="bravo">Bravo 👏</button><button data-e="delal">Delal 😍</button>
+        <button data-e="wey">Wey! 😮</button><button data-e="ax">Ax! 😩</button><button data-e="haha">Haha 😂</button>
       </div>
       <div class="row2">
         <button class="btn" id="b-replay" data-t="replay"></button>
@@ -295,13 +300,17 @@
   <!-- END -->
   <section class="screen" id="s-end">
     <h1 data-t="done"></h1>
+    <canvas id="podium" width="320" height="240"></canvas>
     <div class="score-big" id="e-score">0</div>
     <div class="score-lbl" id="e-lbl"></div>
     <div class="card list" id="e-board"></div>
     <div class="stack">
       <button class="btn primary" id="b-again" data-t="again"></button>
+      <p class="level-info" id="e-wait" data-t="waitHost" style="display:none"></p>
+      <button class="btn" id="b-room" data-t="backRoom" style="display:none;background:#2c4d7a"></button>
       <button class="btn ghost" id="b-home" data-t="home"></button>
     </div>
+    <div class="card" id="e-songs-card" style="margin-top:14px"><h3 data-t="songsHeard"></h3><div class="list" id="e-songs"></div></div>
   </section>
 </div>
 
@@ -388,7 +397,8 @@
       gotRight:"{c} of {n} players got it right",
       done:"Done!", endLbl:"points · {c}/{n} right · best streak {b}",
       rank:"You came #{r} of {n}", you:"You",
-      again:"Play again", home:"Back to start"
+      again:"Play again", home:"Back to start", rematch:"🔁 Rematch", backRoom:"Back to room", waitHost:"Waiting for the host to start a rematch…",
+      songsHeard:"🎶 Songs in this game", classic:"Classic", modern:"Modern", typeM:"male singer", typeF:"female singer", typeG:"band"
     },
     kmr: {
       title:'Navê <span class="sun">Stranê?</span>',
@@ -435,7 +445,8 @@
       gotRight:"{c} ji {n} lîstikvanan rast zanîn",
       done:"Qediya!", endLbl:"xal · {c}/{n} rast · rêza herî dirêj {b}",
       rank:"Tu bûyî #{r} ji {n}", you:"Tu",
-      again:"Dîsa bilîze", home:"Vegere destpêkê"
+      again:"Dîsa bilîze", home:"Vegere destpêkê", rematch:"🔁 Dîsa", backRoom:"Vegere odeyê", waitHost:"Li benda mazûvan e ku dîsa dest pê bike…",
+      songsHeard:"🎶 Stranên vê lîstikê", classic:"Klasîk", modern:"Nûjen", typeM:"stranbêjê mêr", typeF:"stranbêja jin", typeG:"kom"
     },
     ckb: {
       title:'ناوی <span class="sun">گۆرانییەکە؟</span>',
@@ -482,7 +493,8 @@
       gotRight:"{c} لە {n} یاریزان ڕاستیان زانی",
       done:"تەواو!", endLbl:"خاڵ · {c}/{n} ڕاست · درێژترین زنجیرە {b}",
       rank:"تۆ بوویت بە #{r} لە {n}", you:"تۆ",
-      again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا"
+      again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا", rematch:"🔁 دووبارە", backRoom:"گەڕانەوە بۆ ژوور", waitHost:"چاوەڕێی خانەخوێ دەکرێت بۆ دووبارەکردنەوە…",
+      songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
     }
   };
   let lang = "ckb";
@@ -1046,7 +1058,7 @@
       marker = { ring, arrow };
     }
     root.scale.setScalar(1.55); if (isPlayer) grp.scale.setScalar(1.08);
-    return { root, grp, legs, knees, arms, head, mats, tag, tagMat, name, isPlayer, marker, hanky,
+    return { root, grp, legs, knees, arms, head, mats, tag, tagMat, name, isPlayer, marker, hanky, look,
              x:0, z:0, y:0, vy:0, face:Math.PI, walk:0, target:null, frozen:false, happy:0, score:0, pad:-1 };
   }
   // your own character (saved on this phone)
@@ -1990,7 +2002,9 @@
     c.arms[0].rotation.z = -0.15; c.arms[1].rotation.z = 0.15; c.arms[0].rotation.x = -sw; c.arms[1].rotation.x = sw;
     c.grp.position.y = c.y + (c.walk ? Math.abs(Math.sin(c.walk))*0.06 : Math.sin(now*2 + c.x)*0.015);
   }
-  if (isOwner) window.__danceTest = () => { if (scene3d) scene3d.chars.forEach(c => c.happy = 20); };   // laptop-only test helper
+  if (isOwner){ window.__danceTest = () => { if (scene3d) scene3d.chars.forEach(c => c.happy = 20); };   // laptop-only test helpers
+                window.__endTest = () => { if (game){ scene3d.bots.forEach((b,i) => b.score = 900 - i*80); game.score = 760; endGame(); } };
+                window.__emoteTest = e => showEmote(scene3d && scene3d.player, e); }
   function separate(chars){
     for (let i=0;i<chars.length;i++){
       const a = chars[i];
@@ -2304,6 +2318,8 @@
     $("e-board").innerHTML = `<div><b>${t("rank", {r:rank, n:ranked.length})}</b></div>` +
       ranked.map((c,i) => `<div class="${c.isPlayer?"me":""}"><span>#${i+1}</span><span>${esc(c.isPlayer ? t("you") : c.name)}</span><span>${c.score}</span></div>`).join("");
     show("s-end");
+    endButtons(); songsList();
+    showPodium(ranked.slice(0, 3).map(c => ({ look:c.look, name:c.isPlayer ? t("you") : c.name, me:c.isPlayer })));
   }
 
   // =====================================================================
@@ -2510,18 +2526,24 @@
   renderLook();
   // ----- emotes -----
   const emoteTex = {};
+  const EMOTE_TXT = { biji:"Bijî! 🎉", bravo:"Bravo 👏", delal:"Delal 😍", wey:"Wey! 😮", ax:"Ax! 😩", haha:"Haha 😂" };
   function showEmote(ch, e){
     if (!ch || !window.THREE) return;
     if (!emoteTex[e]){
-      const c = document.createElement("canvas"); c.width = c.height = 128;
-      const g = c.getContext("2d"); g.font = "96px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
-      g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, 64, 72);
+      // a speech bubble with a Kurdish word
+      const c = document.createElement("canvas"); c.width = 320; c.height = 120;
+      const g = c.getContext("2d");
+      g.fillStyle = "#ffffff"; g.strokeStyle = "#e9b949"; g.lineWidth = 6;
+      g.beginPath(); g.roundRect ? g.roundRect(8, 8, 304, 84, 40) : g.rect(8, 8, 304, 84); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(140, 90); g.lineTo(160, 114); g.lineTo(178, 90); g.fill();
+      g.fillStyle = "#1a1a1a"; g.font = "800 44px 'Segoe UI','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(EMOTE_TXT[e] || e, 160, 52, 290);
       emoteTex[e] = new THREE.CanvasTexture(c);
     }
     if (ch.emote){ ch.root.remove(ch.emote); }
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:emoteTex[e], depthWrite:false }));
-    sp.position.y = 3.35; sp.scale.set(0.2, 0.2, 1); ch.root.add(sp); ch.emote = sp;
-    let k = 0; const grow = setInterval(() => { k++; const s2 = Math.min(1.05, 0.2 + k*0.12); sp.scale.set(s2, s2, 1); if (k > 8) clearInterval(grow); }, 30);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:emoteTex[e], depthWrite:false, depthTest:false }));
+    sp.renderOrder = 25; sp.position.y = 3.75; sp.scale.set(0.2, 0.08, 1); ch.root.add(sp); ch.emote = sp;
+    let k = 0; const grow = setInterval(() => { k++; const s2 = Math.min(1, 0.2 + k*0.12); sp.scale.set(s2*2.6, s2*0.98, 1); if (k > 8) clearInterval(grow); }, 30);
     setTimeout(() => { if (ch.emote === sp){ ch.root.remove(sp); ch.emote = null; } }, 2200);
   }
   document.querySelectorAll("#emotes button").forEach(b => b.onclick = () => {
@@ -2713,6 +2735,7 @@
     revealVisuals(m.right, ch => ch === S.player ? res.pad : ((m.results[ch.mpId] || {}).pad ?? -1));
     game.score = res.score; game.streak = res.streak;
     if (res.ok) game.correct++;
+    game.log = game.log || []; game.log.push({ ok:!!res.ok, artist:c.song.artist, title:c.song.title });
     game.best = Math.max(game.best, game.streak);
     const all = Object.values(m.results), nRight = all.filter(x => x.ok).length;
     const head = res.pad === -1 ? t("timeup") : res.ok ? t("correct", { p:res.pts }) : t("wrong");
@@ -2744,14 +2767,75 @@
     $("e-board").innerHTML = `<div><b>${t("rank", { r:rank || "-", n:m.ranking.length })}</b></div>` +
       m.ranking.map((x,i) => `<div class="${x.id === mp.id ? "me" : ""}"><span>${["🥇","🥈","🥉"][i] || "#" + (i+1)}</span><span>${esc(x.id === mp.id ? t("you") : x.name)}</span><span>${x.score}</span></div>`).join("");
     show("s-end");
+    endButtons(); songsList();
+    showPodium(m.ranking.slice(0, 3).map(x => {
+      let look = null;
+      if (x.id === mp.id) look = lookToChar(myLook);
+      else { const r = remotes.get(x.id); if (r && r.look) look = r.look; else { try { const lk = JSON.parse((mp.looks || {})[x.id] || "null"); if (lk) look = lookToChar(lk); } catch(_){} } }
+      return { look, name:x.id === mp.id ? t("you") : x.name, me:x.id === mp.id };
+    }));
   }
 
+  // ----- podium: the top three stand on gold / silver / bronze blocks and dance govend -----
+  let pod = null;
+  function showPodium(top){
+    const cv = $("podium"); if (!cv || !window.THREE) return;
+    if (!pod){
+      try {
+        const r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); r.setPixelRatio(Math.min(2, window.devicePixelRatio||1)); r.setSize(320, 240, false);
+        const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 0.95));
+        const d = new THREE.DirectionalLight(0xffffff, 0.6); d.position.set(-4, 8, 8); sc.add(d);
+        const cam = new THREE.PerspectiveCamera(34, 320/240, 0.1, 80); cam.position.set(0, 3.6, 13.5); cam.lookAt(0, 2.5, 0);
+        const spots = [[-2.6, 1.0, 0xc4cad4, "2"], [0, 1.6, 0xe9b949, "1"], [2.6, 0.6, 0xc98a4a, "3"]].map(([x, h, col, num]) => {
+          const c2 = document.createElement("canvas"); c2.width = c2.height = 128; const g = c2.getContext("2d");
+          g.fillStyle = "#" + col.toString(16).padStart(6, "0"); g.fillRect(0,0,128,128);
+          g.fillStyle = "rgba(0,0,0,.45)"; g.font = "900 90px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(num, 64, 70);
+          const side = new THREE.MeshLambertMaterial({ color:col }), front = new THREE.MeshLambertMaterial({ map:new THREE.CanvasTexture(c2) });
+          const blk = new THREE.Mesh(new THREE.BoxGeometry(2.4, h, 2), [side, side, side, side, front, side]);
+          blk.position.set(x, h/2, 0); sc.add(blk);
+          const stand = new THREE.Group(); stand.position.set(x, h, 0); sc.add(stand);
+          return stand;
+        });
+        pod = { r, sc, cam, spots, chars:[], last:performance.now() };
+        const loop = () => {
+          requestAnimationFrame(loop);
+          if (!cv.offsetParent || !pod.chars.length) return;
+          const now = performance.now(), dt = Math.min(0.05, (now - pod.last)/1000); pod.last = now;
+          pod.chars.forEach(c => { c.happy = 99; animateChar(c, dt, now/1000); c.root.position.set(0, 0, 0); });
+          pod.r.render(pod.sc, pod.cam);
+        };
+        loop();
+      } catch(_){ return; }
+    }
+    pod.chars.forEach(c => c.root.parent && c.root.parent.remove(c.root));
+    pod.chars = [];
+    [1, 0, 2].forEach((rank, slot) => {
+      const e = top[rank]; if (!e || !e.look) return;
+      const c = makeChar(e.look, e.name, !!e.me, true);
+      c.face = 0; c.x = 0; c.z = 0; c.root.scale.setScalar(1.1);
+      pod.spots[slot].add(c.root); pod.chars.push(c);
+    });
+  }
   function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+  function songsList(){
+    const log = (game && game.log) || [];
+    $("e-songs-card").style.display = log.length ? "" : "none";
+    $("e-songs").innerHTML = log.map(x => `<div><span>${x.ok ? "✅" : "❌"}</span><span>${esc(x.title)} — ${esc(x.artist)}</span></div>`).join("");
+  }
 
   $("b-play").onclick = () => startGame();
   $("b-replay").onclick = () => { if (game && game.cur && game.cur.phase === "choose" && L.replay) playClip(game.cur.song, game.cur.startAt); };
   $("b-next").onclick = () => { stopAudio(); game.i++; game.i < game.songs.length ? nextRound() : endGame(); };
-  $("b-again").onclick = () => { if (mp){ mpPost("/mp/lobby"); show("s-lobby"); mpView(); } else startGame(pool); };
+  $("b-again").onclick = () => { if (mp){ if (mp.hostId === mp.id) mpPost("/mp/rematch"); } else startGame(pool); };
+  $("b-room").onclick = () => { if (!mp) return; mpPost("/mp/lobby"); show("s-lobby"); mpView(); };
+  // end-screen buttons: solo = play again; online host = rematch + back to room; online guest = wait for the host
+  function endButtons(){
+    const host = mp && mp.hostId === mp.id;
+    $("b-again").style.display = !mp || host ? "" : "none";
+    $("b-again").textContent = t(mp ? "rematch" : "again");
+    $("b-room").style.display = mp ? "" : "none";
+    $("e-wait").style.display = mp && !host ? "" : "none";
+  }
   $("b-home").onclick = () => { stopAudio(); if (mp) mpLeave(); show("s-start"); };
   function showLevel(){
     document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("on", b.dataset.level === level));
