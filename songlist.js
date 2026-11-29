@@ -1,13 +1,8 @@
-// STARTER SONG LIST
-// One song per line:  Singer - Song
-// The game finds each song's official 30-second preview online (Deezer / Apple Music).
-// You can edit this file in Notepad, or just use the "Songs by name" box in the game.
+// SONG LIST - managed from the admin page (/admin). You can also edit it by hand.
+// One song per line:  Singer - Song   (add  | Album  to pick an exact version)
 // Lines starting with # are ignored.
-// To pick an exact version, add the album after a |   e.g.  Xero Abbas - Axîn | Axîn
-// Live / acoustic versions are skipped automatically unless you write "live" yourself.
 
 window.SONG_LIST = `
-# --- your songs ---
 Yahhya - Ji Bîr Bik
 Koma Wetan - Sînê
 Koma Çiya - Gula Min
@@ -33,7 +28,6 @@ Hejar Seyda - Were Yara Min
 Çar Newa - Ez Şivanim
 Mehmet Atlı - Dengê Dilê Min
 Koma Nurhak - Lo Berde
-# --- starter songs ---
 Şivan Perwer - Xeydokê
 Şivan Perwer - Delalê
 Şivan Perwer - Xezal
@@ -64,7 +58,6 @@ Navid Zardi - KURDA
 Mem Ararat - Xaçirêk
 Hozan Serhad - Payîze
 Xero Abbas - Westîyabû
-# --- more songs (picked together) ---
 Şivan Perwer - Keça Kurda
 Şivan Perwer - Kî ne Em?
 Şivan Perwer - Ziman
@@ -107,7 +100,6 @@ Mehmet Atlı - No Çi Halo
 Nizamettin Ariç - Lorkê Lorkê
 Ferhat Tunç - Qurbana Çavên Te
 Koma Berxwedan - Kurdistan
-# --- more Ciwan Haco ---
 Ciwan Haco - Pir Xweş E
 Ciwan Haco - Esmer
 Ciwan Haco - Sira Sibê
@@ -124,7 +116,6 @@ Ciwan Haco - Çavreş
 Ciwan Haco - Nexta Nazê
 Ciwan Haco - Bilûra Min
 Ciwan Haco - Em Kurdin
-# --- popular but less famous ---
 Mikail Aslan - Le Le Yare
 Mikail Aslan - Bimire Esqê Mi
 Mikail Aslan - Dilo Dilo
