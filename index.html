@@ -56,6 +56,8 @@
     border-radius:999px;padding:6px 10px;font-size:14px;animation:pulse 1.2s ease-in-out infinite}
   .levels button.on[data-mode]{background:#7a5cff;border-color:#7a5cff;color:#fff}
   .levels button.on[data-rounds]{background:#2c6fd6;border-color:#2c6fd6;color:#fff}
+  .levels button.on[data-world=ocean]{background:#1e8fc4;border-color:#1e8fc4;color:#fff}
+  .levels button.on[data-world=newroz]{background:#e0611f;border-color:#e0611f;color:#fff}
   .pl-select{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#0b100d;color:var(--text);border:1px solid var(--line);font:inherit;font-size:16px}
   .mini-lbl{color:var(--muted) !important;font-size:13px !important;margin:12px 0 6px !important}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
@@ -88,6 +90,7 @@
   .langs button.on{background:var(--sun);border-color:var(--sun);color:#1a1a1a}
 
   /* ---------- 3D game screen ---------- */
+  body.theme-newroz #s-game{background:#0b0d26 !important}
   #s-game{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);
     padding:0;background:#3fd0e8;overflow:hidden}
   #s-game.on{display:block}
@@ -168,6 +171,10 @@
         <button data-mode="mixed" data-t="modeMixed"></button>
       </div>
       <select class="pl-select" id="playlist" aria-label="Playlist"></select>
+      <div class="levels worlds" id="worlds" style="margin-top:8px">
+        <button data-world="ocean" data-t="worldOcean"></button>
+        <button data-world="newroz" data-t="worldNewroz"></button>
+      </div>
       <button class="btn primary" id="b-play" data-t="play" disabled></button>
       <label class="btn owner-only" for="f-songs" data-t="add"></label>
       <input type="file" id="f-songs" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple>
@@ -247,6 +254,11 @@
           <button data-mode="title" data-t="modeTitle"></button>
           <button data-mode="artist" data-t="modeArtist"></button>
           <button data-mode="mixed" data-t="modeMixed"></button>
+        </div>
+        <p class="mini-lbl" data-t="worldLbl"></p>
+        <div class="levels worlds" id="mp-worlds">
+          <button data-world="ocean" data-t="worldOcean"></button>
+          <button data-world="newroz" data-t="worldNewroz"></button>
         </div>
         <p class="mini-lbl" data-t="playlist"></p>
         <select class="pl-select" id="mp-playlist"></select>
@@ -340,7 +352,8 @@
       rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Hat",
       playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers",
       plMale:"👨 Male singers", plBand:"🎸 Bands", plOnly:"🎤 Only {x}",
-      kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l} · {p}",
+      worldLbl:"World", worldOcean:"🌊 Ocean", worldNewroz:"🔥 Newroz night",
+      kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l} · {p} · {w}",
       mpBtn:"👨‍👩‍👧 Play with friends & family",
       mpNeedServer:"To play with family on different phones, open the game's online link (or double-click \"PLAY ON PHONES.bat\" on the laptop).",
       mpTitle:"Play together", mpSub:"Create a room and share the code, or join someone else's room with their code.",
@@ -386,7 +399,8 @@
       rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum",
       playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin",
       plMale:"👨 Stranbêjên mêr", plBand:"🎸 Kom", plOnly:"🎤 Tenê {x}",
-      kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l} · {p}",
+      worldLbl:"Cîhan", worldOcean:"🌊 Derya", worldNewroz:"🔥 Şeva Newrozê",
+      kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l} · {p} · {w}",
       mpBtn:"👨‍👩‍👧 Bi heval û malbatê re bilîze",
       mpNeedServer:"Ji bo ku bi malbatê re li ser telefonên cuda bilîzî: li ser laptopê du caran li \"PLAY ON PHONES.bat\" bitikîne û navnîşana ku nîşan dide veke.",
       mpTitle:"Bi hev re bilîzin", mpSub:"Odeyekê ava bike û kodê parve bike, an jî bi koda kesekî din tevlî odeya wî bibe.",
@@ -432,7 +446,8 @@
       rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو",
       playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان",
       plMale:"👨 گۆرانیبێژە پیاوەکان", plBand:"🎸 گرووپەکان", plOnly:"🎤 تەنها {x}",
-      kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l} · {p}",
+      worldLbl:"جیهان", worldOcean:"🌊 دەریا", worldNewroz:"🔥 شەوی نەورۆز",
+      kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l} · {p} · {w}",
       mpBtn:"👨‍👩‍👧 لەگەڵ هاوڕێ و خێزان یاری بکە",
       mpNeedServer:"بۆ یاریکردن لەگەڵ خێزان لەسەر چەند مۆبایلێک: لەسەر لاپتۆپەکە دووجار کرتە لە «PLAY ON PHONES.bat» بکە و ئەو ناونیشانەی پیشانی دەدات بکەرەوە.",
       mpTitle:"پێکەوە یاری بکەن", mpSub:"ژوورێک دروست بکە و کۆدەکە بڵاو بکەرەوە، یان بە کۆدی کەسێکی تر بچۆ ناو ژوورەکەی.",
@@ -853,7 +868,7 @@
     scene.fog = new THREE.Fog(0x3fd0e8, 70, 160);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x7fd6e6, 0.85));
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x7fd6e6, 0.85); scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-6,14,10); scene.add(sun);
 
     const wtex = waterTexture();
@@ -896,10 +911,193 @@
     const confMats = [0xe2342d,0xf6c026,0x1f9d55,0xffffff,0x3f5fe0,0xff7aa8].map(c => new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide}));
 
     scene3d = { renderer, scene, camera, water, wtex, board, bc, btex, pads, player, bots, chars, ices, confetti:[], confGeo, confMats,
+      hemi, sun, plat, rim, fx:null,
       youTag(){ const pl = scene3d.player; pl.tagMat.map = tagTexture(t("you"), "#7CFF9B", "#1a1a1a"); pl.tagMat.needsUpdate = true; } };
+    scene3d.defaults = { bg:scene.background.clone(), fog:scene.fog, hemiC:hemi.color.clone(), hemiG:hemi.groundColor.clone(), hemiI:hemi.intensity,
+      sunC:sun.color.clone(), sunI:sun.intensity, sunP:sun.position.clone(), platM:plat.material, rimM:rim.material };
+    scene3d.world = "ocean";
+    applyWorld(world);
     resize3d();
     window.addEventListener("resize", resize3d);
     return scene3d;
+  }
+
+  // =====================================================================
+  //  THEMES
+  // =====================================================================
+  const WORLDS = ["ocean", "newroz"];
+  let world = "ocean";
+  try { const v = localStorage.getItem("wsi-world"); if (WORLDS.includes(v)) world = v; } catch(_){}
+  { const q = (new URLSearchParams(location.search).get("theme") || "").toLowerCase(); if (WORLDS.includes(q)) world = q; }
+  // switch the 3D world (removes the old one, builds the new one)
+  function applyWorld(w){
+    const S = scene3d; if (!S) return;
+    w = WORLDS.includes(w) ? w : "ocean";
+    if (S.world === w) return;
+    if (S.worldGroup){ S.scene.remove(S.worldGroup); S.worldGroup = null; }
+    S.fx = null; document.body.classList.remove("theme-newroz");
+    const D = S.defaults;
+    S.scene.background = D.bg.clone(); S.scene.fog = D.fog; S.water.visible = true;
+    S.hemi.color.copy(D.hemiC); S.hemi.groundColor.copy(D.hemiG); S.hemi.intensity = D.hemiI;
+    S.sun.color.copy(D.sunC); S.sun.intensity = D.sunI; S.sun.position.copy(D.sunP);
+    S.plat.material = D.platM; S.rim.material = D.rimM;
+    if (w === "newroz") buildNewroz(S);
+    S.world = w;
+  }
+
+  function glowTexture(inner, outer){
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0, inner); gr.addColorStop(0.35, outer); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0,0,128,128);
+    return new THREE.CanvasTexture(c);
+  }
+  function stoneTexture(){
+    const N = 512, c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d"), R = rng(21);
+    g.fillStyle = "#2a2420"; g.fillRect(0,0,N,N);                 // grout
+    // irregular flagstones in staggered rows
+    for (let y = 0; y < N; y += 46){
+      let x = -R()*40;
+      while (x < N){
+        const w = 40 + R()*50, h = 40 + R()*6, sh = 70 + R()*40;
+        g.fillStyle = `rgb(${sh+34},${sh+16},${sh-4})`;
+        g.beginPath(); g.roundRect ? g.roundRect(x+3, y+3, w-6, h-6, 8) : g.rect(x+3, y+3, w-6, h-6); g.fill();
+        // worn spots
+        for (let k=0;k<6;k++){ g.fillStyle = `rgba(0,0,0,${0.05+R()*0.08})`; g.beginPath(); g.arc(x+R()*w, y+R()*h, 2+R()*7, 0, 7); g.fill(); }
+        x += w;
+      }
+    }
+    const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2.2, 2.2);
+    return tex;
+  }
+
+  // ----- Newroz night: stone square, two bonfires with sparks, lanterns, stars, mountains -----
+  function buildNewroz(S){
+    const { scene } = S;
+    const G = new THREE.Group(); scene.add(G); S.worldGroup = G;
+    document.body.classList.add("theme-newroz");
+    scene.background = new THREE.Color(0x0b0d26);
+    scene.fog = new THREE.Fog(0x0b0d26, 60, 150);
+    S.water.visible = false;
+    S.hemi.color.setHex(0x7d86c8); S.hemi.groundColor.setHex(0x2a1f18); S.hemi.intensity = 0.55;
+    S.sun.color.setHex(0x9fb0ff); S.sun.intensity = 0.35; S.sun.position.set(-20, 30, -10);
+
+    // ground + distant mountains
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color:0x15122b }));
+    ground.rotation.x = -Math.PI/2; ground.position.y = -1.4; G.add(ground);
+    const mR = rng(4), mtnMat = new THREE.MeshLambertMaterial({ color:0x2c2558, flatShading:true }), capMat = new THREE.MeshLambertMaterial({ color:0x8c91b8, flatShading:true });
+    for (let i=0;i<22;i++){
+      const a = Math.PI*0.95 + (i/21)*Math.PI*1.1 + (mR()-0.5)*0.12, d = 44 + mR()*20, h = 14 + mR()*22, r = 8 + mR()*10;
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6 + (mR()*3|0)), mtnMat);
+      m.position.set(Math.cos(a)*d, -1.4 + h/2, Math.sin(a)*d); m.rotation.y = mR()*3; G.add(m);
+      if (h > 26){ const cap = new THREE.Mesh(new THREE.ConeGeometry(r*0.28, h*0.28, 6), capMat); cap.position.set(m.position.x, -1.4 + h - h*0.14, m.position.z); cap.rotation.y = m.rotation.y; G.add(cap); }
+    }
+
+    // stars + moon
+    const starGeo = new THREE.BufferGeometry(), sp = [], sR = rng(8);
+    for (let i=0;i<700;i++){
+      const th = sR()*Math.PI*2, ph = sR()*Math.PI*0.42, rr = 140;
+      sp.push(Math.cos(th)*Math.sin(ph)*rr, 12 + Math.cos(ph)*rr*0.7, Math.sin(th)*Math.sin(ph)*rr - 30);
+    }
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color:0xffffff, size:1.6, sizeAttenuation:false, fog:false, transparent:true, opacity:0.9 }));
+    G.add(stars);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.MeshBasicMaterial({ color:0xf3ecd2, fog:false }));
+    moon.position.set(-55, 48, -110); G.add(moon);
+    const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture("rgba(255,245,210,0.55)", "rgba(180,190,255,0.12)"), blending:THREE.AdditiveBlending, depthWrite:false, fog:false }));
+    moonGlow.scale.set(40, 40, 1); moonGlow.position.copy(moon.position); G.add(moonGlow);
+
+    // stone square
+    S.plat.material = [ new THREE.MeshLambertMaterial({ color:0x4a3d33 }), new THREE.MeshLambertMaterial({ map:stoneTexture() }), new THREE.MeshLambertMaterial({ color:0x3a2f27 }) ];
+    S.rim.material = new THREE.MeshLambertMaterial({ color:0x2e2620 });
+
+    // two bonfires at the back corners
+    const fires = [];
+    const glowTex = glowTexture("rgba(255,200,90,0.95)", "rgba(255,90,20,0.35)");
+    [[-6.6, -6.6], [6.6, -6.6]].forEach(([x, z]) => {
+      const f = new THREE.Group(); f.position.set(x, 0, z); f.scale.setScalar(1.35); G.add(f);
+      // stone ring + logs
+      for (let k=0;k<9;k++){ const a = k/9*Math.PI*2, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), new THREE.MeshLambertMaterial({ color:0x5b5550 })); st.position.set(Math.cos(a)*0.95, 0.15, Math.sin(a)*0.95); f.add(st); }
+      for (let k=0;k<4;k++){ const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), new THREE.MeshLambertMaterial({ color:0x4a2a14 })); lg.rotation.z = Math.PI/2.6; lg.rotation.y = k*Math.PI/4; lg.position.y = 0.35; f.add(lg); }
+      // flames (additive cones)
+      const flames = [[0xff4a12, 0.75, 2.6], [0xff8a22, 0.55, 2.1], [0xffd24a, 0.33, 1.5]].map(([col, r, h], k) => {
+        const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10, 1, true), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+        m.position.y = 0.4 + h/2; m.userData = { h, k }; f.add(m); return m;
+      });
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+      glow.scale.set(6, 6, 1); glow.position.y = 1.4; f.add(glow);
+      const light = new THREE.PointLight(0xff8a3a, 2.2, 26, 1.6); light.position.set(0, 2.2, 0.6); f.add(light);
+      // sparks rising
+      const n = 70, pos = new Float32Array(n*3), vel = [];
+      for (let i=0;i<n;i++){ pos[i*3] = (Math.random()-0.5)*0.6; pos[i*3+1] = Math.random()*5; pos[i*3+2] = (Math.random()-0.5)*0.6; vel.push(1.2 + Math.random()*2.2); }
+      const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const sparks = new THREE.Points(pg, new THREE.PointsMaterial({ color:0xffb04a, size:0.16, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false }));
+      f.add(sparks);
+      fires.push({ flames, glow, light, sparks, pos, vel, n });
+    });
+
+    // lantern poles around the back half, in Kurdistan colours
+    const lanternCols = [0xff4a3d, 0xfff4e0, 0x35d07a, 0xffd23f];
+    const poleMat = new THREE.MeshLambertMaterial({ color:0x2a221c });
+    const lanterns = [];
+    for (let i=0;i<9;i++){
+      const a = Math.PI*1.12 + i/8*Math.PI*0.76, x = Math.cos(a)*9.55, z = Math.sin(a)*9.55;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.8, 6), poleMat); pole.position.set(x, 1.4, z); G.add(pole);
+      const col = lanternCols[i % 4];
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), new THREE.MeshBasicMaterial({ color:col }));
+      lamp.position.set(x, 2.9, z); G.add(lamp);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture("rgba(255,255,255,0.8)", "rgba(255,255,255,0.15)"), color:col, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+      halo.scale.set(1.8, 1.8, 1); halo.position.copy(lamp.position); G.add(halo);
+      lanterns.push({ halo, ph:i*1.7 });
+    }
+    // string of lights between the poles
+    const strPts = [];
+    for (let i=0;i<=80;i++){ const a = Math.PI*1.12 + i/80*Math.PI*0.76, sag = Math.abs(Math.sin(i/10*Math.PI))*0.45; strPts.push(new THREE.Vector3(Math.cos(a)*9.55, 2.9 - sag, Math.sin(a)*9.55)); }
+    G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(strPts), new THREE.LineBasicMaterial({ color:0x5a4a3a })));
+
+    // Newroz fires burning on the hills all around
+    const hillFires = [], hR = rng(17);
+    for (let i=0;i<16;i++){
+      const a = hR()*Math.PI*2, d = 18 + hR()*24;
+      if (Math.sin(a) > 0.55 && d < 26) continue;
+      const g = new THREE.Group(); g.position.set(Math.cos(a)*d, -1.4, Math.sin(a)*d); G.add(g);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.6, 8, 1, true), new THREE.MeshBasicMaterial({ color:0xff7a22, transparent:true, opacity:0.9, blending:THREE.AdditiveBlending, depthWrite:false }));
+      cone.position.y = 0.8; g.add(cone);
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+      gl.scale.set(5, 5, 1); gl.position.y = 1; g.add(gl);
+      hillFires.push({ cone, gl, ph:hR()*10 });
+    }
+    // embers floating over the dark fields
+    const en = 160, epos = new Float32Array(en*3), eR = rng(33);
+    for (let i=0;i<en;i++){ const a = eR()*Math.PI*2, d = 11 + eR()*30; epos[i*3] = Math.cos(a)*d; epos[i*3+1] = -1 + eR()*6; epos[i*3+2] = Math.sin(a)*d; }
+    const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.BufferAttribute(epos, 3));
+    const embers = new THREE.Points(eg, new THREE.PointsMaterial({ color:0xffc46a, size:0.22, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false }));
+    G.add(embers);
+    ground.material.color.setHex(0x1b1a30);
+
+    // animate: flicker, sparks, twinkle
+    S.fx = (dt, t) => {
+      hillFires.forEach(H => { const k = 1 + Math.sin(t*11 + H.ph)*0.18; H.cone.scale.set(1, k, 1); H.gl.material.opacity = 0.7 + Math.sin(t*7 + H.ph)*0.2; });
+      for (let i=0;i<en;i++){ epos[i*3+1] += dt*0.35; epos[i*3] += Math.sin(t + i)*dt*0.3; if (epos[i*3+1] > 6) epos[i*3+1] = -1; }
+      embers.geometry.attributes.position.needsUpdate = true;
+      fires.forEach((F, fi) => {
+        F.flames.forEach(m => {
+          const k = m.userData.k, s1 = 1 + Math.sin(t*13 + k*2 + fi)*0.12 + Math.sin(t*23 + k)*0.08;
+          m.scale.set(1 + Math.sin(t*9 + k)*0.06, s1, 1 + Math.cos(t*11 + k)*0.06); m.position.y = 0.4 + m.userData.h*s1/2; m.rotation.y += dt*(1.5 + k);
+        });
+        const fl = 0.85 + Math.sin(t*17 + fi)*0.08 + Math.sin(t*29)*0.06 + (Math.random()-0.5)*0.08;
+        F.light.intensity = 2.2*fl; F.glow.material.opacity = 0.75 + (fl-0.85)*1.5;
+        for (let i=0;i<F.n;i++){
+          F.pos[i*3+1] += F.vel[i]*dt; F.pos[i*3] += Math.sin(t*3 + i)*dt*0.25; F.pos[i*3+2] += Math.cos(t*2.7 + i)*dt*0.25;
+          if (F.pos[i*3+1] > 5.5){ F.pos[i*3] = (Math.random()-0.5)*0.6; F.pos[i*3+1] = 0.6; F.pos[i*3+2] = (Math.random()-0.5)*0.6; }
+        }
+        F.sparks.geometry.attributes.position.needsUpdate = true;
+      });
+      lanterns.forEach(L => { const s2 = 1.7 + Math.sin(t*2 + L.ph)*0.15; L.halo.scale.set(s2, s2, 1); });
+      stars.material.opacity = 0.8 + Math.sin(t*1.3)*0.1;
+    };
   }
 
   function resize3d(){
@@ -1137,6 +1335,7 @@
     if (!scene3d || !$("s-game").classList.contains("on")) return;
     const S = scene3d, cur = game && game.cur;
     S.wtex.offset.x += dt*0.004; S.wtex.offset.y += dt*0.006;
+    if (S.fx) S.fx(dt, now/1000);
 
     if (mp) mpFrame(S, cur, dt, now);
     if (cur && cur.phase === "choose" && !mp){
@@ -1263,6 +1462,13 @@
   }
   $("playlist").onchange = () => { playlist = $("playlist").value; try { localStorage.setItem("wsi-playlist", playlist); } catch(_){} };
 
+  function showWorld(){ document.querySelectorAll("#worlds button").forEach(b => b.classList.toggle("on", b.dataset.world === world)); }
+  document.querySelectorAll("#worlds button").forEach(b => b.onclick = () => {
+    world = b.dataset.world; try { localStorage.setItem("wsi-world", world); } catch(_){}
+    showWorld(); sfx.click();
+  });
+  showWorld();
+
   let mode = "title";
   try { const v = localStorage.getItem("wsi-mode"); if (["title","artist","mixed"].includes(v)) mode = v; } catch(_){}
   function showMode(){ document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode)); }
@@ -1304,6 +1510,7 @@
     if (!songs.length){ $("start-status").textContent = t("needNet") + noteText(); show("s-start"); return; }
     $("start-status").textContent = noteText();
     L = LEVELS[level]; ANSWER_SECONDS = L.answer;
+    applyWorld(world);
     game = { songs, i:0, score:0, streak:0, best:0, correct:0, log:[] };
     scene3d.chars.forEach(c => c.score = 0);
     $("h-total").textContent = songs.length;
@@ -1530,6 +1737,10 @@
   }
   $("b-mp-leave").onclick = () => { mpLeave(); show("s-start"); };
   $("b-mp-start").onclick = () => { unlockAudio(); mpPost("/mp/start", { level:mp.level, mode:mp.mode, rounds:mp.rounds }); };
+  document.querySelectorAll("#mp-worlds button").forEach(b => b.onclick = () => {
+    if (!mp || mp.hostId !== mp.id) return;
+    mp.world = b.dataset.world; mpPost("/mp/settings", { world:mp.world }); mpShowLevel();
+  });
   $("mp-playlist").onchange = () => { if (!mp || mp.hostId !== mp.id) return; mp.playlist = $("mp-playlist").value; mpPost("/mp/settings", { playlist:mp.playlist }); };
   document.querySelectorAll("#mp-modes button").forEach(b => b.onclick = () => {
     if (!mp || mp.hostId !== mp.id) return;
@@ -1600,6 +1811,7 @@
     document.querySelectorAll("#mp-levels button").forEach(b => b.classList.toggle("on", b.dataset.level === mp.level));
     document.querySelectorAll("#mp-modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === (mp.mode || "title")));
     document.querySelectorAll("#mp-rounds button").forEach(b => b.classList.toggle("on", +b.dataset.rounds === (mp.rounds || 10)));
+    document.querySelectorAll("#mp-worlds button").forEach(b => b.classList.toggle("on", b.dataset.world === (mp.world || "ocean")));
     $("mp-level-info").textContent = t(mp.level + "Info");
   }
 
@@ -1638,7 +1850,8 @@
     const modeName = t({ title:"modeTitle", artist:"modeArtist", mixed:"modeMixed" }[mp.mode]);
     mp.playlist = m.playlist || "all";
     if (m.playlists && document.activeElement !== $("mp-playlist")) fillPlaylistSelect($("mp-playlist"), m.playlists, mp.playlist);
-    $("mp-settings-line").textContent = t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist) });
+    mp.world = m.world || "ocean";
+    $("mp-settings-line").textContent = t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist), w:t(mp.world === "newroz" ? "worldNewroz" : "worldOcean") });
     const isHost = m.hostId === mp.id, waiting = m.phase === "lobby" || m.phase === "end";
     $("mp-host").style.display = isHost && waiting ? "" : "none";
     if (isHost) mpShowLevel();
@@ -1671,6 +1884,7 @@
     S.player.tagMat.map = tagTexture(mp.name, "#7CFF9B", "#1a1a1a"); S.player.tagMat.needsUpdate = true;
   }
   function mpExitScene(){
+    if (scene3d) applyWorld(world);
     for (const id of [...remotes.keys()]) mpDropRemote(id);
     if (!scene3d) return;
     scene3d.bots.forEach(b => { b.root.visible = true; });
@@ -1683,6 +1897,7 @@
     mpEnterScene(S);
     level = m.level; L = LEVELS[m.level]; ANSWER_SECONDS = L.answer;
     applyLayout(L.pads);
+    applyWorld(m.world || "ocean");
     if (!game || !game.mp || m.i === 0) game = { mp:true, songs:new Array(m.total), i:0, score:0, streak:0, best:0, correct:0, log:[] };
     game.i = m.i;
     const lead = m.startsAt - mpNow();

@@ -242,7 +242,7 @@ function newCode(){
 }
 function makeRoom(){
   const room = { code:newCode(), players:new Map(), streams:new Map(), hostId:null, phase:"lobby", level:"normal",
-                 mode:"title", rounds:ROUNDS, playlist:"all", game:null, round:null, timers:[], emptySince:0 };
+                 mode:"title", rounds:ROUNDS, playlist:"all", world:"ocean", game:null, round:null, timers:[], emptySince:0 };
   rooms.set(room.code, room);
   return room;
 }
@@ -250,7 +250,7 @@ function send(room, id, msg){ const res = room.streams.get(id); if (res) res.wri
 function broadcast(room, msg){ const line = "data: " + JSON.stringify({ ...msg, now:Date.now() }) + "\n\n"; for (const res of room.streams.values()) res.write(line); }
 function lobbyMsg(room){
   return { t:"lobby", code:room.code, phase:room.phase, level:room.level, mode:room.mode, rounds:room.rounds, hostId:room.hostId,
-    playlist:room.playlist, playlists:playlistOptions(),
+    playlist:room.playlist, playlists:playlistOptions(), world:room.world,
     players:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score, look:p.look, online:room.streams.has(p.id) })) };
 }
 function sendLobby(room){ broadcast(room, lobbyMsg(room)); }
@@ -345,7 +345,7 @@ function startRound(room){
   const final = game.songs.length > 2 && game.i === game.songs.length - 1;      // last song = bonus round
   room.round = { i:game.i, song, opts, right, layout, startsAt, endsAt:startsAt + L.answer*1000, ffwd:false, startAt:Math.random(), revealed:false, final };
   room.phase = "choose";
-  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv, kind, final,
+  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv, kind, final, world:room.world,
     song:{ title:song.title, artist:song.artist, src:song.src, via:song.via || "" },
     opts, startAt:room.round.startAt, startsAt, endsAt:room.round.endsAt, slots });
 }
@@ -570,6 +570,7 @@ const server = http.createServer(async (req, res) => {
       if (MODES.includes(body.mode)) room.mode = body.mode;
       if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
       if (typeof body.playlist === "string" && playlistOptions().some(o => o.id === body.playlist)) room.playlist = body.playlist;
+      if (["ocean", "newroz"].includes(body.world)) room.world = body.world;
       sendLobby(room);
     }
     return json(res, { ok:1 });
