@@ -59,6 +59,8 @@
   .levels button.on[data-rounds]{background:#2c6fd6;border-color:#2c6fd6;color:#fff}
   .levels button.on[data-world=ocean]{background:#1e8fc4;border-color:#1e8fc4;color:#fff}
   .levels button.on[data-world=newroz]{background:#e0611f;border-color:#e0611f;color:#fff}
+  .levels button.on[data-world=village]{background:#2f9e57;border-color:#2f9e57;color:#fff}
+  body:not(.newroz-season) .newroz-btn{display:none}
   .pl-select{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#0b100d;color:var(--text);border:1px solid var(--line);font:inherit;font-size:16px}
   .mini-lbl{color:var(--muted) !important;font-size:13px !important;margin:12px 0 6px !important}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
@@ -92,6 +94,7 @@
 
   /* ---------- 3D game screen ---------- */
   body.theme-newroz #s-game{background:#3a2763 !important}
+  body.theme-village #s-game{background:#8ec3ea !important}
   #s-game{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);
     padding:0;background:#3fd0e8;overflow:hidden}
   #s-game.on{display:block}
@@ -174,8 +177,9 @@
       </div>
       <select class="pl-select" id="playlist" aria-label="Playlist"></select>
       <div class="levels worlds" id="worlds" style="margin-top:8px">
+        <button data-world="village" data-t="worldVillage"></button>
         <button data-world="ocean" data-t="worldOcean"></button>
-        <button data-world="newroz" data-t="worldNewroz"></button>
+        <button data-world="newroz" data-t="worldNewroz" class="newroz-btn"></button>
       </div>
       <button class="btn primary" id="b-play" data-t="play" disabled></button>
       <label class="btn owner-only" for="f-songs" data-t="add"></label>
@@ -259,8 +263,9 @@
         </div>
         <p class="mini-lbl" data-t="worldLbl"></p>
         <div class="levels worlds" id="mp-worlds">
+          <button data-world="village" data-t="worldVillage"></button>
           <button data-world="ocean" data-t="worldOcean"></button>
-          <button data-world="newroz" data-t="worldNewroz"></button>
+          <button data-world="newroz" data-t="worldNewroz" class="newroz-btn"></button>
         </div>
         <p class="mini-lbl" data-t="playlist"></p>
         <select class="pl-select" id="mp-playlist"></select>
@@ -355,7 +360,7 @@
       rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Hat",
       playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers",
       plMale:"👨 Male singers", plBand:"🎸 Bands", plOnly:"🎤 Only {x}",
-      worldLbl:"World", worldOcean:"🌊 Ocean", worldNewroz:"🔥 Newroz night",
+      worldLbl:"World", worldOcean:"🌊 Ocean", worldVillage:"🏔️ Mountain village", worldNewroz:"🔥 Newroz night",
       kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l} · {p} · {w}",
       mpBtn:"👨‍👩‍👧 Play with friends & family",
       mpNeedServer:"To play with family on different phones, open the game's online link (or double-click \"PLAY ON PHONES.bat\" on the laptop).",
@@ -402,7 +407,7 @@
       rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum",
       playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin",
       plMale:"👨 Stranbêjên mêr", plBand:"🎸 Kom", plOnly:"🎤 Tenê {x}",
-      worldLbl:"Cîhan", worldOcean:"🌊 Derya", worldNewroz:"🔥 Şeva Newrozê",
+      worldLbl:"Cîhan", worldOcean:"🌊 Derya", worldVillage:"🏔️ Gundê çiya", worldNewroz:"🔥 Şeva Newrozê",
       kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l} · {p} · {w}",
       mpBtn:"👨‍👩‍👧 Bi heval û malbatê re bilîze",
       mpNeedServer:"Ji bo ku bi malbatê re li ser telefonên cuda bilîzî: li ser laptopê du caran li \"PLAY ON PHONES.bat\" bitikîne û navnîşana ku nîşan dide veke.",
@@ -449,7 +454,7 @@
       rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو",
       playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان",
       plMale:"👨 گۆرانیبێژە پیاوەکان", plBand:"🎸 گرووپەکان", plOnly:"🎤 تەنها {x}",
-      worldLbl:"جیهان", worldOcean:"🌊 دەریا", worldNewroz:"🔥 شەوی نەورۆز",
+      worldLbl:"جیهان", worldOcean:"🌊 دەریا", worldVillage:"🏔️ گوندی شاخ", worldNewroz:"🔥 شەوی نەورۆز",
       kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l} · {p} · {w}",
       mpBtn:"👨‍👩‍👧 لەگەڵ هاوڕێ و خێزان یاری بکە",
       mpNeedServer:"بۆ یاریکردن لەگەڵ خێزان لەسەر چەند مۆبایلێک: لەسەر لاپتۆپەکە دووجار کرتە لە «PLAY ON PHONES.bat» بکە و ئەو ناونیشانەی پیشانی دەدات بکەرەوە.",
@@ -928,24 +933,30 @@
   // =====================================================================
   //  THEMES
   // =====================================================================
-  const WORLDS = ["ocean", "newroz"];
-  let world = "ocean";
-  try { const v = localStorage.getItem("wsi-world"); if (WORLDS.includes(v)) world = v; } catch(_){}
+  const WORLDS = ["village", "ocean", "newroz"];
+  // Newroz (21 March) can be picked from 1 March to 10 April; on your own laptop it's always there for testing
+  const NEWROZ_SEASON = (() => { const d = new Date(), m = d.getMonth(); return m === 2 || (m === 3 && d.getDate() <= 10); })();
+  if (NEWROZ_SEASON || isOwner) document.body.classList.add("newroz-season");
+  const pickable = w => WORLDS.includes(w) && (w !== "newroz" || NEWROZ_SEASON || isOwner);
+  let world = "village";
+  try { const v = localStorage.getItem("wsi-world"); if (pickable(v)) world = v; } catch(_){}
   { const q = (new URLSearchParams(location.search).get("theme") || "").toLowerCase(); if (WORLDS.includes(q)) world = q; }
   // switch the 3D world (removes the old one, builds the new one)
   function applyWorld(w){
     const S = scene3d; if (!S) return;
-    w = WORLDS.includes(w) ? w : "ocean";
+    w = WORLDS.includes(w) ? w : "village";
     if (S.world === w) return;
     if (S.worldGroup){ S.scene.remove(S.worldGroup); S.worldGroup = null; }
-    S.fx = null; document.body.classList.remove("theme-newroz");
+    S.fx = null; document.body.classList.remove("theme-newroz", "theme-village");
     const D = S.defaults;
     S.scene.background = D.bg.clone(); S.scene.fog = D.fog; S.water.visible = true;
     S.hemi.color.copy(D.hemiC); S.hemi.groundColor.copy(D.hemiG); S.hemi.intensity = D.hemiI;
     S.sun.color.copy(D.sunC); S.sun.intensity = D.sunI; S.sun.position.copy(D.sunP);
     S.plat.material = D.platM; S.rim.material = D.rimM;
     S.plat.scale.set(1, 1, 1); S.rim.scale.set(1, 1, 1);
+    S.pads.forEach(m => { m.material.transparent = false; m.material.opacity = 1; });
     if (w === "newroz") buildNewroz(S);
+    if (w === "village") buildVillage(S);
     S.world = w;
     resize3d();
   }
@@ -968,7 +979,7 @@
     const wrap = new THREE.Group(); wrap.add(o); return wrap;
   }
   // how far from the middle you can walk (the Newroz plaza is wider)
-  function walkR(){ return scene3d && scene3d.world === "newroz" ? PLAT_R*1.5 - 0.8 : PLAT_R - 0.6; }
+  function walkR(){ return scene3d && scene3d.world !== "ocean" ? PLAT_R*1.5 - 0.8 : PLAT_R - 0.6; }
   function glowTexture(inner, outer){
     const c = document.createElement("canvas"); c.width = c.height = 128;
     const g = c.getContext("2d"), gr = g.createRadialGradient(64,64,0,64,64,64);
@@ -976,16 +987,16 @@
     g.fillStyle = gr; g.fillRect(0,0,128,128);
     return new THREE.CanvasTexture(c);
   }
-  function stoneTexture(){
+  function stoneTexture(light){
     const N = 512, c = document.createElement("canvas"); c.width = c.height = N;
     const g = c.getContext("2d"), R = rng(21);
-    g.fillStyle = "#2a2420"; g.fillRect(0,0,N,N);                 // grout
+    g.fillStyle = light ? "#6e6048" : "#2a2420"; g.fillRect(0,0,N,N);                 // grout
     // irregular flagstones in staggered rows
     for (let y = 0; y < N; y += 46){
       let x = -R()*40;
       while (x < N){
         const w = 40 + R()*50, h = 40 + R()*6, sh = 70 + R()*40;
-        g.fillStyle = `rgb(${sh+34},${sh+16},${sh-4})`;
+        g.fillStyle = light ? `rgb(${sh+80},${sh+62},${sh+34})` : `rgb(${sh+34},${sh+16},${sh-4})`;
         g.beginPath(); g.roundRect ? g.roundRect(x+3, y+3, w-6, h-6, 8) : g.rect(x+3, y+3, w-6, h-6); g.fill();
         // worn spots
         for (let k=0;k<6;k++){ g.fillStyle = `rgba(0,0,0,${0.05+R()*0.08})`; g.beginPath(); g.arc(x+R()*w, y+R()*h, 2+R()*7, 0, 7); g.fill(); }
@@ -995,6 +1006,301 @@
     const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3.3, 3.3);
     return tex;
+  }
+
+  // ----- Mountain village: sunny day, stepped stone houses, poplars, kilims and tea -----
+  function kurdFlagTexture(){
+    const c = document.createElement("canvas"); c.width = 300; c.height = 200; const g = c.getContext("2d");
+    g.fillStyle = "#ed2024"; g.fillRect(0,0,300,67); g.fillStyle = "#ffffff"; g.fillRect(0,67,300,66); g.fillStyle = "#278e43"; g.fillRect(0,133,300,67);
+    g.fillStyle = "#febd11"; g.save(); g.translate(150,100);
+    for (let k=0;k<21;k++){ g.rotate(Math.PI*2/21); g.beginPath(); g.moveTo(-4,-20); g.lineTo(0,-46); g.lineTo(4,-20); g.fill(); }
+    g.restore(); g.beginPath(); g.arc(150,100,22,0,7); g.fill();
+    return new THREE.CanvasTexture(c);
+  }
+  function kilimTexture(seed){
+    const c = document.createElement("canvas"); c.width = 320; c.height = 200; const g = c.getContext("2d"), R = rng(seed);
+    const bgs = ["#a3242c", "#8c1f3a", "#1f3a6e"], bg = bgs[(R()*3)|0];
+    g.fillStyle = bg; g.fillRect(0,0,320,200);
+    g.fillStyle = "#1b2547"; g.fillRect(0,0,320,22); g.fillRect(0,178,320,22);
+    g.fillStyle = "#f2e2c0";
+    for (let x=0;x<320;x+=20){ g.beginPath(); g.moveTo(x,22); g.lineTo(x+10,8); g.lineTo(x+20,22); g.fill(); g.beginPath(); g.moveTo(x,178); g.lineTo(x+10,192); g.lineTo(x+20,178); g.fill(); }
+    const cols = ["#f2e2c0", "#e9b949", "#2f7d4f", "#1b2547"];
+    for (let k=0;k<4;k++){
+      const cx = 52 + k*72, cy = 100;
+      [[44,cols[k%4]],[30,bg],[18,cols[(k+1)%4]],[7,"#f2e2c0"]].forEach(([r,col]) => { g.fillStyle = col; g.beginPath(); g.moveTo(cx,cy-r*1.4); g.lineTo(cx+r,cy); g.lineTo(cx,cy+r*1.4); g.lineTo(cx-r,cy); g.fill(); });
+    }
+    return new THREE.CanvasTexture(c);
+  }
+  function buildVillage(S){
+    const { scene } = S;
+    const G = new THREE.Group(); scene.add(G); S.worldGroup = G;
+    document.body.classList.add("theme-village");
+    scene.background = new THREE.Color(0x8ec3ea);
+    scene.fog = new THREE.Fog(0xa9cbe8, 220, 900);
+    S.water.visible = false;
+    S.hemi.color.setHex(0xe6f3ff); S.hemi.groundColor.setHex(0x7d8a52); S.hemi.intensity = 1.0;
+    S.sun.color.setHex(0xfff2dc); S.sun.intensity = 0.95; S.sun.position.set(-25, 40, 18);
+
+    // clear blue sky
+    {
+      const geo = new THREE.SphereGeometry(500, 48, 24), col = [], pos = geo.attributes.position, c = new THREE.Color();
+      const stops = [[-0.2, 0xdcecf6], [0.0, 0xd6eaf7], [0.05, 0xa9d4f2], [0.14, 0x74b4ea], [0.35, 0x4890dc], [1.0, 0x2b6cc4]];
+      for (let i=0;i<pos.count;i++){
+        const y = pos.getY(i) / 500;
+        let k = 0; while (k < stops.length - 2 && y > stops[k+1][0]) k++;
+        const [y0, c0] = stops[k], [y1, c1] = stops[k+1], f = Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+        c.setHex(c0).lerp(new THREE.Color(c1), f); col.push(c.r, c.g, c.b);
+      }
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      const dome = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.BackSide, fog:false, depthWrite:false }));
+      dome.position.y = -20; G.add(dome);
+    }
+    const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture("rgba(255,255,240,1)", "rgba(255,240,200,0.35)"), blending:THREE.AdditiveBlending, depthWrite:false, fog:false }));
+    sunGlow.scale.set(80, 80, 1); sunGlow.position.set(-120, 150, -330); G.add(sunGlow);
+    // soft clouds drifting
+    const cloudTex = glowTexture("rgba(255,255,255,0.95)", "rgba(255,255,255,0.55)"), clouds = [], cR = rng(91);
+    for (let i=0;i<9;i++){
+      const cl = new THREE.Group(), cx = -260 + cR()*520, cy = 70 + cR()*70, cz = -250 - cR()*90;
+      for (let k=0;k<5;k++){
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:cloudTex, depthWrite:false, fog:false, transparent:true, opacity:0.85 }));
+        const sc = 26 + cR()*26; sp.scale.set(sc*1.5, sc, 1); sp.position.set((k-2)*16 + cR()*8, cR()*8, 0); cl.add(sp);
+      }
+      cl.position.set(cx, cy, cz); G.add(cl); clouds.push({ g:cl, v:2 + cR()*3 });
+    }
+
+    // green valley floor
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshLambertMaterial({ color:0x6f9a48 }));
+    ground.rotation.x = -Math.PI/2; ground.position.y = -1.4; G.add(ground);
+
+    // Zagros mountains: hazy blue far away, green-brown closer, snow on the tallest
+    // smooth random noise for mountain shapes
+    const noise2 = seed => {
+      const R = rng(seed), N = 64, gr = []; for (let i=0;i<N*N;i++) gr.push(R());
+      const v = (i,j) => gr[((j%N+N)%N)*N + ((i%N+N)%N)], sm = q => q*q*(3-2*q);
+      return (x,y) => { const i = Math.floor(x), j = Math.floor(y), fx = sm(x-i), fy = sm(y-j);
+        const a = v(i,j) + (v(i+1,j)-v(i,j))*fx, b = v(i,j+1) + (v(i+1,j+1)-v(i,j+1))*fx; return a + (b-a)*fy; };
+    };
+    // a mountain range: ridged peaks, green slopes, grey rock, snow on the tops
+    const range = (cz, W, D, sx, sz, hMax, seed, snowAt, green, rock) => {
+      const nz = noise2(seed), geo = new THREE.PlaneGeometry(W, D, sx, sz); geo.rotateX(-Math.PI/2);
+      const pos = geo.attributes.position, col = [], c = new THREE.Color(), cR = new THREE.Color(rock), cS = new THREE.Color(0xf4f7fb);
+      for (let i=0;i<pos.count;i++){
+        const x = pos.getX(i), z = pos.getZ(i), u = z/(D/2), env = Math.max(0, 1 - u*u);
+        let n = 0, amp = 1, f = 1/70, tot = 0;
+        for (let o=0;o<5;o++){ const r = 1 - Math.abs(nz(x*f + o*17, z*f + o*31)*2 - 1); n += r*r*amp; tot += amp; amp *= 0.5; f *= 2.1; }
+        n /= tot;
+        const big = 0.4 + 0.6*nz(x/230 + 5, 3.3);
+        const h = hMax * env * n * big * 1.5;
+        pos.setY(i, h - 1.4);
+        const k = h / hMax, jitter = (nz(x*0.06 + 50, z*0.06) - 0.5)*0.12;
+        if (k + jitter > snowAt) c.copy(cS);
+        else c.setHex(green).lerp(cR, Math.min(1, Math.max(0, (k - 0.1)/0.32)));
+        col.push(c.r, c.g, c.b);
+      }
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors:true, flatShading:true }));
+      m.position.z = cz; G.add(m);
+    };
+    range(-260, 1300, 150, 150, 22, 140, 101, 0.5, 0x5f7f4e, 0x8a8790);    // the big snowy Zagros range
+    range(-150, 800, 70, 110, 10, 26, 102, 9, 0x5a8a3e, 0x6f8650);         // green hills in front of it
+
+    // the village: stone houses stepped up the hillside behind the square (like Hewraman)
+    const hR = rng(55);
+    const wallCols = [0xd8b98a, 0xcaa676, 0xe2c79c, 0xbf9a6a, 0xd2b48c];
+    const roofMat = new THREE.MeshLambertMaterial({ color:0x9c7b55 }), beamMat = new THREE.MeshLambertMaterial({ color:0x5a3b22 });
+    const winMat = new THREE.MeshBasicMaterial({ color:0x2a2018 }), blueMat = new THREE.MeshLambertMaterial({ color:0x2f7fc1 });
+    const earthMat = new THREE.MeshLambertMaterial({ color:0x9b8058, flatShading:true });
+    let flagSpot = null;
+    for (let row=0; row<3; row++){
+      const z = -40 - row*9, base = -1.4 + row*2.2;
+      // terrace of earth the row stands on
+      if (row > 0){ const t = new THREE.Mesh(new THREE.BoxGeometry(150 - row*12, row*2.2, 9.1), earthMat); t.position.set(0, -1.4 + row*1.1, z); G.add(t); }
+      let x = -62 + row*6 + hR()*4;
+      while (x < 62 - row*6){
+        const w = 4 + hR()*3.5, h = 2.8 + hR()*1.6, d = 4.5 + hR()*1.5;
+        if (hR() < 0.18){ x += w*0.8; continue; }                          // a gap now and then
+        const house = new THREE.Group(); house.position.set(x + w/2, base, z + (hR()-0.5)*1.2); G.add(house);
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color:wallCols[(hR()*wallCols.length)|0] }));
+        wall.position.y = h/2; house.add(wall);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.3, d + 0.4), roofMat); roof.position.y = h + 0.15; house.add(roof);
+        // wooden roof beams poking out of the front
+        for (let bx = -w/2 + 0.5; bx < w/2 - 0.2; bx += 0.8){ const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.7), beamMat); b.position.set(bx, h - 0.15, d/2 + 0.3); house.add(b); }
+        // door and windows (some painted blue)
+        const blue = hR() < 0.45;
+        const door = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.7), blue ? blueMat : beamMat); door.position.set((hR()-0.5)*(w-1.6), 0.85, d/2 + 0.01); house.add(door);
+        for (let k=0; k<2; k++){ if (hR() < 0.3) continue; const win = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.65), blue && k ? blueMat : winMat); win.position.set((k ? 1 : -1)*w*0.3, h*0.62, d/2 + 0.01); house.add(win); }
+        if (row === 2 && !flagSpot && Math.abs(x) < 10) flagSpot = new THREE.Vector3(x + w/2, base + h + 0.3, z);
+        x += w + 0.3 + hR()*1.2;
+      }
+    }
+    // a Kurdistan flag waving over the village
+    const flags = [];
+    {
+      const fp = flagSpot || new THREE.Vector3(2, -1.4 + 2*2.2 + 3.5, -58);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 7, 8), new THREE.MeshLambertMaterial({ color:0xe0dbd2 }));
+      pole.position.set(fp.x, fp.y + 3.5, fp.z); G.add(pole);
+      const geo = new THREE.PlaneGeometry(4.2, 2.8, 16, 8);
+      const flag = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map:kurdFlagTexture(), side:THREE.DoubleSide }));
+      flag.position.set(fp.x + 2.1, fp.y + 5.6, fp.z); G.add(flag);
+      flags.push({ geo, base:geo.attributes.position.array.slice() });
+    }
+
+    // sandstone square
+    S.plat.material = [ new THREE.MeshLambertMaterial({ color:0xa58e6c }), new THREE.MeshLambertMaterial({ map:stoneTexture(true) }), new THREE.MeshLambertMaterial({ color:0x8a7558 }) ];
+    S.plat.scale.set(1.5, 1, 1.5); S.rim.scale.set(1.5, 1, 1.5);
+    S.rim.material = new THREE.MeshLambertMaterial({ color:0x7a654a });
+
+    // tall poplar rows and fruit trees on both sides
+    const sway = [], tR = rng(61);
+    const poplarMat = new THREE.MeshLambertMaterial({ color:0x4f8a3a, flatShading:true }), poplarMat2 = new THREE.MeshLambertMaterial({ color:0x6a9e3e, flatShading:true });
+    const trunkMat = new THREE.MeshLambertMaterial({ color:0x6b5238 });
+    for (let i=0;i<22;i++){
+      const side = i % 2 ? 1 : -1, back = i >= 12, x = back ? side*(9 + (i-12)*2.6 + tR()) : side*(19 + tR()*3), z = back ? -27 - tR()*3 : -16 - (i>>1)*1.8 - tR();
+      const tr = new THREE.Group(); tr.position.set(x, -1.4, z); G.add(tr);
+      const h = 8 + tR()*4;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 2, 6), trunkMat); trunk.position.y = 1; tr.add(trunk);
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 8), tR() < 0.5 ? poplarMat : poplarMat2); crown.scale.set(1.1, h/2, 1.1); crown.position.y = 1.6 + h/2; tr.add(crown);
+      sway.push({ o:crown, ph:tR()*6 });
+    }
+    // pomegranate trees closer in, red fruit dotted in them
+    const leafMat = new THREE.MeshLambertMaterial({ color:0x3f7a35, flatShading:true }), fruitMat = new THREE.MeshLambertMaterial({ color:0xd2232f });
+    [[-15,-17],[15,-18],[-21,-20],[21,-21],[-17.5,-4],[17.5,-6]].forEach(([x, z]) => {
+      const tr = new THREE.Group(); tr.position.set(x, -1.4, z); G.add(tr);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 2.2, 6), trunkMat); trunk.position.y = 1.1; tr.add(trunk);
+      const crown = new THREE.Group(); crown.position.y = 3.2; tr.add(crown);
+      [[0,0,0,1.6],[0.9,-0.2,0.3,1.1],[-0.8,0.1,-0.3,1.2],[0.2,0.6,-0.4,1.1]].forEach(([a,b,c,r]) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), leafMat); m.position.set(a,b,c); crown.add(m); });
+      for (let k=0;k<10;k++){ const f = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 5), fruitMat); const a = tR()*Math.PI*2, e = (tR()-0.3)*1.2; f.position.set(Math.cos(a)*1.55*Math.cos(e), Math.sin(e)*1.3, Math.sin(a)*1.55*Math.cos(e)); crown.add(f); }
+      sway.push({ o:crown, ph:tR()*6, small:true });
+    });
+
+    // round Kurdish rug under the circles
+    const rugTex = (() => {
+      const N = 1024, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"), R = rng(12), cx = N/2;
+      const ring = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(cx, cx, r, 0, 7); g.fill(); };
+      ring(512, "#1d2a4a"); ring(492, "#c9a36a"); ring(478, "#7a1e22"); ring(442, "#e8d6b0"); ring(428, "#a8322a");
+      for (let k=0;k<64;k++){                                   // border diamonds
+        const a = k/64*Math.PI*2, x = cx + Math.cos(a)*460, y = cx + Math.sin(a)*460;
+        g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = k % 2 ? "#e8d6b0" : "#d9822b";
+        g.beginPath(); g.moveTo(-14,0); g.lineTo(0,-11); g.lineTo(14,0); g.lineTo(0,11); g.fill(); g.restore();
+      }
+      for (let k=0;k<140;k++){                                  // little flowers over the red field
+        const a = R()*Math.PI*2, d = 270 + R()*140, x = cx + Math.cos(a)*d, y = cx + Math.sin(a)*d, col = ["#1d2a4a", "#e8d6b0", "#d9822b"][k%3];
+        g.fillStyle = col; for (let p=0;p<4;p++){ const b = p*Math.PI/2; g.beginPath(); g.arc(x + Math.cos(b)*7, y + Math.sin(b)*7, 5, 0, 7); g.fill(); }
+      }
+      for (let k=0;k<16;k++){                                   // drops around the medallion
+        const a = k/16*Math.PI*2; g.save(); g.translate(cx + Math.cos(a)*265, cx + Math.sin(a)*265); g.rotate(a + Math.PI/2);
+        g.fillStyle = "#d9822b"; g.beginPath(); g.moveTo(0,-26); g.quadraticCurveTo(16,0,0,18); g.quadraticCurveTo(-16,0,0,-26); g.fill(); g.restore();
+      }
+      const star = (pts, r1, r2, col, rot) => { g.fillStyle = col; g.beginPath(); for (let k=0;k<pts*2;k++){ const a = rot + k/(pts*2)*Math.PI*2, r = k%2 ? r2 : r1; g.lineTo(cx + Math.cos(a)*r, cx + Math.sin(a)*r); } g.fill(); };
+      star(16, 235, 180, "#1d2a4a", 0); star(16, 215, 170, "#c9a36a", 0); star(8, 165, 115, "#d9822b", Math.PI/8);
+      ring(95, "#e8d6b0"); star(8, 80, 45, "#a8322a", 0); ring(26, "#1d2a4a");
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+    })();
+    const rug = new THREE.Mesh(new THREE.CircleGeometry(10.8, 72), new THREE.MeshLambertMaterial({ map:rugTex, polygonOffset:true, polygonOffsetFactor:-1 }));
+    rug.rotation.x = -Math.PI/2; rug.position.set(0, 0.012, -1.6); // (round rug left out: it hid the circles)
+
+    // stone arcades with hanging lanterns on both sides
+    const stoneMat = new THREE.MeshLambertMaterial({ color:0xd2b98f }), stoneDark = new THREE.MeshLambertMaterial({ color:0xb89d74 });
+    const lampMat = new THREE.MeshBasicMaterial({ color:0xffd27a }), lampFrame = new THREE.MeshLambertMaterial({ color:0x6b4520 });
+    const lampGlowTex = glowTexture("rgba(255,220,140,0.9)", "rgba(255,170,60,0.25)"), lampGlows = [];
+    [-1, 1].forEach(side => {
+      const x = side*12.2, zs = [-4.4, -9.4, -14.4, -19.4];
+      zs.forEach(z => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(1, 6.6, 1), stoneMat); col.position.set(x, 1.9, z); G.add(col);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 1.4), stoneDark); base.position.set(x, 0.3, z); G.add(base);
+        const capi = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.4, 1.4), stoneDark); capi.position.set(x, 5.3, z); G.add(capi);
+      });
+      for (let k=0;k<3;k++){
+        const zc = (zs[k] + zs[k+1])/2;
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.45, 6, 20, Math.PI), stoneMat);
+        arch.rotation.y = Math.PI/2; arch.position.set(x, 5.4, zc); G.add(arch);
+        // lantern hanging in the arch
+        const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 4), lampFrame); chain.position.set(x, 6.9, zc); G.add(chain);
+        const lamp = new THREE.Group(); lamp.position.set(x, 5.8, zc); G.add(lamp);
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.6, 6), lampMat); lamp.add(glass);
+        const top = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.35, 6), lampFrame); top.position.y = 0.45; lamp.add(top);
+        const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.1, 6), lampFrame); bot.position.y = -0.35; lamp.add(bot);
+        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map:lampGlowTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+        gl.scale.set(2.2, 2.2, 1); lamp.add(gl); lampGlows.push({ gl, lamp, ph:k*2 + side });
+      }
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(1, 2.4, zs[0] - zs[3] + 1), stoneMat); wall.position.set(x, 8.3, (zs[0] + zs[3])/2); G.add(wall);
+      const ledge = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3, zs[0] - zs[3] + 1.4), stoneDark); ledge.position.set(x, 9.6, (zs[0] + zs[3])/2); G.add(ledge);
+    });
+
+    // two musicians sitting at the back of the rug: one with a daf, one with a drum
+    const sitters = [], steam = [], musicians = [];
+    const sR = rng(83);
+    [[-8.6, -8.4, 0x6a3d9a, "daf"], [8.6, -8.4, 0xf1ece2, "drum"]].forEach(([x, z, turban, inst]) => {
+      const look = randomLook(sR); look.shirt = inst === "daf" ? 0xd9a441 : 0x9c2a2a; look.long = false; look.skirt = false; look.hat = turban; look.sash = 0x1d2a4a;
+      const ch = makeChar(look, "", false); ch.tag.visible = false;
+      ch.root.scale.setScalar(1.6); ch.root.position.set(x, -0.2, z);
+      ch.grp.rotation.y = Math.atan2(-x, -(z - 6));
+      ch.legs[0].rotation.x = ch.legs[1].rotation.x = -1.45;
+      const cu = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 1.5), new THREE.MeshLambertMaterial({ color:0x7a1e22 })); cu.position.set(x, 0.15, z); G.add(cu);
+      const kl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.3), new THREE.MeshLambertMaterial({ map:kilimTexture(inst === "daf" ? 7 : 8), polygonOffset:true, polygonOffsetFactor:-1 }));
+      kl.rotation.x = -Math.PI/2; kl.rotation.z = x < 0 ? 0.5 : -0.5; kl.position.set(x, 0.012, z + 0.3); G.add(kl);
+      let held;
+      if (inst === "daf"){
+        held = new THREE.Group();
+        const skin = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshLambertMaterial({ color:0xead7b0, side:THREE.DoubleSide }));
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 24), new THREE.MeshLambertMaterial({ color:0x7a4a22 }));
+        held.add(skin, rim); held.position.set(0, 1.15, 0.5); held.rotation.x = -0.2;
+      } else {
+        held = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.55, 16), new THREE.MeshLambertMaterial({ color:0xb8322a }));
+        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.04, 16), new THREE.MeshLambertMaterial({ color:0xf3ead8 }));
+        head.position.y = 0.29; held.add(body, head); held.position.set(0, 0.55, 0.62);
+      }
+      ch.grp.add(held);
+      G.add(ch.root); musicians.push({ ch, held, inst, ph:sR()*6 });
+    });
+
+    // birds circling high above
+    const birds = [], birdMat = new THREE.MeshBasicMaterial({ color:0x2a2a33, side:THREE.DoubleSide });
+    for (let i=0;i<7;i++){
+      const b = new THREE.Group();
+      const wingGeo = new THREE.PlaneGeometry(0.9, 0.25); wingGeo.translate(0.45, 0, 0);
+      const l = new THREE.Mesh(wingGeo, birdMat), r = new THREE.Mesh(wingGeo, birdMat); r.rotation.y = Math.PI;
+      b.add(l, r); G.add(b); birds.push({ b, l, r, ph:i*0.9, rad:18 + (i%3)*6, h:28 + (i%4)*3, cx:(i%2 ? 12 : -14), cz:-40 });
+    }
+    // floating seeds / pollen in the sunlight
+    const pn = 90, ppos = new Float32Array(pn*3), pR = rng(44);
+    for (let i=0;i<pn;i++){ ppos[i*3] = (pR()-0.5)*50; ppos[i*3+1] = pR()*10; ppos[i*3+2] = -pR()*30 + 8; }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(ppos, 3));
+    const pollen = new THREE.Points(pg, new THREE.PointsMaterial({ color:0xfffbe8, size:0.14, transparent:true, opacity:0.8, depthWrite:false }));
+    G.add(pollen);
+
+    S.fx = (dt, t) => {
+      clouds.forEach(C => { C.g.position.x += C.v*dt; if (C.g.position.x > 300) C.g.position.x = -300; });
+      sway.forEach(W => { W.o.rotation.z = Math.sin(t*1.3 + W.ph)*(W.small ? 0.03 : 0.045); });
+      flags.forEach(F => {
+        const p = F.geo.attributes.position;
+        for (let i=0;i<p.count;i++){ const u = F.base[i*3] + 2.1; p.setZ(i, Math.sin(u*1.7 - t*4) * 0.22 * u); }
+        p.needsUpdate = true;
+      });
+      musicians.forEach(M => {                        // playing along with the song
+        const a = M.ch.arms, hit = playing ? Math.sin(t*(M.inst === "daf" ? 11 : 9) + M.ph) : 0;
+        if (M.inst === "daf"){ a[0].rotation.x = -1.4; a[0].rotation.z = -0.5; a[1].rotation.x = -1.2 + hit*0.25; a[1].rotation.z = 0.35; M.held.rotation.z = hit*0.04; }
+        else { a[0].rotation.x = -0.9 + Math.max(0, hit)*0.5; a[1].rotation.x = -0.9 + Math.max(0, -hit)*0.5; a[0].rotation.z = -0.3; a[1].rotation.z = 0.3; }
+        M.ch.head.rotation.z = playing ? Math.sin(t*2.6 + M.ph)*0.12 : 0;
+      });
+      lampGlows.forEach(L => { const k = 2.1 + Math.sin(t*3 + L.ph)*0.15; L.gl.scale.set(k, k, 1); L.lamp.rotation.z = Math.sin(t*1.1 + L.ph)*0.05; });
+      sitters.forEach(({ ch, ph }) => {
+        const c = playing ? Math.abs(Math.sin(t*5 + ph)) : 0.2;
+        ch.arms[0].rotation.x = ch.arms[1].rotation.x = -1.1;
+        ch.arms[0].rotation.z = -0.15 - c*0.35; ch.arms[1].rotation.z = 0.15 + c*0.35;
+        ch.head.rotation.z = Math.sin(t*2.5 + ph)*0.08;
+      });
+      steam.forEach((St, i) => { const k = (t*0.6 + i*0.5) % 1; St.s.position.set(St.base.x + Math.sin(t*2)*0.1, St.base.y + k*1.4, St.base.z); St.s.material.opacity = 0.5*(1 - k); St.s.scale.setScalar(0.5 + k*0.9); });
+      birds.forEach(B => {
+        const a = t*0.25 + B.ph;
+        B.b.position.set(B.cx + Math.cos(a)*B.rad, B.h + Math.sin(t*0.7 + B.ph)*1.5, B.cz + Math.sin(a)*B.rad*0.5);
+        B.b.rotation.y = -a; const f = Math.sin(t*9 + B.ph)*0.6; B.l.rotation.z = f; B.r.rotation.z = -f;
+      });
+      for (let i=0;i<pn;i++){ ppos[i*3+1] += dt*0.25; ppos[i*3] += Math.sin(t*0.8 + i)*dt*0.3; if (ppos[i*3+1] > 10) ppos[i*3+1] = 0; }
+      pollen.geometry.attributes.position.needsUpdate = true;
+    };
   }
 
   // ----- Newroz night: stone square, two bonfires with sparks, lanterns, stars, mountains -----
@@ -1265,15 +1571,15 @@
     renderer.setSize(w, h, false);
     camera.aspect = w/h;
     // fit the whole platform across the screen width (phones are narrow, so the camera pulls back)
-    const night = scene3d.world === "newroz";
+    const night = scene3d.world !== "ocean";       // the land worlds use the wide view with sky
     // Newroz: a taller virtual view, showing only its top part = "lens shift" so the sky appears above the square
-    const SHIFT = night ? (+new URLSearchParams(location.search).get("shift") || 1.36) : 1;
+    const SHIFT = night ? (+new URLSearchParams(location.search).get("shift") || (scene3d.world === "village" ? 1.5 : 1.36)) : 1;
     camera.fov = night ? 2*Math.atan(Math.tan(25*Math.PI/180)*SHIFT)*180/Math.PI : 50;
     if (night) camera.setViewOffset(w, h*SHIFT, 0, 0, w, h); else camera.clearViewOffset();
     const hfov = 2*Math.atan(Math.tan(25*Math.PI/180)*camera.aspect);
     const d = Math.max(44, (PLAT_R - 0.2) / Math.tan(hfov/2)) * (night ? (+new URLSearchParams(location.search).get("zoom") || 0.74) : 1);
     camera.far = 700;
-    const elev = (night ? (+new URLSearchParams(location.search).get("elev") || 36) : 56)*Math.PI/180, target = new THREE.Vector3(0, 2.2, night ? 0.5 : -4.2);
+    const elev = (night ? (+new URLSearchParams(location.search).get("elev") || (scene3d.world === "village" ? 35 : 36)) : 56)*Math.PI/180, target = new THREE.Vector3(0, 2.2, night ? 0.5 : -4.2);
     camera.position.set(0, target.y + Math.sin(elev)*d, target.z + Math.cos(elev)*d);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
@@ -1299,14 +1605,18 @@
     rrect(g,8,8,W-16,H-16,30); g.fillStyle = "rgba(14,12,34,0.9)"; g.fill();
     g.lineWidth = 4; g.strokeStyle = "#e9b949"; g.stroke();
     rrect(g,20,20,W-40,H-40,22); g.lineWidth = 1.5; g.strokeStyle = "rgba(233,185,73,0.45)"; g.stroke();
-    // kilim pattern along the top edge
-    g.save(); rrect(g,20,20,W-40,H-40,22); g.clip();
-    const kc = ["#c8323a", "#e9b949", "#1f8a4c", "#e9b949"];
-    for (let x=20, k=0; x < W-20; x += 28, k++){
-      g.fillStyle = kc[k % 4]; g.beginPath(); g.moveTo(x,20); g.lineTo(x+14,38); g.lineTo(x+28,20); g.fill();
-      g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.moveTo(x+10,20); g.lineTo(x+14,26); g.lineTo(x+18,20); g.fill();
-    }
-    g.restore();
+    // gold scrolls in the four corners
+    const corner = (x, y, sx, sy) => {
+      g.save(); g.translate(x, y); g.scale(sx, sy); g.strokeStyle = "#e9b949"; g.lineWidth = 3; g.lineCap = "round";
+      g.beginPath(); g.moveTo(0, 70); g.quadraticCurveTo(0, 0, 70, 0); g.stroke();
+      g.beginPath(); g.moveTo(12, 52); g.quadraticCurveTo(14, 14, 52, 12); g.stroke();
+      g.beginPath(); g.arc(30, 30, 9, 0, 7); g.stroke();
+      g.beginPath(); g.moveTo(70, 0); g.quadraticCurveTo(88, 2, 92, 14); g.quadraticCurveTo(84, 22, 76, 14); g.stroke();
+      g.beginPath(); g.moveTo(0, 70); g.quadraticCurveTo(2, 88, 14, 92); g.quadraticCurveTo(22, 84, 14, 76); g.stroke();
+      g.fillStyle = "#e9b949"; g.beginPath(); g.arc(30, 30, 3.5, 0, 7); g.fill();
+      g.restore();
+    };
+    corner(28, 28, 1, 1); corner(W-28, 28, -1, 1); corner(28, H-28, 1, -1); corner(W-28, H-28, -1, -1);
     // question in glowing white
     g.direction = lang === "ckb" ? "rtl" : "ltr";
     g.textAlign = "center"; g.textBaseline = "middle";
@@ -1314,40 +1624,23 @@
     const qText = (cur && cur.final ? "⭐ " : "") + t(cur && cur.kind === "artist" ? "qArtist" : "q") + (cur && cur.final ? " ⭐" : "");
     g.shadowColor = "rgba(233,185,73,0.9)"; g.shadowBlur = 18; g.fillStyle = "#ffffff"; g.fillText(qText, W/2, 80, W-90);
     g.shadowBlur = 0; g.direction = "ltr";
-    // Kurdish sun (21 rays) turning slowly behind the record
-    const cx = 400, cy = 212;
+    // a daf (Kurdish frame drum) that beats with the song
+    const cx = 400, cy = 230;
     if (playing) recordAngle += dt*3.2;
-    const glow = g.createRadialGradient(cx,cy,30,cx,cy,150); glow.addColorStop(0,"rgba(246,192,38,0.35)"); glow.addColorStop(1,"rgba(246,192,38,0)");
-    g.fillStyle = glow; g.beginPath(); g.arc(cx,cy,150,0,7); g.fill();
-    g.save(); g.translate(cx,cy); g.rotate(recordAngle*0.06);
-    for (let k=0;k<21;k++){ g.rotate(Math.PI*2/21); g.fillStyle = "rgba(246,192,38,0.6)"; g.beginPath(); g.moveTo(-8,-100); g.lineTo(0,-138); g.lineTo(8,-100); g.fill(); }
+    const tm = performance.now()/1000, beat = playing ? Math.pow(Math.max(0, Math.sin(tm*Math.PI*2.1)), 10) : 0;
+    const glow = g.createRadialGradient(cx,cy,60,cx,cy,165); glow.addColorStop(0,`rgba(255,200,110,${0.28 + beat*0.25})`); glow.addColorStop(1,"rgba(255,200,110,0)");
+    g.fillStyle = glow; g.beginPath(); g.arc(cx,cy,165,0,7); g.fill();
+    g.save(); g.translate(cx, cy); g.scale(1 + beat*0.045, 1 + beat*0.045); g.rotate(Math.sin(tm*1.3)*0.04);
+    g.fillStyle = "#6e4320"; g.beginPath(); g.arc(0,0,112,0,7); g.fill();                     // wooden frame
+    g.strokeStyle = "#8d5a2e"; g.lineWidth = 4; g.beginPath(); g.arc(0,0,106,0,7); g.stroke();
+    const sk = g.createRadialGradient(-20,-25,10,0,0,100); sk.addColorStop(0,"#f6ead0"); sk.addColorStop(1,"#d8bd8c");
+    g.fillStyle = sk; g.beginPath(); g.arc(0,0,98,0,7); g.fill();                              // skin
+    g.strokeStyle = "rgba(140,96,52,0.75)"; g.lineWidth = 2.2;
+    g.beginPath(); g.arc(0,0,84,0,7); g.stroke(); g.beginPath(); g.arc(0,0,30,0,7); g.stroke();
+    for (let q=0;q<2;q++){ g.beginPath(); for (let k=0;k<4;k++){ const a = q*Math.PI/4 + k*Math.PI/2; g.lineTo(Math.cos(a)*72, Math.sin(a)*72); } g.closePath(); g.stroke(); }   // 8-point star
+    for (let k=0;k<12;k++){ const a = k/12*Math.PI*2; g.beginPath(); g.moveTo(Math.cos(a)*30, Math.sin(a)*30); g.quadraticCurveTo(Math.cos(a+0.26)*58, Math.sin(a+0.26)*58, Math.cos(a)*84, Math.sin(a)*84); g.stroke(); }
+    for (let k=0;k<22;k++){ const a = k/22*Math.PI*2 + Math.sin(tm*14)*beat*0.05; g.fillStyle = "#c9a24a"; g.beginPath(); g.arc(Math.cos(a)*103, Math.sin(a)*103, 4.2, 0, 7); g.fill(); }   // jingling rings
     g.restore();
-    // the record, label in Kurdistan colours
-    g.save(); g.translate(cx,cy); g.rotate(recordAngle);
-    g.fillStyle = "#0c0c10"; g.beginPath(); g.arc(0,0,92,0,7); g.fill();
-    g.strokeStyle = "#1d1d25"; g.lineWidth = 2;
-    for (let r=40;r<90;r+=6){ g.beginPath(); g.arc(0,0,r,0,7); g.stroke(); }
-    g.fillStyle = "rgba(255,255,255,0.1)"; g.beginPath(); g.moveTo(0,0); g.arc(0,0,90,-0.6,0.05); g.fill();
-    g.save(); g.beginPath(); g.arc(0,0,32,0,7); g.clip();
-    g.fillStyle = "#d8323a"; g.fillRect(-32,-32,64,22); g.fillStyle = "#f4f1e8"; g.fillRect(-32,-10,64,20); g.fillStyle = "#1f8a4c"; g.fillRect(-32,10,64,22);
-    g.restore();
-    g.fillStyle = "#f6c026"; g.beginPath(); g.arc(0,0,7,0,7); g.fill();
-    g.fillStyle = "#0c0c10"; g.beginPath(); g.arc(0,0,2.5,0,7); g.fill();
-    g.restore();
-    // silver tonearm
-    g.strokeStyle = "#c9ccd6"; g.lineWidth = 6; g.lineCap = "round";
-    g.beginPath(); g.moveTo(cx+118,cy-88); g.lineTo(cx+64,cy+8); g.stroke();
-    g.fillStyle = "#9aa0ad"; rrect(g,cx+50,cy-2,24,20,4); g.fill();
-    g.fillStyle = "#e9b949"; g.beginPath(); g.arc(cx+118,cy-88,13,0,7); g.fill();
-    // equaliser in red / white / green
-    const bars = eq.length, bw = 16, gap = 7, total = bars*(bw+gap) - gap, x0 = (W - total)/2, base = 358;
-    for (let i=0;i<bars;i++){
-      const target = playing ? 0.25 + Math.random()*0.75*(0.6+0.4*Math.sin(i*0.7 + recordAngle)) : 0.1;
-      eq[i] += (target - eq[i]) * Math.min(1, dt*10);
-      const hgt = 6 + eq[i]*42;
-      g.fillStyle = i < bars/3 ? "#e0483f" : i < 2*bars/3 ? "#f4f1e8" : "#2fae5f";
-      rrect(g, x0 + i*(bw+gap), base - hgt, bw, hgt, 5); g.fill();
-    }
     // answer cards: dark, glowing border in the circle's colour
     const opts = cur ? cur.opts : ["",""];
     const n = opts.length;
@@ -1986,7 +2279,7 @@
     document.querySelectorAll("#mp-levels button").forEach(b => b.classList.toggle("on", b.dataset.level === mp.level));
     document.querySelectorAll("#mp-modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === (mp.mode || "title")));
     document.querySelectorAll("#mp-rounds button").forEach(b => b.classList.toggle("on", +b.dataset.rounds === (mp.rounds || 10)));
-    document.querySelectorAll("#mp-worlds button").forEach(b => b.classList.toggle("on", b.dataset.world === (mp.world || "ocean")));
+    document.querySelectorAll("#mp-worlds button").forEach(b => b.classList.toggle("on", b.dataset.world === (mp.world || "village")));
     $("mp-level-info").textContent = t(mp.level + "Info");
   }
 
@@ -2025,8 +2318,8 @@
     const modeName = t({ title:"modeTitle", artist:"modeArtist", mixed:"modeMixed" }[mp.mode]);
     mp.playlist = m.playlist || "all";
     if (m.playlists && document.activeElement !== $("mp-playlist")) fillPlaylistSelect($("mp-playlist"), m.playlists, mp.playlist);
-    mp.world = m.world || "ocean";
-    $("mp-settings-line").textContent = t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist), w:t(mp.world === "newroz" ? "worldNewroz" : "worldOcean") });
+    mp.world = m.world || "village";
+    $("mp-settings-line").textContent = t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist), w:t({ newroz:"worldNewroz", ocean:"worldOcean" }[mp.world] || "worldVillage") });
     const isHost = m.hostId === mp.id, waiting = m.phase === "lobby" || m.phase === "end";
     $("mp-host").style.display = isHost && waiting ? "" : "none";
     if (isHost) mpShowLevel();
@@ -2072,7 +2365,7 @@
     mpEnterScene(S);
     level = m.level; L = LEVELS[m.level]; ANSWER_SECONDS = L.answer;
     applyLayout(L.pads);
-    applyWorld(m.world || "ocean");
+    applyWorld(m.world || "village");
     if (!game || !game.mp || m.i === 0) game = { mp:true, songs:new Array(m.total), i:0, score:0, streak:0, best:0, correct:0, log:[] };
     game.i = m.i;
     const lead = m.startsAt - mpNow();

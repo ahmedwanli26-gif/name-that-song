@@ -242,7 +242,7 @@ function newCode(){
 }
 function makeRoom(){
   const room = { code:newCode(), players:new Map(), streams:new Map(), hostId:null, phase:"lobby", level:"normal",
-                 mode:"title", rounds:ROUNDS, playlist:"all", world:"ocean", game:null, round:null, timers:[], emptySince:0 };
+                 mode:"title", rounds:ROUNDS, playlist:"all", world:"village", game:null, round:null, timers:[], emptySince:0 };
   rooms.set(room.code, room);
   return room;
 }
@@ -570,7 +570,7 @@ const server = http.createServer(async (req, res) => {
       if (MODES.includes(body.mode)) room.mode = body.mode;
       if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
       if (typeof body.playlist === "string" && playlistOptions().some(o => o.id === body.playlist)) room.playlist = body.playlist;
-      if (["ocean", "newroz"].includes(body.world)) room.world = body.world;
+      if (["village", "ocean", "newroz"].includes(body.world)) room.world = body.world;
       sendLobby(room);
     }
     return json(res, { ok:1 });
