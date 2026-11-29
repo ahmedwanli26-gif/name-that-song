@@ -1,6 +1,17 @@
 NAME THAT SONG - Kurdish song guessing game
 =========================================
 
+PLAY ONLINE WITH ANYONE (easiest)
+  https://name-that-song-1.onrender.com
+1. Open the link on any phone or computer (Wi-Fi or mobile data).
+2. Tap "Play with family", type your name.
+3. One person taps "Create a room" and gets a 4-letter code (like D8TC).
+4. Everyone else types that code and taps Join (or opens the shared link).
+5. The host picks Easy / Normal / Hard and presses Start.
+Free hosting note: if nobody has played for 15 minutes the game goes to
+sleep; the first person to open it waits about a minute, then it's fast.
+To change the songs online: edit songlist.js, then ask Claude to upload it.
+
 PLAY ON PC
 1. Double-click index.html (opens in your browser).
 2. Tap Play. It comes with 30 real Kurdish songs ready to go.
