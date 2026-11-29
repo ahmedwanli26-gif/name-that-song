@@ -117,6 +117,7 @@
   .reveal:empty{display:none}
   .reveal .big{font-size:22px;font-weight:800}
   .reveal .song{font-size:14px;opacity:.92;margin-top:3px}
+  .reveal .ctrl{font-size:12px;opacity:.75;margin-top:3px}
   .pop{animation:pop .35s ease}
   @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
   .row2{display:flex;gap:10px}
@@ -356,7 +357,7 @@
       hardInfo:"4 circles · 8 s · 8 s clip, no replay · tricky answers · points ×2",
       tagline:"The Kurdish music party game", tapStart:"▶ Tap to start", final:"⭐ FINAL ROUND – double points! ⭐",
       modeTitle:"🎵 Song name", modeArtist:"🎤 Singer", modeMixed:"🔀 Mixed", modeLbl:"What to guess", levelLbl:"Level",
-      qArtist:"Who sang this song?", hintArtist:"Run to the circle with the right singer! Arrow keys / WASD, or drag / tap",
+      qArtist:"Who sang this song?", hintArtist:"Run to the circle with the right singer!", ctrlTouch:"👆 Drag anywhere on the screen to move", ctrlKeys:"⌨️ Arrow keys / WASD to move, or click where to go",
       rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Headwear", lookStyle:"Style", man:"👨 Man", woman:"👩 Woman", skin:"Skin", accLbl:"Accessories (pick any)",
       playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers",
       plMale:"👨 Male singers", plBand:"🎸 Bands", plOnly:"🎤 Only {x}",
@@ -378,7 +379,7 @@
       round:"Round", streak:"Streak", score:"Score", q:"What's this song called?",
       next:"Next song", results:"See results", replay:"Replay clip",
       tapReplay:'Tap "Replay clip" to start the music',
-      hint:"Run to the circle with the right song name! Arrow keys / WASD, or drag / tap",
+      hint:"Run to the circle with the right song name!",
       timeup:"⏱ You didn't pick a circle!", correct:"✅ Correct! +{p}", wrong:"🧊 Wrong! Frozen!",
       gotRight:"{c} of {n} players got it right",
       done:"Done!", endLbl:"points · {c}/{n} right · best streak {b}",
@@ -403,7 +404,7 @@
       hardInfo:"4 xelek · 8 çirke · klîbek 8 çirkeyî · bersivên xapînok · xal ×2",
       tagline:"Lîstika partiyê ya muzîka kurdî", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⭐ GERA DAWÎ – xal ducar! ⭐",
       modeTitle:"🎵 Navê stranê", modeArtist:"🎤 Stranbêj", modeMixed:"🔀 Tevlihev", modeLbl:"Çi bê texmînkirin", levelLbl:"Ast",
-      qArtist:"Kê ev stran gotiye?", hintArtist:"Bireve ser xeleka stranbêjê rast! Tîr / WASD, an jî bikişîne / bitikîne",
+      qArtist:"Kê ev stran gotiye?", hintArtist:"Bireve ser xeleka stranbêjê rast!", ctrlTouch:"👆 Li ser ekranê li her derê bikişîne da ku bimeşî", ctrlKeys:"⌨️ Tîr / WASD ji bo meşê, an jî li cihê bitikîne",
       rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum û laçik", lookStyle:"Şêwe", man:"👨 Mêr", woman:"👩 Jin", skin:"Çerm", accLbl:"Xemil (çend tişt jî)",
       playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin",
       plMale:"👨 Stranbêjên mêr", plBand:"🎸 Kom", plOnly:"🎤 Tenê {x}",
@@ -425,7 +426,7 @@
       round:"Ger", streak:"Rêz", score:"Xal", q:"Navê vê stranê çi ye?",
       next:"Strana din", results:"Encaman bibîne", replay:"Dîsa lê bide",
       tapReplay:'Ji bo muzîkê li "Dîsa lê bide" bitikîne',
-      hint:"Bireve ser xeleka navê rast! Tîr / WASD, an jî bikişîne / bitikîne",
+      hint:"Bireve ser xeleka navê rast!",
       timeup:"⏱ Te tu xelek hilnebijart!", correct:"✅ Rast e! +{p}", wrong:"🧊 Şaş e! Cemidî!",
       gotRight:"{c} ji {n} lîstikvanan rast zanîn",
       done:"Qediya!", endLbl:"xal · {c}/{n} rast · rêza herî dirêj {b}",
@@ -450,7 +451,7 @@
       hardInfo:"٤ بازنە · ٨ چرکە · پارچەیەکی ٨ چرکەیی · وەڵامی فێڵاوی · خاڵ ×2",
       tagline:"یاری ئاهەنگی مۆسیقای کوردی", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⭐ خولی کۆتایی – خاڵی دووقات! ⭐",
       modeTitle:"🎵 ناوی گۆرانی", modeArtist:"🎤 گۆرانیبێژ", modeMixed:"🔀 تێکەڵ", modeLbl:"چی بزانرێت", levelLbl:"ئاست",
-      qArtist:"کێ ئەم گۆرانییەی گوتووە؟", hintArtist:"ڕابکە بۆ بازنەی گۆرانیبێژە ڕاستەکە! تیرەکان / WASD، یان ڕاکێشان / کرتە",
+      qArtist:"کێ ئەم گۆرانییەی گوتووە؟", hintArtist:"ڕابکە بۆ بازنەی گۆرانیبێژە ڕاستەکە!", ctrlTouch:"👆 لە هەر شوێنێکی شاشەکە پەنجە ڕابکێشە بۆ جووڵان", ctrlKeys:"⌨️ تیرەکان / WASD بۆ جووڵان، یان کرتە لە شوێنەکە بکە",
       rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو و لەچک", lookStyle:"شێوە", man:"👨 پیاو", woman:"👩 ئافرەت", skin:"پێست", accLbl:"خشڵ (چەند دانەیەک)",
       playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان",
       plMale:"👨 گۆرانیبێژە پیاوەکان", plBand:"🎸 گرووپەکان", plOnly:"🎤 تەنها {x}",
@@ -472,7 +473,7 @@
       round:"خول", streak:"زنجیرە", score:"خاڵ", q:"ناوی ئەم گۆرانییە چییە؟",
       next:"گۆرانی دواتر", results:"ئەنجامەکان ببینە", replay:"دووبارە لێیبدەرەوە",
       tapReplay:"بۆ دەستپێکردنی مۆسیقا کرتە لە «دووبارە لێیبدەرەوە» بکە",
-      hint:"ڕابکە بۆ بازنەی ناوە ڕاستەکە! تیرەکان / WASD، یان ڕاکێشان / کرتە",
+      hint:"ڕابکە بۆ بازنەی ناوە ڕاستەکە!",
       timeup:"⏱ هیچ بازنەیەکت هەڵنەبژارد!", correct:"✅ ڕاستە! +{p}", wrong:"🧊 هەڵەیە! بەستی!",
       gotRight:"{c} لە {n} یاریزان ڕاستیان زانی",
       done:"تەواو!", endLbl:"خاڵ · {c}/{n} ڕاست · درێژترین زنجیرە {b}",
@@ -1748,13 +1749,13 @@
     // fit the whole platform across the screen width (phones are narrow, so the camera pulls back)
     const night = scene3d.world !== "ocean";       // the land worlds use the wide view with sky
     // Newroz: a taller virtual view, showing only its top part = "lens shift" so the sky appears above the square
-    const SHIFT = night ? (+new URLSearchParams(location.search).get("shift") || (scene3d.world === "village" ? 1.5 : 1.36)) : 1;
+    const SHIFT = night ? (+new URLSearchParams(location.search).get("shift") || (scene3d.world === "village" ? 1.2 : 1.36)) : 1;
     camera.fov = night ? 2*Math.atan(Math.tan(25*Math.PI/180)*SHIFT)*180/Math.PI : 50;
     if (night) camera.setViewOffset(w, h*SHIFT, 0, 0, w, h); else camera.clearViewOffset();
     const hfov = 2*Math.atan(Math.tan(25*Math.PI/180)*camera.aspect);
-    const d = Math.max(44, (PLAT_R - 0.2) / Math.tan(hfov/2)) * (night ? (+new URLSearchParams(location.search).get("zoom") || 0.74) : 1);
+    const d = Math.max(44, (PLAT_R - 0.2) / Math.tan(hfov/2)) * (night ? (+new URLSearchParams(location.search).get("zoom") || (scene3d.world === "village" ? 0.84 : 0.74)) : 1);
     camera.far = 700;
-    const elev = (night ? (+new URLSearchParams(location.search).get("elev") || (scene3d.world === "village" ? 35 : 36)) : 56)*Math.PI/180, target = new THREE.Vector3(0, 2.2, night ? 0.5 : -4.2);
+    const elev = (night ? (+new URLSearchParams(location.search).get("elev") || (scene3d.world === "village" ? 35 : 36)) : 56)*Math.PI/180, target = new THREE.Vector3(0, 2.2, night ? (+new URLSearchParams(location.search).get("tz") || 0.5) : -4.2);
     camera.position.set(0, target.y + Math.sin(elev)*d, target.z + Math.cos(elev)*d);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
@@ -1877,6 +1878,7 @@
   // ----- input -----
   const keys = {};
   let joy = null, tapTarget = null;
+  const TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   const KEYMAP = { ArrowLeft:"l", a:"l", A:"l", ArrowRight:"r", d:"r", D:"r", ArrowUp:"u", w:"u", W:"u", ArrowDown:"d", s:"d", S:"d" };
   document.addEventListener("keyup", e => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; });
   window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
@@ -2187,7 +2189,7 @@
     $("h-round").textContent = game.i+1;
     $("h-score").textContent = game.score;
     $("h-streak").textContent = game.streak;
-    $("reveal").innerHTML = `<div class="song">${t(kind === "artist" ? "hintArtist" : "hint")}</div>`;
+    $("reveal").innerHTML = `<div class="song">${t(kind === "artist" ? "hintArtist" : "hint")}</div><div class="ctrl">${t(TOUCH ? "ctrlTouch" : "ctrlKeys")}</div>`;
     $("emotes").style.display = "none";
     $("b-next").style.display = "none";
     $("b-replay").style.display = L.replay ? "" : "none";
@@ -2591,7 +2593,7 @@
     }
     $("h-round").textContent = m.i + 1; $("h-total").textContent = m.total;
     $("h-score").textContent = game.score; $("h-streak").textContent = game.streak;
-    $("reveal").innerHTML = `<div class="song">${t(m.kind === "artist" ? "hintArtist" : "hint")}</div>`;
+    $("reveal").innerHTML = `<div class="song">${t(m.kind === "artist" ? "hintArtist" : "hint")}</div><div class="ctrl">${t(TOUCH ? "ctrlTouch" : "ctrlKeys")}</div>`;
     $("emotes").style.display = "";
     $("b-next").style.display = "none"; $("b-replay").style.display = L.replay ? "" : "none";
     tapTarget = null; clearInterval(mp.cd);
