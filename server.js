@@ -23,9 +23,9 @@ const LEVELS = {
   hard:   { pads:4, answer:8,  mult:2,   tricky:3 }
 };
 const LAYOUTS = {
-  2: { r:2.6, pads:[{x:-3.3, z:-3.2}, {x:3.3, z:-3.2}] },
-  3: { r:2.2, pads:[{x:-5.3, z:-2.6}, {x:0, z:-3.4}, {x:5.3, z:-2.6}] },
-  4: { r:2.05, pads:[{x:-3.4, z:-4.6}, {x:3.4, z:-4.6}, {x:-3.4, z:0.4}, {x:3.4, z:0.4}] }
+  2: { r:2.9, pads:[{x:-3.3, z:-3.2}, {x:3.3, z:-3.2}] },
+  3: { r:2.45, pads:[{x:-5.3, z:-2.6}, {x:0, z:-3.4}, {x:5.3, z:-2.6}] },
+  4: { r:2.3, pads:[{x:-3.4, z:-4.6}, {x:3.4, z:-4.6}, {x:-3.4, z:0.4}, {x:3.4, z:0.4}] }
 };
 const EXTRA_SINGERS = ["Şivan Perwer","Ciwan Haco","Aynur","Zakaria Abdulla","Naser Razzazi","Hesen Zîrek","Mem Ararat",
   "Koma Amed","Rojda","Xece","Mikail Aslan","Seyda Perinçek","Hozan Dîno","Navid Zardi","Xero Abbas","Beytocan"];

@@ -732,9 +732,9 @@
   const PAD_COLORS = [0xd94a5f, 0x3f5fe0, 0x2fb36b, 0xf2a922];
   const PAD_CSS = ["#d94a5f", "#3f5fe0", "#22955a", "#d98a0b"];
   const LAYOUTS = {
-    2: { r:2.6, pads:[{x:-3.3, z:-3.2}, {x:3.3, z:-3.2}] },
-    3: { r:2.2, pads:[{x:-5.3, z:-2.6}, {x:0, z:-3.4}, {x:5.3, z:-2.6}] },
-    4: { r:2.05, pads:[{x:-3.4, z:-4.6}, {x:3.4, z:-4.6}, {x:-3.4, z:0.4}, {x:3.4, z:0.4}] }
+    2: { r:2.9, pads:[{x:-3.3, z:-3.2}, {x:3.3, z:-3.2}] },
+    3: { r:2.45, pads:[{x:-5.3, z:-2.6}, {x:0, z:-3.4}, {x:5.3, z:-2.6}] },
+    4: { r:2.3, pads:[{x:-3.4, z:-4.6}, {x:3.4, z:-4.6}, {x:-3.4, z:0.4}, {x:3.4, z:0.4}] }
   };
   let PAD_R = 2.6, PADS = LAYOUTS[2].pads;
   function applyLayout(n){
@@ -1107,7 +1107,13 @@
       const a = chars[i];
       for (let j=i+1;j<chars.length;j++){
         const b = chars[j], dx = b.x-a.x, dz = b.z-a.z, d = Math.hypot(dx,dz), min = 1.15;
-        if (d < min && d > 0.0001){ const push = (min-d)/2, nx = dx/d, nz = dz/d; a.x -= nx*push; a.z -= nz*push; b.x += nx*push; b.z += nz*push; }
+        if (d < min && d > 0.0001){
+          // computer players never push you: they step aside instead
+          const nx = dx/d, nz = dz/d, gap = min - d;
+          if (a.isPlayer){ b.x += nx*gap; b.z += nz*gap; }
+          else if (b.isPlayer){ a.x -= nx*gap; a.z -= nz*gap; }
+          else { a.x -= nx*gap/2; a.z -= nz*gap/2; b.x += nx*gap/2; b.z += nz*gap/2; }
+        }
       }
       const r = Math.hypot(a.x, a.z), maxR = PLAT_R - 0.6;
       if (r > maxR){ a.x *= maxR/r; a.z *= maxR/r; }
