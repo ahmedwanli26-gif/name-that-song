@@ -559,7 +559,7 @@
   }
   function versionScore(e, r){
     // 0..1 bonus/penalty on top of the name match
-    const words = /\b(live|canl[ıi]|acoustic|akustik|unplugged|session|sessions|konser|concert|cover|karaoke|instrumental|8d)\b/i;
+    const words = /\b(live|canl[ıi]|acoustic|akustik|unplugged|session|sessions|konser\w*|konseran|concert\w*|cover|karaoke|instrumental|8d)\b/i;
     const wanted = words.test(e.title) || (e.album && words.test(e.album));
     let v = 0;
     if (!wanted && (words.test(r.title || "") || words.test(r.album || ""))) v -= 0.6;

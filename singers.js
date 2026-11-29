@@ -4,11 +4,11 @@
 
 window.SINGERS = {
   "Aynur": ["f","modern"],
-  "Ayşe Şan": ["f","classic",{"extra":true}],
+  "Ayşe Şan": ["f", "classic"],
   "Beytocan": ["m","classic"],
   "Çar Newa": ["g","modern"],
   "Ciwan Haco": ["m","classic"],
-  "Dashni Morad": ["f","modern",{"extra":true}],
+  "Dashni Morad": ["f", "modern"],
   "Diyar": ["m","modern"],
   "Ferhat Tunç": ["m","classic"],
   "Gulîstan Perwer": ["f","classic",{"extra":true}],
@@ -42,5 +42,18 @@ window.SINGERS = {
   "Xero Abbas": ["m","modern"],
   "Yahhya": ["m","modern"],
   "Zakaria Abdulla": ["m","modern"],
-  "Zara": ["f","modern",{"extra":true}]
+  "Zara": ["f","modern",{"extra":true}],
+  "Aram Tigran": ["m", "classic"],
+  "Mihemed Şêxo": ["m", "classic"],
+  "Mihemed Arif Cizrawî": ["m", "classic"],
+  "Şehrîbana Kurdî": ["f", "classic"],
+  "Seid Gabari": ["m", "modern"],
+  "Erdewan Zaxoyî": ["m", "modern"],
+  "Îbrahîm Tatlıses": ["m", "classic"],
+  "Servet Kocakaya": ["m", "modern"],
+  "Najmaddin Ghulami": ["m", "classic"],
+  "Mazhar Khaleqi": ["m", "classic"],
+  "Tahir Tofiq": ["m", "classic"],
+  "Adnan Karim": ["m", "modern"],
+  "Hama Jaza": ["m", "modern"]
 };

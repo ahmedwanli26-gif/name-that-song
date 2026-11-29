@@ -133,4 +133,32 @@ Diyar - Heval Heval
 Diyar - Yare Delale
 Diyar - Wezo Birîndar Im
 Hozan Aydîn - Pê Nikarim
+Aram Tigran - Ax Dîlberê
+Aram Tigran - Lo Lo Pismamo
+Aram Tigran - Bilbilo
+Aram Tigran - Newroz
+Mihemed Şêxo - Ey Felek
+Mihemed Şêxo - Ay Lê Gulê
+Mihemed Şêxo - Xalxaloka Çema
+Ayşe Şan - Heywax Dayê
+Mihemed Arif Cizrawî - Ez Kevok
+Mihemed Arif Cizrawî - Eman Koçerê
+Şehrîbana Kurdî - Kevokim
+Seid Gabari - Şewko
+Seid Gabari - Dilber
+Erdewan Zaxoyî - Govende Govende
+Erdewan Zaxoyî - Kuriko
+Îbrahîm Tatlıses - Şemmame
+Servet Kocakaya - Şilele
+Najmaddin Ghulami - Farangîpoş
+Najmaddin Ghulami - Nazdaro Nazdar
+Mazhar Khaleqi - Şîrîn Şîrîna
+Mazhar Khaleqi - Laylaya
+Tahir Tofiq - Gulala Sura
+Tahir Tofiq - Ay Mutribî Herîfan
+Naser Razzazi - Barane
+Naser Razzazi - Gelawêje
+Adnan Karim - Naley Bulbul
+Hama Jaza - Hane Gull
+Dashni Morad - Derman
 `;
