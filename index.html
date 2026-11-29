@@ -129,6 +129,10 @@
   .badge .bn{font-size:12px;font-weight:700;margin-top:3px}
   .badge .bd{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.25}
   .badge.locked{opacity:.38;filter:grayscale(1)}
+  .coin-count{font-size:14px;color:var(--sun);font-weight:800;margin-inline-start:6px}
+  .swatch.locked{position:relative;filter:saturate(.55) brightness(.8)}
+  .swatch .lk{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:9.5px;font-weight:800;background:#1a1a1a;color:var(--sun);
+    border-radius:8px;padding:1px 4px;white-space:nowrap;line-height:1.2}
   .badge-count{font-size:13px;color:var(--muted);font-weight:600}
   .levels button.on[data-gt]{background:#c8323a;border-color:#c8323a;color:#fff}
   .e-team{text-align:center;font-size:20px;font-weight:900;color:var(--sun);margin:4px 0}
@@ -217,7 +221,8 @@
       </div>
       <div id="look-slot-start">
         <div class="card" id="look-card">
-          <h3 data-t="look"></h3>
+          <h3><span data-t="look"></span> <span class="coin-count" id="coin-count"></span></h3>
+          <p class="level-info" data-t="shopHint" style="text-align:start;margin:-4px 0 6px"></p>
           <canvas id="look-prev" width="180" height="220"></canvas>
           <p class="mini-lbl" data-t="lookStyle"></p>
           <div class="levels" id="look-g"><button data-g="0" data-t="man"></button><button data-g="1" data-t="woman"></button></div>
@@ -282,6 +287,7 @@
       <p class="or-line" data-t="orJoin"></p>
       <input id="mp-code" class="mp-input code-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go">
       <button class="btn" id="b-join" data-t="join" style="margin-top:10px"></button>
+      <button class="btn ghost" id="b-tv" data-t="tvBtn" style="margin-top:10px"></button>
     </div>
     <div id="mp-room" style="display:none">
       <div class="card room-card">
@@ -436,7 +442,9 @@
       done:"Done!", endLbl:"points · {c}/{n} right · best streak {b}",
       rank:"You came #{r} of {n}", you:"You",
       again:"Play again", home:"Back to start", rematch:"🔁 Rematch", backRoom:"Back to room", waitRematch:"Waiting for the host to start a rematch…",
-      songsHeard:"🎶 Songs in this game", badgesTitle:"🏅 Badges", newBadge:"🏅 New badge: {b}", newBadges:"New badges: {b}",
+      songsHeard:"🎶 Songs in this game", earned:"🪙 +{n} coins", buyQ:"Unlock this for {p} 🪙?", needCoins:"You need {p} 🪙 – play more to earn coins!",
+      shopHint:"🔒 Special colours: unlock them with coins you earn by playing.",
+      tvBtn:"📺 Use this screen as the TV", tvStatus:"📺 TV screen – everyone joins on their phone with code {c}", tvWinner:"🏆 {n} wins!", badgesTitle:"🏅 Badges", newBadge:"🏅 New badge: {b}", newBadges:"New badges: {b}",
       shareBtn:"📤 Share my score", shareText:"I scored {s} in Name That Song! 🎶 Can you beat me?", shareSaved:"Picture saved – post it anywhere!", classic:"Classic", modern:"Modern", typeM:"male singer", typeF:"female singer", typeG:"band"
     },
     kmr: {
@@ -490,7 +498,9 @@
       done:"Qediya!", endLbl:"xal · {c}/{n} rast · rêza herî dirêj {b}",
       rank:"Tu bûyî #{r} ji {n}", you:"Tu",
       again:"Dîsa bilîze", home:"Vegere destpêkê", rematch:"🔁 Dîsa", backRoom:"Vegere odeyê", waitRematch:"Li benda mazûvan e ku dîsa dest pê bike…",
-      songsHeard:"🎶 Stranên vê lîstikê", badgesTitle:"🏅 Nîşan", newBadge:"🏅 Nîşana nû: {b}", newBadges:"Nîşanên nû: {b}",
+      songsHeard:"🎶 Stranên vê lîstikê", earned:"🪙 +{n} pere", buyQ:"Vê bi {p} 🪙 veke?", needCoins:"{p} 🪙 pêwîst e – zêdetir bilîze da ku pere qezenc bikî!",
+      shopHint:"🔒 Rengên taybet: bi pereyên ku bi lîstikê qezenc dikî veke.",
+      tvBtn:"📺 Vê ekranê wek TV bikar bîne", tvStatus:"📺 Ekrana TV – her kes bi koda {c} bi telefona xwe tevlî dibe", tvWinner:"🏆 {n} qezenc kir!", badgesTitle:"🏅 Nîşan", newBadge:"🏅 Nîşana nû: {b}", newBadges:"Nîşanên nû: {b}",
       shareBtn:"📤 Puanê xwe parve bike", shareText:"Min di Navê Stranê de {s} puan girt! 🎶 Tu dikarî min derbas bikî?", shareSaved:"Wêne hate tomarkirin – li her derê parve bike!", classic:"Klasîk", modern:"Nûjen", typeM:"stranbêjê mêr", typeF:"stranbêja jin", typeG:"kom"
     },
     ckb: {
@@ -544,7 +554,9 @@
       done:"تەواو!", endLbl:"خاڵ · {c}/{n} ڕاست · درێژترین زنجیرە {b}",
       rank:"تۆ بوویت بە #{r} لە {n}", you:"تۆ",
       again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا", rematch:"🔁 دووبارە", backRoom:"گەڕانەوە بۆ ژوور", waitRematch:"چاوەڕێی خانەخوێ دەکرێت بۆ دووبارەکردنەوە…",
-      songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", badgesTitle:"🏅 نیشانەکان", newBadge:"🏅 نیشانەی نوێ: {b}", newBadges:"نیشانە نوێیەکان: {b}",
+      songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", earned:"🪙 +{n} پارە", buyQ:"ئەمە بە {p} 🪙 بکەرەوە؟", needCoins:"پێویستت بە {p} 🪙 هەیە – زیاتر یاری بکە بۆ کۆکردنەوەی پارە!",
+      shopHint:"🔒 ڕەنگە تایبەتەکان: بە پارەی یاری بیانکەرەوە.",
+      tvBtn:"📺 ئەم شاشەیە وەک TV بەکاربهێنە", tvStatus:"📺 شاشەی TV – هەموو کەس بە کۆدی {c} لە مۆبایلەکەی بەشداری دەکات", tvWinner:"🏆 {n} بردییەوە!", badgesTitle:"🏅 نیشانەکان", newBadge:"🏅 نیشانەی نوێ: {b}", newBadges:"نیشانە نوێیەکان: {b}",
       shareBtn:"📤 خاڵەکانت هاوبەش بکە", shareText:"من لە ناوی گۆرانییەکە {s} خاڵم هێنا! 🎶 دەتوانیت لێم بدەیت؟", shareSaved:"وێنەکە پاشەکەوت کرا – لە هەر شوێنێک دایبنێ!", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
     }
   };
@@ -892,7 +904,19 @@
     { m:[0xd8ccb0, 0x2f7d4f], f:[0xe86a9a, 0x2b3a67] },
     { m:[0x2f5a3a, 0xd9822b], f:[0xf2ede4, 0xc62a3a] },
     { m:[0x6e2232, 0xd9a441], f:[0xe0702a, 0x2f2a6a] },
+    // special outfits: unlocked with coins
+    { m:[0xc9a227, 0x7a1e22], f:[0xd4af37, 0x5a1020] },      // gold
+    { m:[0x1f8a4c, 0xed2024], f:[0xed2024, 0x1f8a4c] },      // Kurdistan colours
+    { m:[0x141a2a, 0xc0c6d0], f:[0x121a34, 0xc0c6d0] },      // midnight + silver
+    { m:[0x9c3d6a, 0xf2c4d6], f:[0xf2a7c4, 0x8a1e4a] },      // rose
   ];
+  const BASE_OUTFITS = 8, BASE_HAIR = 5;
+  // coins you earn by playing, and what you've unlocked (saved on this phone)
+  const PRICES = { o8:150, o9:150, o10:150, o11:150, hc5:80, hc6:80 };
+  let shop = { coins:0, owned:{} };
+  try { const v = JSON.parse(localStorage.getItem("wsi-shop") || "null"); if (v) shop = Object.assign(shop, v); } catch(_){}
+  const saveShop = () => { try { localStorage.setItem("wsi-shop", JSON.stringify(shop)); } catch(_){} };
+  const isLocked = key => PRICES[key] != null && !shop.owned[key];
   const HEADS = { m:["none", "jamana", "jamanaRed"], f:["none", "scarf", "flowers"] };
   const ACCS = { m:["hanky", "beads", "mustache"], f:["necklace", "hanky", "bracelets", "forehead"] };
   const HAIR_LABELS = {
@@ -1118,9 +1142,9 @@
   // your own character (saved on this phone)
   // your look: g = man/woman, o = outfit, h = headwear, s = skin
   const HAIR_STYLES = { m:["short", "curly", "swept"], f:["braids", "long", "bun"] };
-  const HAIR_COLS = [0x15100c, 0x3a2414, 0x6b3a1e, 0x8a3a1a, 0xb8742e];
-  const cleanMyLook = v => ({ g:(v.g|0) ? 1 : 0, o:((v.o ?? v.shirt)|0) % 8, h:Math.min(2, (v.h ?? v.hat)|0), s:(v.s|0) % 4, a:(v.a|0) & 15,
-                              hs:Math.min(2, v.hs|0), hc:Math.min(4, v.hc|0) });
+  const HAIR_COLS = [0x15100c, 0x3a2414, 0x6b3a1e, 0x8a3a1a, 0xb8742e, 0xe9dfc4, 0xc0262e];   // last two: unlocked with coins
+  const cleanMyLook = v => ({ g:(v.g|0) ? 1 : 0, o:((v.o ?? v.shirt)|0) % 12, h:Math.min(2, (v.h ?? v.hat)|0), s:(v.s|0) % 4, a:(v.a|0) & 15,
+                              hs:Math.min(2, v.hs|0), hc:Math.min(6, v.hc|0) });
   let myLook = { g:0, o:0, h:1, s:0, a:0, hs:0, hc:0 };
   try { const v = JSON.parse(localStorage.getItem("wsi-look") || "null"); if (v) myLook = cleanMyLook(v); } catch(_){}
   function lookToChar(lk){
@@ -1130,8 +1154,8 @@
              acc:ACCS[g].filter((_, i) => lk.a & (1 << i)) };
   }
   function randomLook(R){
-    const pick = a => a[(R()*a.length)|0], g = R() < 0.5 ? "f" : "m", o = pick(OUTFITS);
-    return { g, skin:pick(PLAYER_SKINS), hair:pick(HAIR_COLS), hairStyle:pick(HAIR_STYLES[g]), shirt:o[g][0], accent:o[g][1], sash:o.m[1],
+    const pick = a => a[(R()*a.length)|0], g = R() < 0.5 ? "f" : "m", o = pick(OUTFITS.slice(0, BASE_OUTFITS));
+    return { g, skin:pick(PLAYER_SKINS), hair:pick(HAIR_COLS.slice(0, BASE_HAIR)), hairStyle:pick(HAIR_STYLES[g]), shirt:o[g][0], accent:o[g][1], sash:o.m[1],
              head: R() < 0.3 ? "none" : pick(HEADS[g].slice(1)), acc:ACCS[g].filter(() => R() < 0.35) };
   }
 
@@ -2457,8 +2481,8 @@
       .then(x => x.json()).catch(() => ({ error:"net" }));
   }
   function mpErr(code){ return t(code === "full" ? "mpFull" : code === "noroom" ? "mpNoRoom" : "mpLost"); }
-  function mpBegin(r, name){
-    mp = { id:r.id, code:r.code, name, offset:0, synced:false, hostId:null, names:{}, looks:{}, lastPos:0, posBusy:false, level:"normal", mode:"title", rounds:10 };
+  function mpBegin(r, name, tv){
+    mp = { id:r.id, code:r.code, name, tv:!!tv, offset:0, synced:false, hostId:null, names:{}, looks:{}, lastPos:0, posBusy:false, level:"normal", mode:"title", rounds:10 };
     try { sessionStorage.setItem("wsi-mp-id", r.id); sessionStorage.setItem("wsi-mp-code", r.code); } catch(_){}
     $("mp-code-show").textContent = r.code;
     $("mp-status").textContent = "";
@@ -2484,6 +2508,16 @@
     if (r.error || !r.id){ $("mp-status").textContent = mpErr(r.error); return; }
     mpBegin(r, name);
   };
+  // TV mode: this screen shows the game for everyone, phones play
+  $("b-tv").onclick = async () => {
+    const code = $("mp-code").value.trim().toUpperCase();
+    if (code.length !== 4){ $("mp-status").textContent = t("needCode"); $("mp-code").focus(); return; }
+    unlockAudio();
+    const r = await mpRequest("/mp/tv", { code });
+    if (r.error || !r.id){ $("mp-status").textContent = mpErr(r.error); return; }
+    mpBegin(r, "TV", true);
+    try { history.replaceState(null, "", "?tv=" + r.code); } catch(_){}
+  };
   $("b-share").onclick = async () => {
     if (!mp) return;
     const url = location.origin + location.pathname + "?room=" + mp.code;
@@ -2492,6 +2526,13 @@
     try { await navigator.clipboard.writeText(text + "\n" + url); $("mp-status").textContent = t("copied"); }
     catch(_){ prompt(t("share"), url); }
   };
+  // opened as  ...?tv=K7QX  → this screen becomes the TV for that room
+  (function(){
+    const code = (new URLSearchParams(location.search).get("tv") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+    if (!canMp || !code) return;
+    $("mp-code").value = code;
+    setTimeout(() => { $("b-mp").click(); }, 0);
+  })();
   // opened from a shared link like  ...?room=K7QX  → go straight to the join screen
   (function(){
     const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
@@ -2513,7 +2554,7 @@
   async function mpRejoin(){
     // the laptop restarted: join again with the same name
     if (!mp) return;
-    const r = await mpRequest("/mp/join", { name:mp.name, code:mp.code, id:mp.id });
+    const r = mp.tv ? await mpRequest("/mp/tv", { code:mp.code }) : await mpRequest("/mp/join", { name:mp.name, code:mp.code, id:mp.id });
     if (!mp) return;
     if (r.id){ mp.id = r.id; try { sessionStorage.setItem("wsi-mp-id", r.id); } catch(_){} mpConnect(); }
     else if (r.error === "noroom"){
@@ -2576,13 +2617,15 @@
   function renderLook(){
     const g = myLook.g ? "f" : "m", labels = HEAD_LABELS[lang === "ckb" ? "ckb" : "kmr"][g];
     document.querySelectorAll("#look-g button").forEach(b => b.classList.toggle("on", +b.dataset.g === myLook.g));
-    $("look-o").innerHTML = OUTFITS.map((o,i) => `<button class="swatch${myLook.o === i ? " on" : ""}" data-o="${i}" style="background:linear-gradient(135deg,${hexCss(o[g][0])} 58%,${hexCss(o[g][1])} 58%)"></button>`).join("");
+    const lockTag = key => isLocked(key) ? `<span class="lk">🔒${PRICES[key]}</span>` : "";
+    $("look-o").innerHTML = OUTFITS.map((o,i) => `<button class="swatch${myLook.o === i ? " on" : ""}${isLocked("o" + i) ? " locked" : ""}" data-o="${i}" style="background:linear-gradient(135deg,${hexCss(o[g][0])} 58%,${hexCss(o[g][1])} 58%)">${lockTag("o" + i)}</button>`).join("");
+    $("coin-count").textContent = "🪙 " + shop.coins;
     $("look-h").innerHTML = labels.map((l,i) => `<button class="hatbtn${myLook.h === i ? " on" : ""}" data-h="${i}">${l}</button>`).join("");
     const al = ACC_LABELS[lang] || ACC_LABELS.kmr;
     $("look-a").innerHTML = al[g].map((l,i) => `<button class="hatbtn${myLook.a & (1 << i) ? " on" : ""}" data-a="${i}">${l}</button>`).join("");
     const hl = HAIR_LABELS[lang] || HAIR_LABELS.kmr;
     $("look-hs").innerHTML = hl[g].map((l,i) => `<button class="hatbtn${myLook.hs === i ? " on" : ""}" data-hs="${i}">${l}</button>`).join("");
-    $("look-hc").innerHTML = HAIR_COLS.map((c,i) => `<button class="swatch${myLook.hc === i ? " on" : ""}" data-hc="${i}" style="background:${hexCss(c)}"></button>`).join("");
+    $("look-hc").innerHTML = HAIR_COLS.map((c,i) => `<button class="swatch${myLook.hc === i ? " on" : ""}${isLocked("hc" + i) ? " locked" : ""}" data-hc="${i}" style="background:${hexCss(c)}">${lockTag("hc" + i)}</button>`).join("");
     $("look-s").innerHTML = PLAYER_SKINS.map((c,i) => `<button class="swatch${myLook.s === i ? " on" : ""}" data-s="${i}" style="background:${hexCss(c)}"></button>`).join("");
     lookPreview();
   }
@@ -2596,15 +2639,24 @@
     S.player = np; S.chars = S.chars.map(c => c === old ? np : c);
     if (mp){ np.tagMat.map = tagTexture(mp.name, "#7CFF9B", "#1a1a1a"); np.tagMat.needsUpdate = true; }
   }
+  // tapping a locked item: unlock it with coins (if you have enough)
+  function buy(key){
+    if (!isLocked(key)) return true;
+    const price = PRICES[key];
+    if (shop.coins < price){ toast(t("needCoins", { p:price })); return false; }
+    if (!confirm(t("buyQ", { p:price }))) return false;
+    shop.coins -= price; shop.owned[key] = 1; saveShop(); sfx.click();
+    return true;
+  }
   $("look-card").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
     if (d.g !== undefined){ if (myLook.g === +d.g) return; myLook.g = +d.g; myLook.a = 0; }
     else if (d.a !== undefined) myLook.a ^= 1 << +d.a;
-    else if (d.o !== undefined) myLook.o = +d.o;
+    else if (d.o !== undefined){ if (!buy("o" + d.o)) return; myLook.o = +d.o; }
     else if (d.h !== undefined) myLook.h = +d.h;
     else if (d.s !== undefined) myLook.s = +d.s;
     else if (d.hs !== undefined) myLook.hs = +d.hs;
-    else if (d.hc !== undefined) myLook.hc = +d.hc;
+    else if (d.hc !== undefined){ if (!buy("hc" + d.hc)) return; myLook.hc = +d.hc; }
     else return;
     setPlayerLook(); sfx.click();
     if (mp) mpPost("/mp/look", { look:myLook });
@@ -2703,8 +2755,9 @@
     $("mp-host").style.display = isHost && waiting ? "" : "none";
     if (isHost) mpShowLevel();
     $("mp-settings-line").style.display = isHost ? "none" : "";
-    $("look-slot-mp").style.display = waiting ? "" : "none";
+    $("look-slot-mp").style.display = waiting && !mp.tv ? "" : "none";
     const st = $("mp-status");
+    if (mp.tv){ st.textContent = t("tvStatus", { c:mp.code }); return; }
     if (!isHost && waiting) st.textContent = t("waitHost", { x:hostName });
     else if (m.phase === "choose" || m.phase === "reveal"){ if (!$("s-game").classList.contains("on")) st.textContent = t("mpInGame"); }
     else if (isHost && waiting && (st.textContent === t("mpInGame") || /…$/.test(st.textContent))) st.textContent = "";
@@ -2727,7 +2780,8 @@
   }
   function mpEnterScene(S){
     S.bots.forEach(b => { b.root.visible = false; });
-    S.chars = [S.player, ...remotes.values()];
+    S.chars = mp.tv ? [...remotes.values()] : [S.player, ...remotes.values()];
+    S.player.root.visible = !mp.tv;
     S.player.tagMat.map = tagTexture(mp.name, "#7CFF9B", "#1a1a1a"); S.player.tagMat.needsUpdate = true;
   }
   function mpExitScene(){
@@ -2760,15 +2814,17 @@
     $("h-round").textContent = m.i + 1; $("h-total").textContent = m.total;
     $("h-score").textContent = game.score; $("h-streak").textContent = game.streak;
     mp.gtypeNow = m.gtype || "classic"; mp.outSet = new Set(m.out || []); mp.teams = m.teams || {};
+    ["h-streak", "h-score"].forEach(k => { const el = $(k).parentElement; if (el) el.style.display = mp.tv ? "none" : ""; });
     mpTeamLooks(S);
-    S.player.root.visible = !mp.outSet.has(mp.id);
+    S.player.root.visible = !mp.tv && !mp.outSet.has(mp.id);
     for (const r of remotes.values()) r.root.visible = !mp.outSet.has(r.mpId);
-    $("reveal").innerHTML = mp.outSet.has(mp.id) ? `<div class="song"><b>${t("watching")}</b></div>`
+    $("reveal").innerHTML = mp.tv ? `<div class="song"><b>${t(m.kind === "artist" ? "hintArtist" : "hint")}</b></div>`
+      : mp.outSet.has(mp.id) ? `<div class="song"><b>${t("watching")}</b></div>`
       : `<div class="song">${t(m.kind === "artist" ? "hintArtist" : "hint")}</div>` +
         (mp.gtypeNow === "teams" && mp.teams[mp.id] != null ? `<div class="song"><b>${t("yourTeam", { t:t(mp.teams[mp.id] ? "teamGreen" : "teamRed") })}</b></div>` : "") +
         `<div class="ctrl">${t(TOUCH ? "ctrlTouch" : "ctrlKeys")}</div>`;
-    $("emotes").style.display = "";
-    $("b-next").style.display = "none"; $("b-replay").style.display = L.replay && !m.final ? "" : "none";
+    $("emotes").style.display = mp.tv ? "none" : "";
+    $("b-next").style.display = "none"; $("b-replay").style.display = L.replay && !m.final && !mp.tv ? "" : "none";
     tapTarget = null; clearInterval(mp.cd);
     show("s-game");
     $("final-banner").style.display = m.final ? "" : "none";
@@ -2809,7 +2865,7 @@
     }
     if (!cur || cur.phase !== "choose") return;
     const tNow = mpNow();
-    if (tNow >= cur.startsAt && tNow < cur.endsAt && !(mp.outSet && mp.outSet.has(mp.id))){
+    if (tNow >= cur.startsAt && tNow < cur.endsAt && !mp.tv && !(mp.outSet && mp.outSet.has(mp.id))){
       let vx = (keys.r?1:0) - (keys.l?1:0), vz = (keys.d?1:0) - (keys.u?1:0);
       if (joy && joy.moved && Math.hypot(joy.dx, joy.dy) > 8){ vx = joy.dx; vz = joy.dy; }
       else if (!vx && !vz && tapTarget){
@@ -2845,11 +2901,11 @@
     revealVisuals(m.right, ch => ch === S.player ? res.pad : ((m.results[ch.mpId] || {}).pad ?? -1));
     game.score = res.score; game.streak = res.streak;
     if (res.ok) game.correct++;
-    game.log = game.log || []; game.log.push({ ok:!!res.ok, artist:c.song.artist, title:c.song.title });
-    onAnswer(!!res.ok, c.song, c.kind, null);
+    game.log = game.log || []; game.log.push({ ok:mp.tv ? null : !!res.ok, artist:c.song.artist, title:c.song.title });
+    if (!mp.tv) onAnswer(!!res.ok, c.song, c.kind, null);
     game.best = Math.max(game.best, game.streak);
     const all = Object.values(m.results).filter(x => !x.out || x.justOut), nRight = all.filter(x => x.ok).length;
-    const head = res.justOut ? t("youOut") : res.out ? t("watching") : res.pad === -1 ? t("timeup") : res.ok ? t("correct", { p:res.pts }) : t("wrong");
+    const head = mp.tv ? `🎵 ${esc(c.song.title)}` : res.justOut ? t("youOut") : res.out ? t("watching") : res.pad === -1 ? t("timeup") : res.ok ? t("correct", { p:res.pts }) : t("wrong");
     let extra = "";
     if (mp.gtypeNow === "elim"){ const left = m.scores.filter(x => !x.out).length; extra = `<div class="song"><b>${left === 1 ? t("lastOne", { n:esc((m.scores.find(x => !x.out) || {}).name || "?") }) : t("stillIn", { n:left })}</b></div>`; }
     if (mp.gtypeNow === "teams"){ const sum = [0, 0]; m.scores.forEach(x => { if (x.team != null) sum[x.team] += x.score; }); extra = `<div class="song"><b>${t("teamRed")} ${sum[0]} · ${t("teamGreen")} ${sum[1]}</b></div>`; }
@@ -2886,7 +2942,15 @@
       m.ranking.map((x,i) => `<div class="${x.id === mp.id ? "me" : ""}"><span>${["🥇","🥈","🥉"][i] || "#" + (i+1)}</span><span>${x.team != null ? (x.team ? "🟢 " : "🔴 ") : ""}${esc(x.id === mp.id ? t("you") : x.name)}</span><span>${x.score}</span></div>`).join("");
     show("s-end");
     endButtons(); songsList();
-    onGameEnd({ score:me.score, correct:me.correct, total:m.total, rank:rank || 0, n:m.ranking.length, level:mp.level, online:true });
+    if (mp.tv){                                     // the TV shows the winner, not "your" score
+      const w = m.ranking[0] || { name:"?", score:0 };
+      $("e-score").textContent = w.score; $("e-lbl").textContent = t("tvWinner", { n:w.name }); $("e-badges").textContent = "";
+      $("e-board").firstElementChild && ($("e-board").firstElementChild.style.display = "none");
+      $("b-sharecard").style.display = "none";
+    } else {
+      $("b-sharecard").style.display = "";
+      onGameEnd({ score:me.score, correct:me.correct, total:m.total, rank:rank || 0, n:m.ranking.length, level:mp.level, online:true });
+    }
     showPodium(m.ranking.slice(0, 3).map(x => {
       let look = null;
       if (x.id === mp.id) look = lookToChar(myLook);
@@ -2954,7 +3018,10 @@
     if (stats.games >= 10) award("games10");
     if (o.online) award("friends");
     const nb = (game && game.newBadges) || [];
-    $("e-badges").textContent = nb.length ? t("newBadges", { b:nb.join(" ") }) : "";
+    const earned = Math.floor((o.score || 0)/40) + nb.length*15 + (o.rank === 1 && o.n > 1 ? 20 : 0);
+    shop.coins += earned; saveShop();
+    $("e-badges").textContent = [nb.length ? t("newBadges", { b:nb.join(" ") }) : "", earned ? t("earned", { n:earned }) : ""].filter(Boolean).join("  ·  ");
+    try { renderLook(); } catch(_){}
     if (game) game.endInfo = o;
   }
   function renderBadges(){
@@ -3059,7 +3126,7 @@
   function songsList(){
     const log = (game && game.log) || [];
     $("e-songs-card").style.display = log.length ? "" : "none";
-    $("e-songs").innerHTML = log.map(x => `<div><span>${x.ok ? "✅" : "❌"}</span><span>${esc(x.title)} — ${esc(x.artist)}</span></div>`).join("");
+    $("e-songs").innerHTML = log.map(x => `<div><span>${x.ok == null ? "🎵" : x.ok ? "✅" : "❌"}</span><span>${esc(x.title)} — ${esc(x.artist)}</span></div>`).join("");
   }
 
   $("b-play").onclick = () => startGame();
@@ -3072,9 +3139,10 @@
   function endButtons(){
     const host = mp && mp.hostId === mp.id;
     $("b-again").style.display = !mp || host ? "" : "none";
+    if (!mp) $("b-sharecard").style.display = "";
     $("b-again").textContent = t(mp ? "rematch" : "again");
     $("b-room").style.display = mp ? "" : "none";
-    $("e-wait").style.display = mp && !host ? "" : "none";
+    $("e-wait").style.display = mp && !host && !mp.tv ? "" : "none";
   }
   $("b-home").onclick = () => { stopAudio(); if (mp) mpLeave(); show("s-start"); };
   function showLevel(){

@@ -34,7 +34,7 @@ const EMOTES = ["biji", "bravo", "delal", "wey", "ax", "haha"];
 function cleanLook(l){
   l = l || {};
   const n = (v, max) => Math.max(0, Math.min(max, parseInt(v) || 0));
-  return { g:n(l.g, 1), o:n(l.o !== undefined ? l.o : l.shirt, 7), h:n(l.h !== undefined ? l.h : l.hat, 2), s:n(l.s, 3), a:n(l.a, 15), hs:n(l.hs, 2), hc:n(l.hc, 4) };
+  return { g:n(l.g, 1), o:n(l.o !== undefined ? l.o : l.shirt, 11), h:n(l.h !== undefined ? l.h : l.hat, 2), s:n(l.s, 3), a:n(l.a, 15), hs:n(l.hs, 2), hc:n(l.hc, 6) };
 }
 const EXTRA_TITLES = ["Lawko","Xezal","Delalê","Narînê","Leylê","Gulê","Bilbil","Dayê","Hey Lê","Lorî Lorî",
   "Kine Em","Şev û Roj","Nazê","Zozan","Berfê","Rinda Min","Evîn","Welatê Min","Çavên Reş","Yarê"];
@@ -232,6 +232,7 @@ const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j = Math.random()*(
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O or 1/I mix-ups
 const rooms = new Map();        // code -> room
 const playerRoom = new Map();   // player id -> room
+const tvRoom = new Map();       // TV screen id -> room (TVs watch and play the music, they don't play the game)
 
 function newId(){ return Math.random().toString(36).slice(2, 10); }
 function newCode(){
@@ -403,7 +404,7 @@ setInterval(() => {
       if (!room.streams.has(p.id) && now - p.lastSeen > 30000) removePlayer(room, p.id);
     }
     if (!room.players.size){
-      if (room.emptySince && now - room.emptySince > 10*60*1000) rooms.delete(room.code);
+      if (room.emptySince && now - room.emptySince > 10*60*1000){ rooms.delete(room.code); for (const [id, r] of tvRoom) if (r === room) tvRoom.delete(id); }
       continue;
     }
     const round = room.round;
@@ -530,7 +531,8 @@ const server = http.createServer(async (req, res) => {
   if (!url.pathname.startsWith("/mp/")) return serveStatic(req, res);
 
   if (url.pathname === "/mp/events"){
-    const id = url.searchParams.get("id"), room = playerRoom.get(id), p = room && room.players.get(id);
+    const id = url.searchParams.get("id"), room = playerRoom.get(id) || tvRoom.get(id);
+    const p = room && (room.players.get(id) || (tvRoom.has(id) ? { tv:true } : null));
     if (!p){ res.writeHead(404); return res.end(); }
     res.writeHead(200, { "Content-Type":"text/event-stream", "Cache-Control":"no-cache, no-transform", "Connection":"keep-alive", "X-Accel-Buffering":"no" });
     res.write("retry: 2000\n\n");
@@ -548,6 +550,13 @@ const server = http.createServer(async (req, res) => {
     if (rooms.size > 300) return json(res, { error:"busy" }, 503);
     const room = makeRoom();
     const id = addPlayer(room, cleanName(body.name), body.look);
+    return json(res, { id, code:room.code });
+  }
+  if (url.pathname === "/mp/tv"){
+    const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const room = rooms.get(code);
+    if (!room) return json(res, { error:"noroom" }, 404);
+    const id = "tv_" + newId(); tvRoom.set(id, room);
     return json(res, { id, code:room.code });
   }
   if (url.pathname === "/mp/join"){

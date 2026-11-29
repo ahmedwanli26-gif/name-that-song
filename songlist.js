@@ -176,4 +176,19 @@ Heme Hacî - Ez Berfim
 Heme Hacî - Bejnê
 Heme Hacî - Çit Le Le
 Heme Hacî - Reben
+Mazhar Khaleqi - Bahar
+Mazhar Khaleqi - Gulnîşan
+Adnan Karim - Peyamî Min
+Adnan Karim - Hanasay Ashqan
+Adnan Karim - Toze Toze
+Naser Razzazi - Şilêr
+Naser Razzazi - Leylim Leyl
+Mikail Aslan - Çem Vano
+Mikail Aslan - Way Way Nînna
+Metin û Kemal Kahraman - Ferfecir
+Metin û Kemal Kahraman - Paşa Neweşo
+Aziz Weisi - Çawekam
+Aziz Weisi - Mina
+Aziz Weisi - Halparke
+Aziz Weisi - Xeşxeş
 `;

@@ -3,6 +3,8 @@
 // Wrong answers in 'guess the singer' are picked from the same type and era.
 
 window.SINGERS = {
+  "Aziz Weisi": ["m","classic"],
+  "Metin û Kemal Kahraman": ["g","classic"],
   "Adnan Karim": ["m","modern"],
   "agire jiyan": ["g","classic"],
   "Aram Tigran": ["m","classic"],
