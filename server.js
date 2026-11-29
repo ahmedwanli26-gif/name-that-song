@@ -34,7 +34,7 @@ const EMOTES = ["👏", "😂", "😮", "🔥", "❤️", "😭"];
 function cleanLook(l){
   l = l || {};
   const n = (v, max) => Math.max(0, Math.min(max, parseInt(v) || 0));
-  return { g:n(l.g, 1), o:n(l.o !== undefined ? l.o : l.shirt, 7), h:n(l.h !== undefined ? l.h : l.hat, 3), s:n(l.s, 3), a:n(l.a, 15) };
+  return { g:n(l.g, 1), o:n(l.o !== undefined ? l.o : l.shirt, 7), h:n(l.h !== undefined ? l.h : l.hat, 2), s:n(l.s, 3), a:n(l.a, 15), hs:n(l.hs, 2), hc:n(l.hc, 4) };
 }
 const EXTRA_TITLES = ["Lawko","Xezal","Delalê","Narînê","Leylê","Gulê","Bilbil","Dayê","Hey Lê","Lorî Lorî",
   "Kine Em","Şev û Roj","Nazê","Zozan","Berfê","Rinda Min","Evîn","Welatê Min","Çavên Reş","Yarê"];
