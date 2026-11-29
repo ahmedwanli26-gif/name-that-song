@@ -164,4 +164,9 @@ Dashni Morad - Derman
 Mem Ararat - Xewnek
 Mem ararat - pesna evine
 Brader - lorke
+Brader - barzani
+Dilges - xwin
+Xanemir - raperin
+sivan perwer - heybenin
+agire jiyan - dilan
 `;
