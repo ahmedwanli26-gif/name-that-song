@@ -32,6 +32,7 @@
   .stack>*+*{margin-top:10px}
   .status{font-size:14px;color:var(--muted);text-align:center;margin-top:10px;min-height:20px}
   input[type=file]{display:none}
+  body:not(.owner) .owner-only{display:none !important}
   .or-line{text-align:center;color:var(--muted) !important;margin:14px 0 0 !important}
   .code-input{text-align:center;letter-spacing:10px;text-transform:uppercase;font-size:28px !important;font-weight:800}
   .room-card{text-align:center}
@@ -105,7 +106,7 @@
     </div>
     <h1 data-t="title"></h1>
     <p class="sub" data-t="sub"></p>
-    <div class="card">
+    <div class="card owner-only">
       <h3 id="lib-title"></h3>
       <p id="lib-info"></p>
     </div>
@@ -117,14 +118,14 @@
       </div>
       <p class="level-info" id="level-info"></p>
       <button class="btn primary" id="b-play" data-t="play" disabled></button>
-      <label class="btn" for="f-songs" data-t="add"></label>
+      <label class="btn owner-only" for="f-songs" data-t="add"></label>
       <input type="file" id="f-songs" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple>
-      <button class="btn ghost" id="b-demo" data-t="demo"></button>
+      <button class="btn ghost owner-only" id="b-demo" data-t="demo"></button>
       <button class="btn" id="b-mp" data-t="mpBtn" style="background:#2c4d7a"></button>
       <p class="credit" id="mp-hint" data-t="mpNeedServer" style="text-align:center"></p>
     </div>
     <div class="status" id="start-status"></div>
-    <div class="card" style="margin-top:14px">
+    <div class="card owner-only" style="margin-top:14px">
       <h3 data-t="listTitle"></h3>
       <p data-t="listHelp"></p>
       <textarea id="song-list" dir="ltr" spellcheck="false" placeholder="Sivan Perwer - Xezal"></textarea>
@@ -255,7 +256,7 @@
       easy:"Easy", normal:"Normal", hard:"Hard",
       easyInfo:"2 circles · 14 s · long clip", normalInfo:"3 circles · 11 s · 12 s clip from a random spot · points ×1.5",
       hardInfo:"4 circles · 8 s · 8 s clip, no replay · tricky answers · points ×2",
-      mpBtn:"👨‍👩‍👧 Play with family (same Wi-Fi)",
+      mpBtn:"👨‍👩‍👧 Play with friends & family",
       mpNeedServer:"To play with family on different phones, open the game's online link (or double-click \"PLAY ON PHONES.bat\" on the laptop).",
       mpTitle:"Play together", mpSub:"Create a room and share the code, or join someone else's room with their code.",
       createRoom:"Create a room", orJoin:"— or join with a code —", roomCode:"Room code", shareHint:"Tell everyone this code, or send them the link.",
@@ -294,7 +295,7 @@
       easy:"Hêsan", normal:"Normal", hard:"Dijwar",
       easyInfo:"2 xelek · 14 çirke · klîbek dirêj", normalInfo:"3 xelek · 11 çirke · klîbek 12 çirkeyî ji cihekî tesadufî · xal ×1.5",
       hardInfo:"4 xelek · 8 çirke · klîbek 8 çirkeyî · bersivên xapînok · xal ×2",
-      mpBtn:"👨‍👩‍👧 Bi malbatê re bilîze (heman Wi-Fi)",
+      mpBtn:"👨‍👩‍👧 Bi heval û malbatê re bilîze",
       mpNeedServer:"Ji bo ku bi malbatê re li ser telefonên cuda bilîzî: li ser laptopê du caran li \"PLAY ON PHONES.bat\" bitikîne û navnîşana ku nîşan dide veke.",
       mpTitle:"Bi hev re bilîzin", mpSub:"Odeyekê ava bike û kodê parve bike, an jî bi koda kesekî din tevlî odeya wî bibe.",
       createRoom:"Odeyekê ava bike", orJoin:"— an jî bi kodê tevlî bibe —", roomCode:"Koda odeyê", shareHint:"Vê kodê ji her kesî re bêje, an girêdanê bişîne.",
@@ -333,7 +334,7 @@
       easy:"ئاسان", normal:"ئاسایی", hard:"قورس",
       easyInfo:"٢ بازنە · ١٤ چرکە · پارچەیەکی درێژ", normalInfo:"٣ بازنە · ١١ چرکە · پارچەیەکی ١٢ چرکەیی لە شوێنێکی هەڕەمەکی · خاڵ ×1.5",
       hardInfo:"٤ بازنە · ٨ چرکە · پارچەیەکی ٨ چرکەیی · وەڵامی فێڵاوی · خاڵ ×2",
-      mpBtn:"👨‍👩‍👧 لەگەڵ خێزان یاری بکە (هەمان Wi-Fi)",
+      mpBtn:"👨‍👩‍👧 لەگەڵ هاوڕێ و خێزان یاری بکە",
       mpNeedServer:"بۆ یاریکردن لەگەڵ خێزان لەسەر چەند مۆبایلێک: لەسەر لاپتۆپەکە دووجار کرتە لە «PLAY ON PHONES.bat» بکە و ئەو ناونیشانەی پیشانی دەدات بکەرەوە.",
       mpTitle:"پێکەوە یاری بکەن", mpSub:"ژوورێک دروست بکە و کۆدەکە بڵاو بکەرەوە، یان بە کۆدی کەسێکی تر بچۆ ناو ژوورەکەی.",
       createRoom:"ژوورێک دروست بکە", orJoin:"— یان بە کۆد بەشداری بکە —", roomCode:"کۆدی ژوور", shareHint:"ئەم کۆدە بە هەمووان بڵێ، یان بەستەرەکەیان بۆ بنێرە.",
@@ -361,7 +362,9 @@
   try { const s = localStorage.getItem("wsi-lang"); if (T[s]) lang = s; } catch(_){}
   function t(key, v={}){ return (T[lang][key] ?? T.en[key]).replace(/\{(\w)\}/g, (_,k) => v[k] ?? ""); }
   let lastNote = null;
-  function noteText(){ return lastNote ? [].concat(lastNote).map(n => t(n.key, n.v)).join("") : ""; }
+  const isOwner = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  if (isOwner) document.body.classList.add("owner");
+  function noteText(){ return isOwner && lastNote ? [].concat(lastNote).map(n => t(n.key, n.v)).join("") : ""; }
   let scene3d = null;
   function applyLang(){
     document.documentElement.lang = lang;

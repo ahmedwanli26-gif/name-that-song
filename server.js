@@ -270,7 +270,7 @@ function serveStatic(req, res){
   let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (rel === "/") rel = "/index.html";
   const file = path.normalize(path.join(ROOT, rel));
-  if (!file.startsWith(ROOT + path.sep) || PRIVATE.has(path.basename(file)) || /\.(bat|md)$/i.test(file) || file.includes(path.sep + ".")){ res.writeHead(403); return res.end(); }
+  if (!file.startsWith(ROOT + path.sep) || PRIVATE.has(path.basename(file)) || /\.(bat|md|txt)$/i.test(file) || file.includes(path.sep + ".")){ res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()){ res.writeHead(404); return res.end("Not found"); }
     const type = MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
