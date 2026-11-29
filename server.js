@@ -29,7 +29,7 @@ const LAYOUTS = {
 };
 const EXTRA_SINGERS = ["Şivan Perwer","Ciwan Haco","Aynur","Zakaria Abdulla","Naser Razzazi","Hesen Zîrek","Mem Ararat",
   "Koma Amed","Rojda","Xece","Mikail Aslan","Seyda Perinçek","Hozan Dîno","Navid Zardi","Xero Abbas","Beytocan"];
-const MODES = ["title", "artist", "mixed"], ROUND_CHOICES = [5, 10, 15, 20];
+const MODES = ["title", "artist", "mixed"], ROUND_CHOICES = [5, 10, 15, 20], GTYPES = ["classic", "teams", "elim"];
 const EMOTES = ["biji", "bravo", "delal", "wey", "ax", "haha"];
 function cleanLook(l){
   l = l || {};
@@ -242,14 +242,14 @@ function newCode(){
 }
 function makeRoom(){
   const room = { code:newCode(), players:new Map(), streams:new Map(), hostId:null, phase:"lobby", level:"normal",
-                 mode:"title", rounds:ROUNDS, playlist:"all", world:"village", game:null, round:null, timers:[], emptySince:0 };
+                 mode:"title", gtype:"classic", rounds:ROUNDS, playlist:"all", world:"village", game:null, round:null, timers:[], emptySince:0 };
   rooms.set(room.code, room);
   return room;
 }
 function send(room, id, msg){ const res = room.streams.get(id); if (res) res.write("data: " + JSON.stringify({ ...msg, now:Date.now() }) + "\n\n"); }
 function broadcast(room, msg){ const line = "data: " + JSON.stringify({ ...msg, now:Date.now() }) + "\n\n"; for (const res of room.streams.values()) res.write(line); }
 function lobbyMsg(room){
-  return { t:"lobby", code:room.code, phase:room.phase, level:room.level, mode:room.mode, rounds:room.rounds, hostId:room.hostId,
+  return { t:"lobby", code:room.code, phase:room.phase, level:room.level, mode:room.mode, gtype:room.gtype, rounds:room.rounds, hostId:room.hostId,
     playlist:room.playlist, playlists:playlistOptions(), world:room.world,
     players:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score, look:p.look, online:room.streams.has(p.id) })) };
 }
@@ -322,8 +322,9 @@ async function startGame(room, lv){
   }
   if (!rooms.has(room.code)) return;
   if (!songs.length){ room.phase = "lobby"; sendLobby(room); broadcast(room, { t:"error", key:"needNet" }); return; }
-  room.game = { songs, pool, i:0, lv:room.level, mode:room.mode, singers:readSingers() };
-  for (const p of room.players.values()){ p.score = 0; p.streak = 0; p.correct = 0; }
+  room.game = { songs, pool, i:0, lv:room.level, mode:room.mode, gtype:room.gtype, singers:readSingers() };
+  for (const p of room.players.values()){ p.score = 0; p.streak = 0; p.correct = 0; p.out = false; p.outAt = null; p.team = null; }
+  if (room.gtype === "teams") shuffle([...room.players.values()]).forEach((p, k) => { p.team = k % 2; });     // balanced red / green
   startRound(room);
 }
 
@@ -335,7 +336,7 @@ function startRound(room){
   const wrongs = kind === "artist" ? pickWrongArtists(song, game.pool, L.pads - 1, game.singers) : pickWrongs(song, game.pool, L.pads - 1, L.tricky);
   const opts = shuffle([answer, ...wrongs]);
   const right = opts.indexOf(answer);
-  const ids = shuffle([...room.players.keys()]), slots = {};
+  const ids = shuffle([...room.players.values()].filter(p => !p.out).map(p => p.id)), slots = {};
   ids.forEach((id, k) => {
     const side = k % 2 ? 1 : -1, step = Math.ceil(k/2), a = side * step * 0.24;
     slots[id] = [Math.sin(a)*7.2, Math.cos(a)*7.2*0.9];
@@ -345,7 +346,9 @@ function startRound(room){
   const final = game.songs.length > 2 && game.i === game.songs.length - 1;      // last song = bonus round
   room.round = { i:game.i, song, opts, right, layout, startsAt, endsAt:startsAt + L.answer*1000, ffwd:false, startAt:Math.random(), revealed:false, final };
   room.phase = "choose";
-  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv, kind, final, world:room.world,
+  const out = [...room.players.values()].filter(p => p.out).map(p => p.id), teams = {};
+  for (const p of room.players.values()) if (p.team != null) teams[p.id] = p.team;
+  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv, kind, final, world:room.world, gtype:game.gtype, out, teams,
     song:{ title:song.title, artist:song.artist, src:song.src, via:song.via || "" },
     opts, startAt:room.round.startAt, startsAt, endsAt:room.round.endsAt, slots });
 }
@@ -356,19 +359,26 @@ function reveal(room){
   round.revealed = true; room.phase = "reveal";
   const L = LEVELS[game.lv], results = {};
   for (const p of room.players.values()){
+    if (p.out){ results[p.id] = { pad:-1, ok:false, pts:0, score:p.score, streak:0, out:true }; continue; }
     const pad = padOf(p, round.layout), ok = pad === round.right;
-    let pts = 0;
+    let pts = 0, justOut = false;
     if (ok){
       p.streak++; p.correct++;
       const took = Math.max(0, (p.enteredAt - round.startsAt)/1000);
-      pts = Math.round((100 + Math.max(0, L.answer - took)*8 + (p.streak-1)*20) * L.mult * (round.final ? 2 : 1));
+      pts = round.final ? Math.round((100 + Math.max(0, L.answer - took)*30) * L.mult)           // speed round: being fast is what counts
+                        : Math.round((100 + Math.max(0, L.answer - took)*8 + (p.streak-1)*20) * L.mult);
       p.score += pts;
-    } else p.streak = 0;
-    results[p.id] = { pad, ok, pts, score:p.score, streak:p.streak };
+    } else {
+      p.streak = 0;
+      if (game.gtype === "elim"){ p.out = true; p.outAt = game.i; justOut = true; }
+    }
+    results[p.id] = { pad, ok, pts, score:p.score, streak:p.streak, out:p.out, justOut };
   }
-  const last = game.i + 1 >= game.songs.length;
+  const active = [...room.players.values()].filter(p => !p.out).length;
+  const elimOver = game.gtype === "elim" && (active === 0 || (active <= 1 && room.players.size > 1));
+  const last = game.i + 1 >= game.songs.length || elimOver;
   broadcast(room, { t:"reveal", right:round.right, results, nextAt: Date.now() + REVEAL_MS, last,
-    scores:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score })) });
+    scores:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score, team:p.team, out:!!p.out })) });
   later(room, () => {
     if (last){ endGame(room); return; }
     game.i++; startRound(room);
@@ -377,9 +387,11 @@ function reveal(room){
 
 function endGame(room){
   room.phase = "end"; room.round = null;
-  const ranking = [...room.players.values()].sort((a,b) => b.score - a.score)
-    .map(p => ({ id:p.id, name:p.name, score:p.score, correct:p.correct }));
-  broadcast(room, { t:"end", ranking, total: room.game ? room.game.songs.length : 0 });
+  const gtype = room.game ? room.game.gtype : "classic", outRank = p => p.out ? p.outAt : 1e9;
+  const ranking = [...room.players.values()].sort((a,b) => gtype === "elim" ? (outRank(b) - outRank(a)) || (b.score - a.score) : b.score - a.score)
+    .map(p => ({ id:p.id, name:p.name, score:p.score, correct:p.correct, team:p.team }));
+  const teamScores = [0, 0]; for (const p of room.players.values()) if (p.team != null) teamScores[p.team] += p.score;
+  broadcast(room, { t:"end", ranking, gtype, teamScores, total: room.game ? room.game.songs.length : 0 });
   sendLobby(room);
 }
 
@@ -397,7 +409,7 @@ setInterval(() => {
     const round = room.round;
     if (room.phase === "choose" && round){
       if (!round.ffwd && now - round.startsAt > 3000 && round.endsAt - now > 1500 &&
-          [...room.players.values()].every(p => p.pad >= 0)){
+          [...room.players.values()].every(p => p.out || p.pad >= 0)){
         round.ffwd = true; round.endsAt = now + 1500;
         broadcast(room, { t:"endsAt", endsAt:round.endsAt });
       }
@@ -570,6 +582,7 @@ const server = http.createServer(async (req, res) => {
       if (LEVELS[body.level]) room.level = body.level;
       if (MODES.includes(body.mode)) room.mode = body.mode;
       if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
+      if (GTYPES.includes(body.gtype)) room.gtype = body.gtype;
       if (typeof body.playlist === "string" && playlistOptions().some(o => o.id === body.playlist)) room.playlist = body.playlist;
       // only the Mountain village world for now
       sendLobby(room);
@@ -591,6 +604,7 @@ const server = http.createServer(async (req, res) => {
     if (isHost){
       if (MODES.includes(body.mode)) room.mode = body.mode;
       if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
+      if (GTYPES.includes(body.gtype)) room.gtype = body.gtype;
       startGame(room, body.level || room.level);
     }
     return json(res, { ok:1 });

@@ -130,6 +130,8 @@
   .badge .bd{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.25}
   .badge.locked{opacity:.38;filter:grayscale(1)}
   .badge-count{font-size:13px;color:var(--muted);font-weight:600}
+  .levels button.on[data-gt]{background:#c8323a;border-color:#c8323a;color:#fff}
+  .e-team{text-align:center;font-size:20px;font-weight:900;color:var(--sun);margin:4px 0}
   .e-badges{text-align:center;margin:8px 0 2px;font-weight:700;color:var(--sun)}
   .toast{position:fixed;top:-80px;left:50%;transform:translateX(-50%);z-index:50;background:linear-gradient(90deg,#e9b949,#ffe08a);color:#1a1a1a;
     font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:top .35s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
@@ -197,6 +199,11 @@
         <button data-mode="artist" data-t="modeArtist"></button>
         <button data-mode="mixed" data-t="modeMixed"></button>
       </div>
+      <div class="levels gtypes" id="gtypes" style="margin-top:8px">
+        <button data-gt="classic" data-t="gtClassic"></button>
+        <button data-gt="elim" data-t="gtElim"></button>
+      </div>
+      <p class="level-info" id="gtype-info"></p>
       <select class="pl-select" id="playlist" aria-label="Playlist"></select>
       <button class="btn primary" id="b-play" data-t="play" disabled></button>
       <label class="btn owner-only" for="f-songs" data-t="add"></label>
@@ -293,6 +300,13 @@
           <button data-mode="artist" data-t="modeArtist"></button>
           <button data-mode="mixed" data-t="modeMixed"></button>
         </div>
+        <p class="mini-lbl" data-t="gtypeLbl"></p>
+        <div class="levels gtypes" id="mp-gtypes">
+          <button data-gt="classic" data-t="gtClassic"></button>
+          <button data-gt="teams" data-t="gtTeams"></button>
+          <button data-gt="elim" data-t="gtElim"></button>
+        </div>
+        <p class="level-info" id="mp-gtype-info"></p>
         <p class="mini-lbl" data-t="playlist"></p>
         <select class="pl-select" id="mp-playlist"></select>
         <p class="mini-lbl" data-t="rounds"></p>
@@ -318,12 +332,13 @@
     <h1 data-t="done"></h1>
     <canvas id="podium" width="320" height="240"></canvas>
     <div class="score-big" id="e-score">0</div>
+    <div class="e-team" id="e-team"></div>
     <div class="score-lbl" id="e-lbl"></div>
     <div class="e-badges" id="e-badges"></div>
     <div class="card list" id="e-board"></div>
     <div class="stack">
       <button class="btn primary" id="b-again" data-t="again"></button>
-      <p class="level-info" id="e-wait" data-t="waitHost" style="display:none"></p>
+      <p class="level-info" id="e-wait" data-t="waitRematch" style="display:none"></p>
       <button class="btn" id="b-room" data-t="backRoom" style="display:none;background:#2c4d7a"></button>
       <button class="btn" id="b-sharecard" data-t="shareBtn" style="background:#7a3fb5"></button>
       <button class="btn ghost" id="b-home" data-t="home"></button>
@@ -386,7 +401,12 @@
       easy:"Easy", normal:"Normal", hard:"Hard",
       easyInfo:"2 circles · 14 s · long clip", normalInfo:"3 circles · 11 s · 12 s clip from a random spot · points ×1.5",
       hardInfo:"4 circles · 8 s · 8 s clip, no replay · tricky answers · points ×2",
-      tagline:"The Kurdish music party game", tapStart:"▶ Tap to start", final:"⭐ FINAL ROUND – double points! ⭐",
+      tagline:"The Kurdish music party game", tapStart:"▶ Tap to start", final:"⚡ SPEED ROUND – short clip, fastest wins most! ⚡",
+      gtypeLbl:"Game type", gtClassic:"🎵 Classic", gtElim:"❌ Elimination", gtTeams:"🔴🟢 Teams",
+      gtClassicInfo:"Everyone plays every song. Most points wins.", gtElimInfo:"Wrong answer = you're out. Last one standing wins!",
+      gtTeamsInfo:"Two teams: 🔴 Sor vs 🟢 Kesk. Team points add up!",
+      youOut:"❌ You're out!", watching:"You're out – watch the others 👀", stillIn:"{n} still in", lastStanding:"🏆 Last one standing!",
+      teamRed:"🔴 Sor", teamGreen:"🟢 Kesk", teamWins:"{t} team wins!", teamDraw:"It's a draw!", yourTeam:"Your team: {t}", lastOne:"🏆 Last one standing: {n}",
       modeTitle:"🎵 Song name", modeArtist:"🎤 Singer", modeMixed:"🔀 Mixed", modeLbl:"What to guess", levelLbl:"Level",
       qArtist:"Who sang this song?", hintArtist:"Run to the circle with the right singer!", ctrlTouch:"👆 Drag anywhere on the screen to move", ctrlKeys:"⌨️ Arrow keys / WASD to move, or click where to go",
       rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Headwear", lookStyle:"Style", man:"👨 Man", woman:"👩 Woman", skin:"Skin", accLbl:"Accessories (pick any)", hairLbl:"Hair",
@@ -415,7 +435,7 @@
       gotRight:"{c} of {n} players got it right",
       done:"Done!", endLbl:"points · {c}/{n} right · best streak {b}",
       rank:"You came #{r} of {n}", you:"You",
-      again:"Play again", home:"Back to start", rematch:"🔁 Rematch", backRoom:"Back to room", waitHost:"Waiting for the host to start a rematch…",
+      again:"Play again", home:"Back to start", rematch:"🔁 Rematch", backRoom:"Back to room", waitRematch:"Waiting for the host to start a rematch…",
       songsHeard:"🎶 Songs in this game", badgesTitle:"🏅 Badges", newBadge:"🏅 New badge: {b}", newBadges:"New badges: {b}",
       shareBtn:"📤 Share my score", shareText:"I scored {s} in Name That Song! 🎶 Can you beat me?", shareSaved:"Picture saved – post it anywhere!", classic:"Classic", modern:"Modern", typeM:"male singer", typeF:"female singer", typeG:"band"
     },
@@ -435,7 +455,12 @@
       easy:"Hêsan", normal:"Normal", hard:"Dijwar",
       easyInfo:"2 xelek · 14 çirke · klîbek dirêj", normalInfo:"3 xelek · 11 çirke · klîbek 12 çirkeyî ji cihekî tesadufî · xal ×1.5",
       hardInfo:"4 xelek · 8 çirke · klîbek 8 çirkeyî · bersivên xapînok · xal ×2",
-      tagline:"Lîstika partiyê ya muzîka kurdî", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⭐ GERA DAWÎ – xal ducar! ⭐",
+      tagline:"Lîstika partiyê ya muzîka kurdî", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⚡ GERA LEZÊ – klîpa kurt, yê herî bilez herî zêde xal digire! ⚡",
+      gtypeLbl:"Cureyê lîstikê", gtClassic:"🎵 Klasîk", gtElim:"❌ Derxistin", gtTeams:"🔴🟢 Kom",
+      gtClassicInfo:"Her kes hemû stranan dilîze. Yê herî zêde xal qezenc dike.", gtElimInfo:"Bersiva şaş = tu derdikevî. Yê dawî yê dimîne qezenc dike!",
+      gtTeamsInfo:"Du kom: 🔴 Sor li dijî 🟢 Kesk. Xalên komê tên berhevkirin!",
+      youOut:"❌ Tu derketî!", watching:"Tu derketî – li yên din temaşe bike 👀", stillIn:"{n} hîn di lîstikê de", lastStanding:"🏆 Yê dawî yê ma!",
+      teamRed:"🔴 Sor", teamGreen:"🟢 Kesk", teamWins:"Koma {t} qezenc kir!", teamDraw:"Wekhev!", yourTeam:"Koma te: {t}", lastOne:"🏆 Yê dawî yê ma: {n}",
       modeTitle:"🎵 Navê stranê", modeArtist:"🎤 Stranbêj", modeMixed:"🔀 Tevlihev", modeLbl:"Çi bê texmînkirin", levelLbl:"Ast",
       qArtist:"Kê ev stran gotiye?", hintArtist:"Bireve ser xeleka stranbêjê rast!", ctrlTouch:"👆 Li ser ekranê li her derê bikişîne da ku bimeşî", ctrlKeys:"⌨️ Tîr / WASD ji bo meşê, an jî li cihê bitikîne",
       rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum û laçik", lookStyle:"Şêwe", man:"👨 Mêr", woman:"👩 Jin", skin:"Çerm", accLbl:"Xemil (çend tişt jî)", hairLbl:"Por",
@@ -464,7 +489,7 @@
       gotRight:"{c} ji {n} lîstikvanan rast zanîn",
       done:"Qediya!", endLbl:"xal · {c}/{n} rast · rêza herî dirêj {b}",
       rank:"Tu bûyî #{r} ji {n}", you:"Tu",
-      again:"Dîsa bilîze", home:"Vegere destpêkê", rematch:"🔁 Dîsa", backRoom:"Vegere odeyê", waitHost:"Li benda mazûvan e ku dîsa dest pê bike…",
+      again:"Dîsa bilîze", home:"Vegere destpêkê", rematch:"🔁 Dîsa", backRoom:"Vegere odeyê", waitRematch:"Li benda mazûvan e ku dîsa dest pê bike…",
       songsHeard:"🎶 Stranên vê lîstikê", badgesTitle:"🏅 Nîşan", newBadge:"🏅 Nîşana nû: {b}", newBadges:"Nîşanên nû: {b}",
       shareBtn:"📤 Puanê xwe parve bike", shareText:"Min di Navê Stranê de {s} puan girt! 🎶 Tu dikarî min derbas bikî?", shareSaved:"Wêne hate tomarkirin – li her derê parve bike!", classic:"Klasîk", modern:"Nûjen", typeM:"stranbêjê mêr", typeF:"stranbêja jin", typeG:"kom"
     },
@@ -484,7 +509,12 @@
       easy:"ئاسان", normal:"ئاسایی", hard:"قورس",
       easyInfo:"٢ بازنە · ١٤ چرکە · پارچەیەکی درێژ", normalInfo:"٣ بازنە · ١١ چرکە · پارچەیەکی ١٢ چرکەیی لە شوێنێکی هەڕەمەکی · خاڵ ×1.5",
       hardInfo:"٤ بازنە · ٨ چرکە · پارچەیەکی ٨ چرکەیی · وەڵامی فێڵاوی · خاڵ ×2",
-      tagline:"یاری ئاهەنگی مۆسیقای کوردی", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⭐ خولی کۆتایی – خاڵی دووقات! ⭐",
+      tagline:"یاری ئاهەنگی مۆسیقای کوردی", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⚡ خولی خێرایی – کلیپی کورت، خێراترین زۆرترین خاڵ! ⚡",
+      gtypeLbl:"جۆری یاری", gtClassic:"🎵 ئاسایی", gtElim:"❌ دەرکردن", gtTeams:"🔴🟢 تیم",
+      gtClassicInfo:"هەموو کەس هەموو گۆرانییەکان دەکات. زۆرترین خاڵ دەیباتەوە.", gtElimInfo:"وەڵامی هەڵە = دەردەچیت. دوایین کەس کە دەمێنێتەوە دەیباتەوە!",
+      gtTeamsInfo:"دوو تیم: 🔴 سوور دژی 🟢 سەوز. خاڵەکانی تیم کۆ دەکرێنەوە!",
+      youOut:"❌ دەرچوویت!", watching:"دەرچوویت – سەیری ئەوانی تر بکە 👀", stillIn:"{n} هێشتا ماون", lastStanding:"🏆 دوایین کەس کە ما!",
+      teamRed:"🔴 سوور", teamGreen:"🟢 سەوز", teamWins:"تیمی {t} بردییەوە!", teamDraw:"یەکسان!", yourTeam:"تیمەکەت: {t}", lastOne:"🏆 دوایین کەس کە ما: {n}",
       modeTitle:"🎵 ناوی گۆرانی", modeArtist:"🎤 گۆرانیبێژ", modeMixed:"🔀 تێکەڵ", modeLbl:"چی بزانرێت", levelLbl:"ئاست",
       qArtist:"کێ ئەم گۆرانییەی گوتووە؟", hintArtist:"ڕابکە بۆ بازنەی گۆرانیبێژە ڕاستەکە!", ctrlTouch:"👆 لە هەر شوێنێکی شاشەکە پەنجە ڕابکێشە بۆ جووڵان", ctrlKeys:"⌨️ تیرەکان / WASD بۆ جووڵان، یان کرتە لە شوێنەکە بکە",
       rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو و لەچک", lookStyle:"شێوە", man:"👨 پیاو", woman:"👩 ئافرەت", skin:"پێست", accLbl:"خشڵ (چەند دانەیەک)", hairLbl:"قژ",
@@ -513,7 +543,7 @@
       gotRight:"{c} لە {n} یاریزان ڕاستیان زانی",
       done:"تەواو!", endLbl:"خاڵ · {c}/{n} ڕاست · درێژترین زنجیرە {b}",
       rank:"تۆ بوویت بە #{r} لە {n}", you:"تۆ",
-      again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا", rematch:"🔁 دووبارە", backRoom:"گەڕانەوە بۆ ژوور", waitHost:"چاوەڕێی خانەخوێ دەکرێت بۆ دووبارەکردنەوە…",
+      again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا", rematch:"🔁 دووبارە", backRoom:"گەڕانەوە بۆ ژوور", waitRematch:"چاوەڕێی خانەخوێ دەکرێت بۆ دووبارەکردنەوە…",
       songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", badgesTitle:"🏅 نیشانەکان", newBadge:"🏅 نیشانەی نوێ: {b}", newBadges:"نیشانە نوێیەکان: {b}",
       shareBtn:"📤 خاڵەکانت هاوبەش بکە", shareText:"من لە ناوی گۆرانییەکە {s} خاڵم هێنا! 🎶 دەتوانیت لێم بدەیت؟", shareSaved:"وێنەکە پاشەکەوت کرا – لە هەر شوێنێک دایبنێ!", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
     }
@@ -538,6 +568,7 @@
     if (scene3d) scene3d.youTag();
     if (typeof renderLook === "function" && $("look-o")) renderLook();
     try { if ($("badges")) renderBadges(); } catch(_){}
+    try { if ($("gtypes")) showGtype(); } catch(_){}
   }
 
   // ---------- library ----------
@@ -723,10 +754,11 @@
     clearTimeout(clipTimeout);
     playing = false;
   }
-  function playClip(song, startAt){
+  const SPEED_CLIP = { easy:2, normal:1.5, hard:1 };      // the last song is a speed round with a very short clip
+  function playClip(song, startAt, durOverride){
     stopAudio();
     playing = true;
-    const dur = L.clip;
+    const dur = durOverride || L.clip;
     if (song.synth){
       synthStop = playSynth(song.synth, dur);
     } else {
@@ -1860,7 +1892,7 @@
     g.direction = lang === "ckb" ? "rtl" : "ltr";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.font = "800 44px 'Segoe UI',Tahoma,sans-serif";
-    const qText = (cur && cur.final ? "⭐ " : "") + t(cur && cur.kind === "artist" ? "qArtist" : "q") + (cur && cur.final ? " ⭐" : "");
+    const qText = (cur && cur.final ? "⚡ " : "") + t(cur && cur.kind === "artist" ? "qArtist" : "q") + (cur && cur.final ? " ⚡" : "");
     g.shadowColor = "rgba(233,185,73,0.9)"; g.shadowBlur = 18; g.fillStyle = "#ffffff"; g.fillText(qText, W/2, 80, W-90);
     g.shadowBlur = 0; g.direction = "ltr";
     // a daf (Kurdish frame drum) that beats with the song
@@ -1927,6 +1959,7 @@
       c.mats.forEach(m => m.color.copy(m.userData.orig));
     });
     S.ices.forEach(ice => ice.visible = false);
+    S.chars.forEach(c => { if (c.out){ c.root.visible = false; c.x = 0; c.z = 40; } });
     S.confetti.forEach(p => S.scene.remove(p.m)); S.confetti.length = 0;
   }
   function padOf(c){
@@ -2076,6 +2109,7 @@
       }
       moveChar(S.player, vx, vz, 5.2, dt);
       S.bots.forEach(b => {
+        if (b.out) return;
         if (el > b.decideAt && !b.target) b.target = randomInPad(b.choice);
         if (b.switchAt && el > b.switchAt){ b.choice = b.switchTo; b.target = randomInPad(b.choice); b.switchAt = 0; }
         if (b.target){
@@ -2084,11 +2118,11 @@
           else moveChar(b, dx, dz, 3.6 + b.speedBonus, dt);
         }
       });
-      separate(S.chars);
+      separate(S.chars.filter(c => !c.out));
       const p = padOf(S.player);
       if (p !== S.player.pad){ S.player.pad = p; cur.enteredAt = el; }
       // everyone has picked: hurry the timer
-      const botsDone = S.bots.every(b => b.target && !b.switchAt && Math.hypot(b.target.x-b.x, b.target.z-b.z) < 0.4);
+      const botsDone = S.bots.every(b => b.out || b.target && !b.switchAt && Math.hypot(b.target.x-b.x, b.target.z-b.z) < 0.4);
       if (!cur.ffwd && p >= 0 && botsDone && el > 3 && ANSWER_SECONDS - el > 1.5){
         cur.ffwd = true; cur.t0 -= (ANSWER_SECONDS - el - 1.5)*1000;
       }
@@ -2199,6 +2233,18 @@
 
   let mode = "title";
   try { const v = localStorage.getItem("wsi-mode"); if (["title","artist","mixed"].includes(v)) mode = v; } catch(_){}
+  // game type: classic or elimination (teams only with friends)
+  let gtype = "classic";
+  try { const v = localStorage.getItem("wsi-gtype"); if (["classic","elim"].includes(v)) gtype = v; } catch(_){}
+  function showGtype(){
+    document.querySelectorAll("#gtypes button").forEach(b => b.classList.toggle("on", b.dataset.gt === gtype));
+    $("gtype-info").textContent = t(gtype === "elim" ? "gtElimInfo" : "gtClassicInfo");
+  }
+  document.querySelectorAll("#gtypes button").forEach(b => b.onclick = () => {
+    gtype = b.dataset.gt; try { localStorage.setItem("wsi-gtype", gtype); } catch(_){}
+    showGtype(); sfx.click();
+  });
+  showGtype();
   function showMode(){ document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode)); }
   document.querySelectorAll("#modes button").forEach(b => b.onclick = () => {
     mode = b.dataset.mode; try { localStorage.setItem("wsi-mode", mode); } catch(_){}
@@ -2242,8 +2288,8 @@
     $("start-status").textContent = noteText();
     L = LEVELS[level]; ANSWER_SECONDS = L.answer;
     applyWorld(world);
-    game = { songs, i:0, score:0, streak:0, best:0, correct:0, log:[] };
-    scene3d.chars.forEach(c => c.score = 0);
+    game = { songs, i:0, score:0, streak:0, best:0, correct:0, log:[], elim:gtype === "elim", over:false };
+    scene3d.chars.forEach(c => { c.score = 0; c.out = false; c.outAt = null; c.root.visible = true; });
     $("h-total").textContent = songs.length;
     show("s-game");
     nextRound();
@@ -2277,7 +2323,7 @@
     $("b-replay").style.display = L.replay ? "" : "none";
     $("final-banner").style.display = final ? "" : "none";
     tapTarget = null;
-    if (final){ sfx.final(); setTimeout(() => { if (game.cur && game.cur.song === song) playClip(song, game.cur.startAt); }, 900); }
+    if (final){ $("b-replay").style.display = "none"; sfx.final(); setTimeout(() => { if (game.cur && game.cur.song === song) playClip(song, game.cur.startAt, SPEED_CLIP[level]); }, 900); }
     else playClip(song, game.cur.startAt);
   }
 
@@ -2289,7 +2335,8 @@
     let pts = 0;
     if (ok){
       game.streak++; game.correct++;
-      pts = Math.round((100 + Math.max(0, ANSWER_SECONDS - c.enteredAt) * 8 + (game.streak-1)*20) * L.mult * (c.final ? 2 : 1));
+      pts = c.final ? Math.round((100 + Math.max(0, ANSWER_SECONDS - c.enteredAt) * 30) * L.mult)          // speed round: being fast is what counts
+                    : Math.round((100 + Math.max(0, ANSWER_SECONDS - c.enteredAt) * 8 + (game.streak-1)*20) * L.mult);
       game.score += pts;
     } else game.streak = 0;
     game.best = Math.max(game.best, game.streak);
@@ -2297,19 +2344,27 @@
     onAnswer(ok, c.song, c.kind, c.enteredAt);
 
     let nRight = ok ? 1 : 0;
-    S.bots.forEach(b => { if (padOf(b) === c.right){ b.score += Math.round((100 + Math.random()*60) * L.mult); nRight++; } });
+    S.bots.forEach(b => { if (!b.out && padOf(b) === c.right){ b.score += Math.round((100 + Math.random()*60) * L.mult); nRight++; } });
+    // elimination: everyone who missed is out
+    let elimLine = "";
+    if (game.elim){
+      S.chars.forEach(ch => { if (!ch.out && padOf(ch) !== c.right){ ch.out = true; ch.outAt = game.i; } });
+      const left = S.chars.filter(ch => !ch.out).length;
+      if (S.player.out || left <= 1) game.over = true;
+      elimLine = `<div class="song"><b>${S.player.out ? t("youOut") : left === 1 ? t("lastStanding") : t("stillIn", { n:left })}</b></div>`;
+    }
 
     revealVisuals(c.right, padOf);
 
     const head = k === -1 ? t("timeup") : ok ? t("correct", {p:pts}) : t("wrong");
     $("reveal").innerHTML = `<div class="big pop">${head}</div>
       <div class="song">🎵 ${esc(c.song.title)} — ${esc(c.song.artist)}${c.song.via ? ` · 🎧 ${c.song.via}` : ""}</div>
-      <div class="song">${t("gotRight", {c:nRight, n:S.chars.length})}</div>`;
+      <div class="song">${t("gotRight", {c:nRight, n:S.chars.length})}</div>${elimLine}`;
     $("h-score").textContent = game.score;
     $("h-streak").textContent = game.streak;
     game.log.push({ ok, artist:c.song.artist, title:c.song.title });
     $("b-replay").style.display = "none";
-    $("b-next").textContent = t(game.i+1 < game.songs.length ? "next" : "results");
+    $("b-next").textContent = t(game.i+1 < game.songs.length && !game.over ? "next" : "results");
     $("b-next").style.display = "";
     beep(ok);
   }
@@ -2337,7 +2392,9 @@
     const S = scene3d;
     $("e-score").textContent = game.score;
     $("e-lbl").textContent = t("endLbl", {c:game.correct, n:game.songs.length, b:game.best});
-    const ranked = S.chars.slice().sort((a,b) => b.score - a.score);
+    const outRank = c => c.out ? c.outAt : 1e9;          // elimination: whoever lasted longest ranks higher
+    const ranked = S.chars.slice().sort((a,b) => game.elim ? (outRank(b) - outRank(a)) || (b.score - a.score) : b.score - a.score);
+    $("e-team").textContent = game.elim && ranked[0] ? t("lastOne", { n:ranked[0].isPlayer ? t("you") : ranked[0].name }) : "";
     const rank = ranked.indexOf(S.player) + 1;
     $("e-board").innerHTML = `<div><b>${t("rank", {r:rank, n:ranked.length})}</b></div>` +
       ranked.map((c,i) => `<div class="${c.isPlayer?"me":""}"><span>#${i+1}</span><span>${esc(c.isPlayer ? t("you") : c.name)}</span><span>${c.score}</span></div>`).join("");
@@ -2476,7 +2533,11 @@
     mpExitScene(); stopAudio();
   }
   $("b-mp-leave").onclick = () => { mpLeave(); show("s-start"); };
-  $("b-mp-start").onclick = () => { unlockAudio(); mpPost("/mp/start", { level:mp.level, mode:mp.mode, rounds:mp.rounds }); };
+  $("b-mp-start").onclick = () => { unlockAudio(); mpPost("/mp/start", { level:mp.level, mode:mp.mode, rounds:mp.rounds, gtype:mp.gtype || "classic" }); };
+  document.querySelectorAll("#mp-gtypes button").forEach(b => b.onclick = () => {
+    if (!mp || mp.hostId !== mp.id) return;
+    mp.gtype = b.dataset.gt; mpPost("/mp/settings", { gtype:mp.gtype }); mpShowLevel();
+  });
   document.querySelectorAll("#mp-worlds button").forEach(b => b.onclick = () => {
     if (!mp || mp.hostId !== mp.id) return;
     mp.world = b.dataset.world; mpPost("/mp/settings", { world:mp.world }); mpShowLevel();
@@ -2596,6 +2657,9 @@
     document.querySelectorAll("#mp-rounds button").forEach(b => b.classList.toggle("on", +b.dataset.rounds === (mp.rounds || 10)));
     document.querySelectorAll("#mp-worlds button").forEach(b => b.classList.toggle("on", b.dataset.world === (mp.world || "village")));
     $("mp-level-info").textContent = t(mp.level + "Info");
+    const gt = mp.gtype || "classic";
+    document.querySelectorAll("#mp-gtypes button").forEach(b => b.classList.toggle("on", b.dataset.gt === gt));
+    $("mp-gtype-info").textContent = t({ classic:"gtClassicInfo", teams:"gtTeamsInfo", elim:"gtElimInfo" }[gt]);
   }
 
   function mpMsg(m){
@@ -2616,7 +2680,7 @@
   }
   function mpLobby(m){
     mp.lastLobby = m; mp.hostId = m.hostId; mp.level = m.level || mp.level;
-    mp.mode = m.mode || mp.mode || "title"; mp.rounds = m.rounds || mp.rounds || 10;
+    mp.mode = m.mode || mp.mode || "title"; mp.rounds = m.rounds || mp.rounds || 10; mp.gtype = m.gtype || "classic";
     mp.looks = mp.looks || {};
     m.players.forEach(pl => {
       const lk = JSON.stringify(pl.look || {});
@@ -2634,12 +2698,12 @@
     mp.playlist = m.playlist || "all";
     if (m.playlists && document.activeElement !== $("mp-playlist")) fillPlaylistSelect($("mp-playlist"), m.playlists, mp.playlist);
     mp.world = m.world || "village";
-    $("mp-settings-line").textContent = t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist), w:t({ newroz:"worldNewroz", ocean:"worldOcean" }[mp.world] || "worldVillage") });
+    $("mp-settings-line").textContent = t({ classic:"gtClassic", teams:"gtTeams", elim:"gtElim" }[mp.gtype]) + " · " + t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist), w:"" });
     const isHost = m.hostId === mp.id, waiting = m.phase === "lobby" || m.phase === "end";
     $("mp-host").style.display = isHost && waiting ? "" : "none";
     if (isHost) mpShowLevel();
     $("mp-settings-line").style.display = isHost ? "none" : "";
-    $("mp-look").style.display = waiting ? "" : "none";
+    $("look-slot-mp").style.display = waiting ? "" : "none";
     const st = $("mp-status");
     if (!isHost && waiting) st.textContent = t("waitHost", { x:hostName });
     else if (m.phase === "choose" || m.phase === "reveal"){ if (!$("s-game").classList.contains("on")) st.textContent = t("mpInGame"); }
@@ -2695,15 +2759,36 @@
     }
     $("h-round").textContent = m.i + 1; $("h-total").textContent = m.total;
     $("h-score").textContent = game.score; $("h-streak").textContent = game.streak;
-    $("reveal").innerHTML = `<div class="song">${t(m.kind === "artist" ? "hintArtist" : "hint")}</div><div class="ctrl">${t(TOUCH ? "ctrlTouch" : "ctrlKeys")}</div>`;
+    mp.gtypeNow = m.gtype || "classic"; mp.outSet = new Set(m.out || []); mp.teams = m.teams || {};
+    mpTeamLooks(S);
+    S.player.root.visible = !mp.outSet.has(mp.id);
+    for (const r of remotes.values()) r.root.visible = !mp.outSet.has(r.mpId);
+    $("reveal").innerHTML = mp.outSet.has(mp.id) ? `<div class="song"><b>${t("watching")}</b></div>`
+      : `<div class="song">${t(m.kind === "artist" ? "hintArtist" : "hint")}</div>` +
+        (mp.gtypeNow === "teams" && mp.teams[mp.id] != null ? `<div class="song"><b>${t("yourTeam", { t:t(mp.teams[mp.id] ? "teamGreen" : "teamRed") })}</b></div>` : "") +
+        `<div class="ctrl">${t(TOUCH ? "ctrlTouch" : "ctrlKeys")}</div>`;
     $("emotes").style.display = "";
-    $("b-next").style.display = "none"; $("b-replay").style.display = L.replay ? "" : "none";
+    $("b-next").style.display = "none"; $("b-replay").style.display = L.replay && !m.final ? "" : "none";
     tapTarget = null; clearInterval(mp.cd);
     show("s-game");
     $("final-banner").style.display = m.final ? "" : "none";
     if (m.final) sfx.final();
     clearTimeout(mp.clipWait);
-    mp.clipWait = setTimeout(() => playClip(m.song, m.startAt), Math.max(0, lead));
+    mp.clipWait = setTimeout(() => playClip(m.song, m.startAt, m.final ? SPEED_CLIP[m.level] : 0), Math.max(0, lead));
+  }
+  // teams: name tags and your ring take the team colour (red Sor, green Kesk)
+  const TEAM_COL = ["#ff5a5a", "#4fd47e"];
+  function mpTeamLooks(S){
+    const teams = mp.gtypeNow === "teams";
+    const tint = (ch, id, isMe) => {
+      const tm = teams ? mp.teams[id] : null, key = tm == null ? "none" : String(tm);
+      if (ch.teamKey === key) return; ch.teamKey = key;
+      const name = isMe ? mp.name : (mp.names[id] || "?");
+      ch.tagMat.map = tagTexture(name, tm == null ? (isMe ? "#7CFF9B" : "#f7e27a") : TEAM_COL[tm], "#1a1a1a"); ch.tagMat.needsUpdate = true;
+      if (ch.marker){ const col = new THREE.Color(tm == null ? 0x7CFF9B : TEAM_COL[tm]); ch.marker.ring.material.color.copy(col); ch.marker.arrow.material.color.copy(col); }
+    };
+    tint(S.player, mp.id, true);
+    for (const r of remotes.values()) tint(r, r.mpId, false);
   }
   function mpPos(m){
     if (!scene3d) return;
@@ -2724,7 +2809,7 @@
     }
     if (!cur || cur.phase !== "choose") return;
     const tNow = mpNow();
-    if (tNow >= cur.startsAt && tNow < cur.endsAt){
+    if (tNow >= cur.startsAt && tNow < cur.endsAt && !(mp.outSet && mp.outSet.has(mp.id))){
       let vx = (keys.r?1:0) - (keys.l?1:0), vz = (keys.d?1:0) - (keys.u?1:0);
       if (joy && joy.moved && Math.hypot(joy.dx, joy.dy) > 8){ vx = joy.dx; vz = joy.dy; }
       else if (!vx && !vz && tapTarget){
@@ -2763,15 +2848,18 @@
     game.log = game.log || []; game.log.push({ ok:!!res.ok, artist:c.song.artist, title:c.song.title });
     onAnswer(!!res.ok, c.song, c.kind, null);
     game.best = Math.max(game.best, game.streak);
-    const all = Object.values(m.results), nRight = all.filter(x => x.ok).length;
-    const head = res.pad === -1 ? t("timeup") : res.ok ? t("correct", { p:res.pts }) : t("wrong");
+    const all = Object.values(m.results).filter(x => !x.out || x.justOut), nRight = all.filter(x => x.ok).length;
+    const head = res.justOut ? t("youOut") : res.out ? t("watching") : res.pad === -1 ? t("timeup") : res.ok ? t("correct", { p:res.pts }) : t("wrong");
+    let extra = "";
+    if (mp.gtypeNow === "elim"){ const left = m.scores.filter(x => !x.out).length; extra = `<div class="song"><b>${left === 1 ? t("lastOne", { n:esc((m.scores.find(x => !x.out) || {}).name || "?") }) : t("stillIn", { n:left })}</b></div>`; }
+    if (mp.gtypeNow === "teams"){ const sum = [0, 0]; m.scores.forEach(x => { if (x.team != null) sum[x.team] += x.score; }); extra = `<div class="song"><b>${t("teamRed")} ${sum[0]} · ${t("teamGreen")} ${sum[1]}</b></div>`; }
     const top = m.scores.slice().sort((a,b) => b.score - a.score).slice(0, 3)
       .map((x,i) => `${["🥇","🥈","🥉"][i]} ${esc(x.id === mp.id ? t("you") : x.name)} ${x.score}`).join("&nbsp;&nbsp;");
     const tick = () => {
       const n = Math.max(0, Math.ceil((m.nextAt - mpNow())/1000));
       $("reveal").innerHTML = `<div class="big pop" style="animation:none">${head}</div>
         <div class="song">🎵 ${esc(c.song.title)} — ${esc(c.song.artist)}${c.song.via ? ` · 🎧 ${c.song.via}` : ""}</div>
-        <div class="song">${t("gotRight", { c:nRight, n:all.length })}</div>
+        <div class="song">${t("gotRight", { c:nRight, n:all.length })}</div>${extra}
         <div class="song">${top}</div>
         <div class="song">${t(m.last ? "resultsIn" : "nextIn", { n })}</div>`;
     };
@@ -2790,8 +2878,12 @@
     const me = m.ranking.find(x => x.id === mp.id) || { score:game ? game.score : 0, correct:0 };
     $("e-score").textContent = me.score;
     $("e-lbl").textContent = t("endLbl", { c:me.correct, n:m.total, b:game ? game.best : 0 });
+    if (m.gtype === "teams" && m.teamScores){ const [a, b] = m.teamScores;
+      $("e-team").textContent = a === b ? t("teamDraw") + ` ${a} – ${b}` : t("teamWins", { t:t(a > b ? "teamRed" : "teamGreen") }) + ` ${Math.max(a,b)} – ${Math.min(a,b)}`; }
+    else if (m.gtype === "elim" && m.ranking[0]) $("e-team").textContent = t("lastOne", { n:m.ranking[0].id === mp.id ? t("you") : m.ranking[0].name });
+    else $("e-team").textContent = "";
     $("e-board").innerHTML = `<div><b>${t("rank", { r:rank || "-", n:m.ranking.length })}</b></div>` +
-      m.ranking.map((x,i) => `<div class="${x.id === mp.id ? "me" : ""}"><span>${["🥇","🥈","🥉"][i] || "#" + (i+1)}</span><span>${esc(x.id === mp.id ? t("you") : x.name)}</span><span>${x.score}</span></div>`).join("");
+      m.ranking.map((x,i) => `<div class="${x.id === mp.id ? "me" : ""}"><span>${["🥇","🥈","🥉"][i] || "#" + (i+1)}</span><span>${x.team != null ? (x.team ? "🟢 " : "🔴 ") : ""}${esc(x.id === mp.id ? t("you") : x.name)}</span><span>${x.score}</span></div>`).join("");
     show("s-end");
     endButtons(); songsList();
     onGameEnd({ score:me.score, correct:me.correct, total:m.total, rank:rank || 0, n:m.ranking.length, level:mp.level, online:true });
@@ -2972,7 +3064,7 @@
 
   $("b-play").onclick = () => startGame();
   $("b-replay").onclick = () => { if (game && game.cur && game.cur.phase === "choose" && L.replay) playClip(game.cur.song, game.cur.startAt); };
-  $("b-next").onclick = () => { stopAudio(); game.i++; game.i < game.songs.length ? nextRound() : endGame(); };
+  $("b-next").onclick = () => { stopAudio(); game.i++; game.i < game.songs.length && !game.over ? nextRound() : endGame(); };
   $("b-again").onclick = () => { if (mp){ if (mp.hostId === mp.id) mpPost("/mp/rematch"); } else startGame(pool); };
   $("b-sharecard").onclick = () => shareCard();
   $("b-room").onclick = () => { if (!mp) return; mpPost("/mp/lobby"); show("s-lobby"); mpView(); };
