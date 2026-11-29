@@ -48,6 +48,7 @@
   @keyframes floatUp{0%{transform:translateY(40px) rotate(-10deg);opacity:0}30%{opacity:1}100%{transform:translateY(-70px) rotate(12deg);opacity:0}}
   .t-name{font-size:46px !important;margin:6px 0 0 !important;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
   .t-tag{color:var(--muted);margin:0}
+  .t-credit{color:var(--muted);font-size:11px;opacity:.6;margin:18px 0 0;max-width:320px}
   .t-flag{height:6px;width:180px;border-radius:3px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--green) 66%)}
   .t-go{width:auto !important;padding:16px 38px !important;font-size:20px !important;margin-top:10px;animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{50%{transform:scale(1.06)}}
@@ -90,7 +91,7 @@
   .langs button.on{background:var(--sun);border-color:var(--sun);color:#1a1a1a}
 
   /* ---------- 3D game screen ---------- */
-  body.theme-newroz #s-game{background:#0b0d26 !important}
+  body.theme-newroz #s-game{background:#3a2763 !important}
   #s-game{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);
     padding:0;background:#3fd0e8;overflow:hidden}
   #s-game.on{display:block}
@@ -143,6 +144,7 @@
       <p class="t-tag" data-t="tagline"></p>
       <div class="t-flag"></div>
       <button class="btn primary t-go" id="b-title" data-t="tapStart"></button>
+      <p class="t-credit">3D models: Quaternius, Kenney &amp; others (CC0) · Drum by jeremy (CC-BY) · via Poly Pizza</p>
     </div>
   </section>
 
@@ -296,6 +298,7 @@
 <!-- 3D engine: local copy in lib/ (works offline); internet copy only as a backup -->
 <script src="lib/three.min.js"></script>
 <script>if (!window.THREE) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
+<script src="lib/GLTFLoader.js"></script>
 <!-- Optional: your song list (songs.js). Safe if missing. -->
 <script src="songs.js"></script>
 <script src="songlist.js"></script>
@@ -941,10 +944,31 @@
     S.hemi.color.copy(D.hemiC); S.hemi.groundColor.copy(D.hemiG); S.hemi.intensity = D.hemiI;
     S.sun.color.copy(D.sunC); S.sun.intensity = D.sunI; S.sun.position.copy(D.sunP);
     S.plat.material = D.platM; S.rim.material = D.rimM;
+    S.plat.scale.set(1, 1, 1); S.rim.scale.set(1, 1, 1);
     if (w === "newroz") buildNewroz(S);
     S.world = w;
+    resize3d();
   }
 
+  const modelCache = {};
+  function loadModels(names){
+    if (!window.THREE || !THREE.GLTFLoader) return Promise.reject(new Error("no loader"));
+    const loader = new THREE.GLTFLoader();
+    const one = n => modelCache[n] || (modelCache[n] = new Promise(res => loader.load("models/" + n + ".glb", g => res(g.scene), undefined, () => res(null))));
+    return Promise.all(names.map(one)).then(list => Object.fromEntries(names.map((n, i) => [n, list[i]])));
+  }
+  // copy a loaded model, scale it to a height, centre it and stand it on the ground
+  function fitModel(src, height){
+    if (!src) return null;
+    const o = src.clone(true);
+    let box = new THREE.Box3().setFromObject(o); const size = new THREE.Vector3(); box.getSize(size);
+    o.scale.setScalar(height / (size.y || 1));
+    box = new THREE.Box3().setFromObject(o); const c = new THREE.Vector3(); box.getCenter(c);
+    o.position.set(-c.x, -box.min.y, -c.z);
+    const wrap = new THREE.Group(); wrap.add(o); return wrap;
+  }
+  // how far from the middle you can walk (the Newroz plaza is wider)
+  function walkR(){ return scene3d && scene3d.world === "newroz" ? PLAT_R*1.5 - 0.8 : PLAT_R - 0.6; }
   function glowTexture(inner, outer){
     const c = document.createElement("canvas"); c.width = c.height = 128;
     const g = c.getContext("2d"), gr = g.createRadialGradient(64,64,0,64,64,64);
@@ -969,7 +993,7 @@
       }
     }
     const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2.2, 2.2);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3.3, 3.3);
     return tex;
   }
 
@@ -978,17 +1002,17 @@
     const { scene } = S;
     const G = new THREE.Group(); scene.add(G); S.worldGroup = G;
     document.body.classList.add("theme-newroz");
-    scene.background = new THREE.Color(0x0b0d26);
+    scene.background = new THREE.Color(0x3a2763);
     scene.fog = new THREE.Fog(0x0b0d26, 60, 150);
     S.water.visible = false;
-    S.hemi.color.setHex(0x7d86c8); S.hemi.groundColor.setHex(0x2a1f18); S.hemi.intensity = 0.55;
-    S.sun.color.setHex(0x9fb0ff); S.sun.intensity = 0.35; S.sun.position.set(-20, 30, -10);
+    S.hemi.color.setHex(0xffd9c0); S.hemi.groundColor.setHex(0x6a4058); S.hemi.intensity = 0.95;
+    S.sun.color.setHex(0xffa66e); S.sun.intensity = 0.75; S.sun.position.set(-10, 14, -40);     // low setting sun behind the board
 
     // ground + distant mountains
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color:0x15122b }));
     ground.rotation.x = -Math.PI/2; ground.position.y = -1.4; G.add(ground);
     const mR = rng(4), mtnMat = new THREE.MeshLambertMaterial({ color:0x2c2558, flatShading:true }), capMat = new THREE.MeshLambertMaterial({ color:0x8c91b8, flatShading:true });
-    for (let i=0;i<22;i++){
+    for (let i=0;i<0;i++){        // (old close mountains: replaced by the layered ridges further away)
       const a = Math.PI*0.95 + (i/21)*Math.PI*1.1 + (mR()-0.5)*0.12, d = 44 + mR()*20, h = 14 + mR()*22, r = 8 + mR()*10;
       const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6 + (mR()*3|0)), mtnMat);
       m.position.set(Math.cos(a)*d, -1.4 + h/2, Math.sin(a)*d); m.rotation.y = mR()*3; G.add(m);
@@ -1011,6 +1035,7 @@
 
     // stone square
     S.plat.material = [ new THREE.MeshLambertMaterial({ color:0x4a3d33 }), new THREE.MeshLambertMaterial({ map:stoneTexture() }), new THREE.MeshLambertMaterial({ color:0x3a2f27 }) ];
+    S.plat.scale.set(1.5, 1, 1.5); S.rim.scale.set(1.5, 1, 1.5);      // a wide open plaza; the circles keep their places
     S.rim.material = new THREE.MeshLambertMaterial({ color:0x2e2620 });
 
     // two bonfires at the back corners
@@ -1019,8 +1044,8 @@
     [[-6.6, -6.6], [6.6, -6.6]].forEach(([x, z]) => {
       const f = new THREE.Group(); f.position.set(x, 0, z); f.scale.setScalar(1.35); G.add(f);
       // stone ring + logs
-      for (let k=0;k<9;k++){ const a = k/9*Math.PI*2, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), new THREE.MeshLambertMaterial({ color:0x5b5550 })); st.position.set(Math.cos(a)*0.95, 0.15, Math.sin(a)*0.95); f.add(st); }
-      for (let k=0;k<4;k++){ const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), new THREE.MeshLambertMaterial({ color:0x4a2a14 })); lg.rotation.z = Math.PI/2.6; lg.rotation.y = k*Math.PI/4; lg.position.y = 0.35; f.add(lg); }
+      for (let k=0;k<9;k++){ const a = k/9*Math.PI*2, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28), new THREE.MeshLambertMaterial({ color:0x5b5550 })); st.position.set(Math.cos(a)*0.95, 0.15, Math.sin(a)*0.95); st.userData.proc = 1; f.add(st); }
+      for (let k=0;k<4;k++){ const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), new THREE.MeshLambertMaterial({ color:0x4a2a14 })); lg.rotation.z = Math.PI/2.6; lg.rotation.y = k*Math.PI/4; lg.position.y = 0.35; lg.userData.proc = 1; f.add(lg); }
       // flames (additive cones)
       const flames = [[0xff4a12, 0.75, 2.6], [0xff8a22, 0.55, 2.1], [0xffd24a, 0.33, 1.5]].map(([col, r, h], k) => {
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10, 1, true), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
@@ -1035,7 +1060,7 @@
       const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const sparks = new THREE.Points(pg, new THREE.PointsMaterial({ color:0xffb04a, size:0.16, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false }));
       f.add(sparks);
-      fires.push({ flames, glow, light, sparks, pos, vel, n });
+      fires.push({ flames, glow, light, sparks, pos, vel, n, group:f });
     });
 
     // lantern poles around the back half, in Kurdistan colours
@@ -1043,19 +1068,125 @@
     const poleMat = new THREE.MeshLambertMaterial({ color:0x2a221c });
     const lanterns = [];
     for (let i=0;i<9;i++){
-      const a = Math.PI*1.12 + i/8*Math.PI*0.76, x = Math.cos(a)*9.55, z = Math.sin(a)*9.55;
+      const a = Math.PI*1.12 + i/8*Math.PI*0.76, x = Math.cos(a)*14.3, z = Math.sin(a)*14.3;
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.8, 6), poleMat); pole.position.set(x, 1.4, z); G.add(pole);
       const col = lanternCols[i % 4];
       const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), new THREE.MeshBasicMaterial({ color:col }));
       lamp.position.set(x, 2.9, z); G.add(lamp);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture("rgba(255,255,255,0.8)", "rgba(255,255,255,0.15)"), color:col, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
       halo.scale.set(1.8, 1.8, 1); halo.position.copy(lamp.position); G.add(halo);
-      lanterns.push({ halo, ph:i*1.7 });
+      lanterns.push({ halo, ph:i*1.7, pole, lamp, x, z });
     }
     // string of lights between the poles
     const strPts = [];
-    for (let i=0;i<=80;i++){ const a = Math.PI*1.12 + i/80*Math.PI*0.76, sag = Math.abs(Math.sin(i/10*Math.PI))*0.45; strPts.push(new THREE.Vector3(Math.cos(a)*9.55, 2.9 - sag, Math.sin(a)*9.55)); }
-    G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(strPts), new THREE.LineBasicMaterial({ color:0x5a4a3a })));
+    for (let i=0;i<=80;i++){ const a = Math.PI*1.12 + i/80*Math.PI*0.76, sag = Math.abs(Math.sin(i/10*Math.PI))*0.45; strPts.push(new THREE.Vector3(Math.cos(a)*14.3, 2.9 - sag, Math.sin(a)*14.3)); }
+    // (string of lights left out: from the low camera it cut across the circles)
+
+    // ----- real 3D models (free CC0 models from Poly Pizza; drum by jeremy, CC-BY) -----
+    const torchGlows = [], summitFires = [];
+    loadModels(["bonfire", "tent", "pine-trees", "rocks", "rock-large", "wooden-torch", "drum"]).then(M => {
+      if (S.worldGroup !== G) return;                       // the world was switched meanwhile
+      const put = (name, h, x, y, z, ry) => { const o = fitModel(M[name], h); if (!o) return null; o.position.set(x, y, z); o.rotation.y = ry || 0; G.add(o); return o; };
+      fires.forEach(F => {
+        const o = fitModel(M.bonfire, 0.95); if (!o) return;
+        F.group.children.filter(c => c.userData.proc).forEach(c => F.group.remove(c));
+        F.group.add(o);
+      });
+      [[-15,-9,0.6],[14,-11,-0.5],[-18,2,1.2],[19,0,-1.3],[-9,-17,0.2],[10,-19,-0.2]].forEach(([x, z, r]) => put("tent", 3.2, x, -1.4, z, r));
+      const tR = rng(51);
+      for (let i=0;i<18;i++){
+        const side = i % 2 ? 1 : -1, x = side*(20 + tR()*14), z = 4 - tR()*28;
+        put("pine-trees", 5 + tR()*3.5, x, -1.4, z, tR()*6);
+      }
+      for (let i=0;i<14;i++){ const a = tR()*Math.PI*2, d = 17 + tR()*9; if (Math.sin(a) > 0.6) continue; put(tR() < 0.5 ? "rocks" : "rock-large", 0.6 + tR()*1.2, Math.cos(a)*d, -1.4, Math.sin(a)*d, tR()*6); }
+      [[-8.7, 3.4], [8.7, 3.4]].forEach(([x, z]) => {
+        if (!put("wooden-torch", 2.2, x, 0, z)) return;
+        const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+        fl.scale.set(2.2, 2.2, 1); fl.position.set(x, 2.35, z); G.add(fl); torchGlows.push(fl);
+      });
+      put("drum", 0.95, -4.3, 0, -8.3, 0.4);
+    }).catch(() => {});
+
+    // ===== dusk sky dome: deep blue on top, purple, warm orange glow at the horizon =====
+    scene.fog = new THREE.Fog(0xc0628a, 110, 300);           // distant hills melt into the glowing sky
+    {
+      const geo = new THREE.SphereGeometry(500, 48, 24), col = [], pos = geo.attributes.position, c = new THREE.Color();
+      const stops = [[-0.2, 0xffc878], [0.0, 0xffb066], [0.05, 0xff8a5c], [0.11, 0xe0607a], [0.2, 0xa04a92], [0.34, 0x5a3a96], [0.6, 0x2c2a78], [1.0, 0x1a1a55]];
+      for (let i=0;i<pos.count;i++){
+        const y = pos.getY(i) / 500;
+        let k = 0; while (k < stops.length - 2 && y > stops[k+1][0]) k++;
+        const [y0, c0] = stops[k], [y1, c1] = stops[k+1], f = Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+        c.setHex(c0).lerp(new THREE.Color(c1), f); col.push(c.r, c.g, c.b);
+      }
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      const dome = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.BackSide, fog:false, depthWrite:false }));
+      dome.position.y = -20; G.add(dome);
+    }
+    stars.position.y += 20; moon.position.set(-90, 120, -260); moonGlow.position.copy(moon.position); moon.scale.setScalar(2.2); moonGlow.scale.set(90, 90, 1);
+
+    // ===== layered mountains, torch processions climbing them, a big Newroz fire on top =====
+    const ridge = (dist, hMin, hMax, color, count, seed) => {
+      const R = rng(seed), mat = new THREE.MeshLambertMaterial({ color, flatShading:true }), peaks = [];
+      for (let i=0;i<count;i++){
+        const a = Math.PI*1.05 + (i/(count-1))*Math.PI*0.9 + (R()-0.5)*0.08, d = dist + R()*dist*0.25, h = hMin + R()*(hMax-hMin), r = h*(0.9 + R()*0.5);
+        const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7 + (R()*3|0)), mat);
+        m.position.set(Math.cos(a)*d, -1.4 + h/2, Math.sin(a)*d); m.rotation.y = R()*3; G.add(m);
+        peaks.push({ x:m.position.x, z:m.position.z, h, r });
+      }
+      return peaks;
+    };
+    ridge(240, 16, 30, 0xb0688e, 9, 61);
+    const midPeaks = ridge(160, 12, 22, 0x8a4f86, 11, 62);
+    ridge(100, 5, 10, 0x5e3a6c, 14, 63);
+    // torch lines winding up three mountains
+    const tp = [], tpPh = [];
+    midPeaks.filter((_, i) => i % 3 === 1).slice(0, 3).forEach((pk, pi) => {
+      const n = 70, turns = 3.2;
+      for (let i=0;i<n;i++){
+        const f = i/(n-1), ang = pi + f*Math.PI*2*turns, rad = pk.r*(1 - f)*0.92;
+        tp.push(pk.x + Math.cos(ang)*rad, -1.4 + pk.h*f*0.98, pk.z + Math.sin(ang)*rad*0.35 + pk.r*(1-f)*0.6);
+        tpPh.push(Math.random()*10);
+      }
+      const top = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture("rgba(255,210,120,1)", "rgba(255,90,20,0.45)"), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, fog:false }));
+      top.scale.set(26, 26, 1); top.position.set(pk.x, -1.4 + pk.h + 3, pk.z); G.add(top); summitFires.push(top);
+    });
+    const tpGeo = new THREE.BufferGeometry(); tpGeo.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3));
+    const torchLines = new THREE.Points(tpGeo, new THREE.PointsMaterial({ color:0xffa040, size:2.4, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false, fog:false }));
+    G.add(torchLines);
+
+    // ===== govend: a line of dancers stepping round the back of the square =====
+    const dR = rng(77), dancers = [];
+    const outfits = [0xe2342d, 0x1f9d55, 0xf6c026, 0x7a3fb5, 0xff7aa8, 0x2f6fd6, 0xffffff, 0xd35400];
+    for (let i=0;i<16;i++){
+      const look = randomLook(dR); look.shirt = outfits[i % outfits.length]; look.sash = [0xe2342d, 0xf6c026, 0x1f9d55][i % 3];
+      const ch = makeChar(look, "", false);
+      ch.tag.visible = false; ch.root.scale.setScalar(1.35); ch.root.position.y = -1.4;
+      if (i === 0){ // the leader waves a red handkerchief
+        const hk = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.3), new THREE.MeshLambertMaterial({ color:0xe2342d, side:THREE.DoubleSide }));
+        hk.position.set(0, -0.5, 0); ch.arms[1].add(hk); ch.hanky = hk;
+      }
+      G.add(ch.root); dancers.push(ch);
+    }
+    const hands = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color:0xe8c9a0 })); G.add(hands);
+
+    // ===== two Kurdistan flags waving on tall poles =====
+    const flagTex = (() => {
+      const c = document.createElement("canvas"); c.width = 300; c.height = 200; const g = c.getContext("2d");
+      g.fillStyle = "#ed2024"; g.fillRect(0,0,300,67); g.fillStyle = "#ffffff"; g.fillRect(0,67,300,66); g.fillStyle = "#278e43"; g.fillRect(0,133,300,67);
+      g.fillStyle = "#febd11"; g.save(); g.translate(150,100);
+      for (let k=0;k<21;k++){ g.rotate(Math.PI*2/21); g.beginPath(); g.moveTo(-4,-20); g.lineTo(0,-46); g.lineTo(4,-20); g.fill(); }
+      g.restore(); g.beginPath(); g.arc(150,100,22,0,7); g.fill();
+      return new THREE.CanvasTexture(c);
+    })();
+    const flags = [];
+    [[-11.2, -8.4], [11.2, -8.4]].forEach(([x, z]) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 9, 8), new THREE.MeshLambertMaterial({ color:0xcfc6b8 }));
+      pole.position.set(x, 3.1, z); G.add(pole);
+      const geo = new THREE.PlaneGeometry(4.2, 2.8, 16, 8);
+      const flag = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map:flagTex, side:THREE.DoubleSide }));
+      flag.position.set(x + (x < 0 ? 2.1 : -2.1), 6.3, z); if (x > 0) flag.scale.x = -1; G.add(flag);
+      flags.push({ geo, base:geo.attributes.position.array.slice(), dir:x < 0 ? 1 : -1 });
+    });
 
     // Newroz fires burning on the hills all around
     const hillFires = [], hR = rng(17);
@@ -1075,10 +1206,37 @@
     const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.BufferAttribute(epos, 3));
     const embers = new THREE.Points(eg, new THREE.PointsMaterial({ color:0xffc46a, size:0.22, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false }));
     G.add(embers);
-    ground.material.color.setHex(0x1b1a30);
+    ground.material.color.setHex(0x4a3350);
 
     // animate: flicker, sparks, twinkle
     S.fx = (dt, t) => {
+      // torch processions twinkle, mountaintop fires breathe
+      torchLines.material.opacity = 0.8 + Math.sin(t*6)*0.12;
+      summitFires.forEach((sf, i) => { const k = 24 + Math.sin(t*5 + i*2)*3 + Math.sin(t*13 + i)*1.5; sf.scale.set(k, k, 1); });
+      // govend: the line steps sideways round the back of the square, shoulders bouncing
+      const hp = [];
+      dancers.forEach((ch, i) => {
+        const a = Math.PI*1.12 + ((t*0.03 + i*0.036) % 0.78)*Math.PI, r = 16.4;
+        ch.x = Math.cos(a)*r; ch.z = Math.sin(a)*r;
+        ch.root.position.set(ch.x, -1.4 + Math.abs(Math.sin(t*4 + i*0.5))*0.12, ch.z);
+        ch.grp.rotation.y = Math.atan2(-ch.x, -ch.z);
+        const step = Math.sin(t*4 + i*0.5);
+        ch.legs[0].rotation.x = step*0.45; ch.legs[1].rotation.x = -step*0.45;
+        ch.arms[0].rotation.z = -1.1; ch.arms[1].rotation.z = 1.1;
+        if (ch.hanky){ ch.arms[1].rotation.z = 2.6 + Math.sin(t*7)*0.3; ch.hanky.rotation.z = t*6; }
+      });
+      for (let i=1;i<dancers.length;i++){
+        const a = dancers[i-1], b = dancers[i];
+        if (Math.hypot(a.x - b.x, a.z - b.z) < 3) hp.push(a.x, -1.4 + 1.6, a.z, b.x, -1.4 + 1.6, b.z);
+      }
+      hands.geometry.setAttribute("position", new THREE.Float32BufferAttribute(hp, 3));
+      // flags wave
+      flags.forEach(F => {
+        const p = F.geo.attributes.position;
+        for (let i=0;i<p.count;i++){ const x0 = F.base[i*3], u = x0 + 2.1; p.setZ(i, Math.sin(u*1.7 - t*4) * 0.22 * u); }
+        p.needsUpdate = true;
+      });
+      torchGlows.forEach((g, i) => { const k = 2.1 + Math.sin(t*14 + i*3)*0.25 + Math.sin(t*31 + i)*0.12; g.scale.set(k, k, 1); });
       hillFires.forEach(H => { const k = 1 + Math.sin(t*11 + H.ph)*0.18; H.cone.scale.set(1, k, 1); H.gl.material.opacity = 0.7 + Math.sin(t*7 + H.ph)*0.2; });
       for (let i=0;i<en;i++){ epos[i*3+1] += dt*0.35; epos[i*3] += Math.sin(t + i)*dt*0.3; if (epos[i*3+1] > 6) epos[i*3+1] = -1; }
       embers.geometry.attributes.position.needsUpdate = true;
@@ -1107,15 +1265,20 @@
     renderer.setSize(w, h, false);
     camera.aspect = w/h;
     // fit the whole platform across the screen width (phones are narrow, so the camera pulls back)
-    camera.fov = 50;
-    const hfov = 2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);
-    const d = Math.max(44, (PLAT_R - 0.2) / Math.tan(hfov/2));
-    const elev = 56*Math.PI/180, target = new THREE.Vector3(0, 2.2, -4.2);
+    const night = scene3d.world === "newroz";
+    // Newroz: a taller virtual view, showing only its top part = "lens shift" so the sky appears above the square
+    const SHIFT = night ? (+new URLSearchParams(location.search).get("shift") || 1.36) : 1;
+    camera.fov = night ? 2*Math.atan(Math.tan(25*Math.PI/180)*SHIFT)*180/Math.PI : 50;
+    if (night) camera.setViewOffset(w, h*SHIFT, 0, 0, w, h); else camera.clearViewOffset();
+    const hfov = 2*Math.atan(Math.tan(25*Math.PI/180)*camera.aspect);
+    const d = Math.max(44, (PLAT_R - 0.2) / Math.tan(hfov/2)) * (night ? (+new URLSearchParams(location.search).get("zoom") || 0.74) : 1);
+    camera.far = 700;
+    const elev = (night ? (+new URLSearchParams(location.search).get("elev") || 36) : 56)*Math.PI/180, target = new THREE.Vector3(0, 2.2, night ? 0.5 : -4.2);
     camera.position.set(0, target.y + Math.sin(elev)*d, target.z + Math.cos(elev)*d);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
     // the board stands behind the circles and faces the camera
-    scene3d.board.position.set(0, 6.4, -11.5);
+    scene3d.board.position.set(0, night ? 7.4 : 6.4, night ? -12.5 : -11.5);
     scene3d.board.lookAt(camera.position);
   }
 
@@ -1130,78 +1293,90 @@
   function rrect(g,x,y,w,h,r){ g.beginPath(); g.roundRect ? g.roundRect(x,y,w,h,r) : g.rect(x,y,w,h); }
   function drawBoard(dt){
     const S = scene3d, g = S.bc.getContext("2d"), W = 800, H = 560;
-    const cur = game && game.cur;
+    const cur = game && game.cur, reveal = cur && cur.phase === "reveal";
     g.clearRect(0,0,W,H);
-    const fg = g.createLinearGradient(0,0,0,H); fg.addColorStop(0,"#ffd25a"); fg.addColorStop(1,"#f09a2a");
-    rrect(g,6,6,W-12,H-12,28); g.fillStyle = fg; g.fill();
-    rrect(g,22,22,W-44,H-44,20); g.fillStyle = "#fffdf6"; g.fill();
-    // question
+    // dark glass panel, gold frame
+    rrect(g,8,8,W-16,H-16,30); g.fillStyle = "rgba(14,12,34,0.9)"; g.fill();
+    g.lineWidth = 4; g.strokeStyle = "#e9b949"; g.stroke();
+    rrect(g,20,20,W-40,H-40,22); g.lineWidth = 1.5; g.strokeStyle = "rgba(233,185,73,0.45)"; g.stroke();
+    // kilim pattern along the top edge
+    g.save(); rrect(g,20,20,W-40,H-40,22); g.clip();
+    const kc = ["#c8323a", "#e9b949", "#1f8a4c", "#e9b949"];
+    for (let x=20, k=0; x < W-20; x += 28, k++){
+      g.fillStyle = kc[k % 4]; g.beginPath(); g.moveTo(x,20); g.lineTo(x+14,38); g.lineTo(x+28,20); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.moveTo(x+10,20); g.lineTo(x+14,26); g.lineTo(x+18,20); g.fill();
+    }
+    g.restore();
+    // question in glowing white
     g.direction = lang === "ckb" ? "rtl" : "ltr";
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "900 52px 'Segoe UI',Tahoma,sans-serif";
+    g.font = "800 44px 'Segoe UI',Tahoma,sans-serif";
     const qText = (cur && cur.final ? "⭐ " : "") + t(cur && cur.kind === "artist" ? "qArtist" : "q") + (cur && cur.final ? " ⭐" : "");
-    g.lineJoin = "round"; g.lineWidth = 10; g.strokeStyle = "#5b3b00"; g.strokeText(qText, W/2, 72, W-80);
-    g.fillStyle = "#ffd63a"; g.fillText(qText, W/2, 72, W-80);
-    g.direction = "ltr";
-    // glow + spinning record
-    const cx = 400, cy = 205;
-    const glow = g.createRadialGradient(cx,cy,40,cx,cy,170); glow.addColorStop(0,"rgba(255,240,170,.9)"); glow.addColorStop(1,"rgba(255,240,170,0)");
-    g.fillStyle = glow; g.fillRect(cx-180,cy-160,360,320);
+    g.shadowColor = "rgba(233,185,73,0.9)"; g.shadowBlur = 18; g.fillStyle = "#ffffff"; g.fillText(qText, W/2, 80, W-90);
+    g.shadowBlur = 0; g.direction = "ltr";
+    // Kurdish sun (21 rays) turning slowly behind the record
+    const cx = 400, cy = 212;
     if (playing) recordAngle += dt*3.2;
-    g.save(); g.translate(cx,cy); g.rotate(recordAngle);
-    g.fillStyle = "#151515"; g.beginPath(); g.arc(0,0,92,0,7); g.fill();
-    g.strokeStyle = "#2b2b2b"; g.lineWidth = 2;
-    for (let r=40;r<90;r+=7){ g.beginPath(); g.arc(0,0,r,0,7); g.stroke(); }
-    g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(0,0); g.arc(0,0,90,-0.5,0.1); g.fill();
-    g.fillStyle = "#f39c12"; g.beginPath(); g.arc(0,0,30,0,7); g.fill();
-    g.fillStyle = "#d35400"; g.fillRect(-4,-30,8,18);
-    g.fillStyle = "#111"; g.beginPath(); g.arc(0,0,5,0,7); g.fill();
+    const glow = g.createRadialGradient(cx,cy,30,cx,cy,150); glow.addColorStop(0,"rgba(246,192,38,0.35)"); glow.addColorStop(1,"rgba(246,192,38,0)");
+    g.fillStyle = glow; g.beginPath(); g.arc(cx,cy,150,0,7); g.fill();
+    g.save(); g.translate(cx,cy); g.rotate(recordAngle*0.06);
+    for (let k=0;k<21;k++){ g.rotate(Math.PI*2/21); g.fillStyle = "rgba(246,192,38,0.6)"; g.beginPath(); g.moveTo(-8,-100); g.lineTo(0,-138); g.lineTo(8,-100); g.fill(); }
     g.restore();
-    // tonearm
-    g.strokeStyle = "#888"; g.lineWidth = 8; g.lineCap = "round";
-    g.beginPath(); g.moveTo(cx+110,cy-80); g.lineTo(cx+60,cy+10); g.stroke();
-    g.fillStyle = "#555"; rrect(g,cx+46,cy,26,22,4); g.fill();
-    g.fillStyle = "#e67e22"; g.beginPath(); g.arc(cx+110,cy-80,16,0,7); g.fill();
-    g.fillStyle = "#333"; g.beginPath(); g.arc(cx+110,cy-80,6,0,7); g.fill();
-    // equalizer
-    const bw = 22, gap = 3.6, x0 = (W - eq.length*(bw+gap))/2, base = 352;
-    for (let i=0;i<eq.length;i++){
-      const target = playing ? 0.25 + Math.random()*0.75*(0.6+0.4*Math.sin(i*0.7 + recordAngle)) : 0.12;
+    // the record, label in Kurdistan colours
+    g.save(); g.translate(cx,cy); g.rotate(recordAngle);
+    g.fillStyle = "#0c0c10"; g.beginPath(); g.arc(0,0,92,0,7); g.fill();
+    g.strokeStyle = "#1d1d25"; g.lineWidth = 2;
+    for (let r=40;r<90;r+=6){ g.beginPath(); g.arc(0,0,r,0,7); g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,0.1)"; g.beginPath(); g.moveTo(0,0); g.arc(0,0,90,-0.6,0.05); g.fill();
+    g.save(); g.beginPath(); g.arc(0,0,32,0,7); g.clip();
+    g.fillStyle = "#d8323a"; g.fillRect(-32,-32,64,22); g.fillStyle = "#f4f1e8"; g.fillRect(-32,-10,64,20); g.fillStyle = "#1f8a4c"; g.fillRect(-32,10,64,22);
+    g.restore();
+    g.fillStyle = "#f6c026"; g.beginPath(); g.arc(0,0,7,0,7); g.fill();
+    g.fillStyle = "#0c0c10"; g.beginPath(); g.arc(0,0,2.5,0,7); g.fill();
+    g.restore();
+    // silver tonearm
+    g.strokeStyle = "#c9ccd6"; g.lineWidth = 6; g.lineCap = "round";
+    g.beginPath(); g.moveTo(cx+118,cy-88); g.lineTo(cx+64,cy+8); g.stroke();
+    g.fillStyle = "#9aa0ad"; rrect(g,cx+50,cy-2,24,20,4); g.fill();
+    g.fillStyle = "#e9b949"; g.beginPath(); g.arc(cx+118,cy-88,13,0,7); g.fill();
+    // equaliser in red / white / green
+    const bars = eq.length, bw = 16, gap = 7, total = bars*(bw+gap) - gap, x0 = (W - total)/2, base = 358;
+    for (let i=0;i<bars;i++){
+      const target = playing ? 0.25 + Math.random()*0.75*(0.6+0.4*Math.sin(i*0.7 + recordAngle)) : 0.1;
       eq[i] += (target - eq[i]) * Math.min(1, dt*10);
-      const cells = Math.max(1, Math.round(eq[i]*6));
-      for (let k=0;k<cells;k++){
-        g.fillStyle = k > 4 ? "#2bc4de" : "#7fe6f2";
-        g.fillRect(x0 + i*(bw+gap), base - k*9, bw, 7);
-      }
+      const hgt = 6 + eq[i]*42;
+      g.fillStyle = i < bars/3 ? "#e0483f" : i < 2*bars/3 ? "#f4f1e8" : "#2fae5f";
+      rrect(g, x0 + i*(bw+gap), base - hgt, bw, hgt, 5); g.fill();
     }
-    // the answer boxes: same colours and same layout as the circles on the platform
+    // answer cards: dark, glowing border in the circle's colour
     const opts = cur ? cur.opts : ["",""];
-    const reveal = cur && cur.phase === "reveal";
     const n = opts.length;
     const boxes = n === 2 ? [[34,382,340,140],[426,382,340,140]]
                 : n === 3 ? [[30,382,238,140],[281,382,238,140],[532,382,238,140]]
                 :           [[34,376,340,72],[426,376,340,72],[34,456,340,72],[426,456,340,72]];
-    const fs = n === 4 ? 30 : n === 3 ? 32 : 38, lh = fs + 4, maxLines = n === 4 ? 1 : 2;
+    const fs = n === 4 ? 30 : n === 3 ? 32 : 36, lh = fs + 4, maxLines = n === 4 ? 1 : 2;
     boxes.forEach(([bx,by,bwid,bh],i) => {
-      const col = PAD_CSS[i];
-      const isRight = reveal && i === cur.right;
-      rrect(g,bx,by,bwid,bh,18);
-      g.fillStyle = isRight ? "#d9ffe4" : reveal ? "#eef1f4" : "#ffffff"; g.fill();
-      g.lineWidth = 7; g.strokeStyle = isRight ? "#1f9d55" : col; g.stroke();
-      let tx = bx + bwid/2, maxW = bwid - 30;
+      const col = PAD_CSS[i], isRight = reveal && i === cur.right, isHidden = !reveal && cur && cur.hidden === i;
+      const dim = (reveal && !isRight) || isHidden;
+      g.globalAlpha = dim ? 0.35 : 1;
+      rrect(g,bx,by,bwid,bh,18); g.fillStyle = isRight ? "rgba(46,204,113,0.28)" : "rgba(255,255,255,0.07)"; g.fill();
+      g.shadowColor = isRight ? "#3ddc84" : col; g.shadowBlur = 16; g.lineWidth = 5; g.strokeStyle = isRight ? "#3ddc84" : col; g.stroke(); g.shadowBlur = 0;
+      g.fillStyle = col; g.beginPath(); g.arc(bx+22, by+22, 8, 0, 7); g.fill();          // which circle this is
+      let tx = bx + bwid/2, maxW = bwid - 34;
       const ph = photoFor(opts[i]), im = ph && photoImg(ph);
       if (im && n === 2){
-        g.save(); g.beginPath(); g.arc(bx+60, by+bh/2, 42, 0, 7); g.clip(); g.drawImage(im, bx+18, by+bh/2-42, 84, 84); g.restore();
-        tx = bx + 110 + (bwid-120)/2; maxW = bwid - 130;
+        g.save(); g.beginPath(); g.arc(bx+62, by+bh/2, 42, 0, 7); g.clip(); g.drawImage(im, bx+20, by+bh/2-42, 84, 84); g.restore();
+        tx = bx + 112 + (bwid-122)/2; maxW = bwid - 132;
       }
-      g.fillStyle = isRight ? "#14703c" : col; g.font = `700 ${fs}px 'Segoe UI',Tahoma,sans-serif`;
+      g.fillStyle = "#ffffff"; g.font = `700 ${fs}px 'Segoe UI',Tahoma,sans-serif`;
       const words = String(opts[i]).split(/\s+/), lines = []; let line = "";
       for (const w of words){ const test = line ? line+" "+w : w; if (g.measureText(test).width > maxW && line){ lines.push(line); line = w; } else line = test; }
       if (line) lines.push(line);
       if (maxLines === 1 && lines.length > 1) lines.splice(0, lines.length, lines.join(" "));
       lines.slice(0,maxLines).forEach((l,k,arr) => g.fillText(l, tx, by+bh/2 + 2 + (k-(arr.length-1)/2)*lh, maxW));
-      if (isRight){ const rr2 = n === 4 ? 18 : 24; g.fillStyle = "#1f9d55"; g.beginPath(); g.arc(bx+bwid-12, by+12, rr2, 0, 7); g.fill();
-        g.fillStyle = "#fff"; g.font = `900 ${rr2+6}px sans-serif`; g.fillText("✓", bx+bwid-12, by+14); }
+      g.globalAlpha = 1;
+      if (isRight){ const rr2 = n === 4 ? 17 : 22; g.fillStyle = "#2ecc71"; g.beginPath(); g.arc(bx+bwid-14, by+14, rr2, 0, 7); g.fill();
+        g.fillStyle = "#fff"; g.font = `900 ${rr2+6}px sans-serif`; g.fillText("✓", bx+bwid-14, by+16); }
     });
     S.btex.needsUpdate = true;
   }
@@ -1313,7 +1488,7 @@
           else { a.x -= nx*gap/2; a.z -= nz*gap/2; b.x += nx*gap/2; b.z += nz*gap/2; }
         }
       }
-      const r = Math.hypot(a.x, a.z), maxR = PLAT_R - 0.6;
+      const r = Math.hypot(a.x, a.z), maxR = walkR();
       if (r > maxR){ a.x *= maxR/r; a.z *= maxR/r; }
       if (a.z < -7.2) a.z = -7.2;
     }
@@ -1953,7 +2128,7 @@
         const dx = S.player.x - r.x, dz = S.player.z - r.z, dd = Math.hypot(dx, dz);
         if (dd < 1.1 && dd > 0.001){ S.player.x = r.x + dx/dd*1.1; S.player.z = r.z + dz/dd*1.1; }
       }
-      const rr = Math.hypot(S.player.x, S.player.z), maxR = PLAT_R - 0.6;
+      const rr = Math.hypot(S.player.x, S.player.z), maxR = walkR();
       if (rr > maxR){ S.player.x *= maxR/rr; S.player.z *= maxR/rr; }
       if (S.player.z < -7.2) S.player.z = -7.2;
       if (now - mp.lastPos > 100 && !mp.posBusy){

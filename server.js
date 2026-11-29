@@ -412,7 +412,7 @@ setInterval(() => {
 // ---------- HTTP ----------
 const MIME = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8",
   ".txt":"text/plain; charset=utf-8", ".json":"application/json", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg",
-  ".webp":"image/webp", ".svg":"image/svg+xml", ".mp3":"audio/mpeg", ".m4a":"audio/mp4", ".wav":"audio/wav", ".ogg":"audio/ogg" };
+  ".webp":"image/webp", ".svg":"image/svg+xml", ".mp3":"audio/mpeg", ".m4a":"audio/mp4", ".wav":"audio/wav", ".ogg":"audio/ogg", ".glb":"model/gltf-binary" };
 
 function readBody(req){
   return new Promise(resolve => {
