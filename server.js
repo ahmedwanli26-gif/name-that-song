@@ -55,7 +55,10 @@ function readSongs(){
     String(sandbox.window.SONG_LIST || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")).forEach(l => {
       let i = l.indexOf(" - "), w = 3;
       if (i < 0){ i = l.indexOf("-"); w = 1; }
-      if (i > 0) out.push({ artist:l.slice(0,i).trim(), title:l.slice(i+w).trim(), lookup:true });
+      if (i > 0){
+        const rest = l.slice(i+w).split("|"), title = rest[0].trim(), album = (rest[1] || "").trim();
+        out.push({ artist:l.slice(0,i).trim(), title, album, lookup:true });
+      }
     });
   } catch (e) { console.log("Could not read songlist.js:", e.message); }
   try {
@@ -87,27 +90,44 @@ async function getJSON(url){
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
   try { const r = await fetch(url, { signal:ctl.signal }); return await r.json(); } finally { clearTimeout(timer); }
 }
+function versionScore(e, r){
+  // 0..1 bonus/penalty on top of the name match
+  const words = /\b(live|canl[ıi]|acoustic|akustik|unplugged|session|sessions|konser|concert|cover|karaoke|instrumental|8d)\b/i;
+  const wanted = words.test(e.title) || (e.album && words.test(e.album));
+  let v = 0;
+  if (!wanted && (words.test(r.title || "") || words.test(r.album || ""))) v -= 0.6;
+  if (e.album && r.album && sim(clean(e.album), clean(r.album)) >= 0.7) v += 0.5;
+  v += Math.min(0.3, (r.rank || 0) / 1000000);
+  return v;
+}
 const enc = encodeURIComponent;
 const SOURCES = [
   async e => ((await getJSON("https://api.deezer.com/search?limit=15&q=" + enc(`artist:"${e.artist}" track:"${e.title}"`))).data || [])
-               .map(x => ({ artist:x.artist && x.artist.name, title:x.title, src:x.preview, via:"Deezer" })),
+               .map(x => ({ artist:x.artist && x.artist.name, title:x.title, album:x.album && x.album.title, rank:x.rank, src:x.preview, via:"Deezer" })),
   async e => ((await getJSON("https://api.deezer.com/search?limit=25&q=" + enc(e.artist + " " + e.title))).data || [])
-               .map(x => ({ artist:x.artist && x.artist.name, title:x.title, src:x.preview, via:"Deezer" })),
+               .map(x => ({ artist:x.artist && x.artist.name, title:x.title, album:x.album && x.album.title, rank:x.rank, src:x.preview, via:"Deezer" })),
   async e => ((await getJSON("https://itunes.apple.com/search?media=music&entity=song&limit=25&term=" + enc(e.artist + " " + e.title))).results || [])
-               .map(x => ({ artist:x.artistName, title:x.trackName, src:x.previewUrl, via:"Apple Music" }))
+               .map(x => ({ artist:x.artistName, title:x.trackName, album:x.collectionName, rank:0, src:x.previewUrl, via:"Apple Music" }))
 ];
 const previewCache = new Map();   // "artist - title" -> {src, via, at}
 async function findPreview(e){
   if (!e.lookup) return e;
-  const key = norm(e.artist + " - " + e.title), hit = previewCache.get(key);
+  const key = norm(e.artist + " - " + e.title + " | " + (e.album || "")), hit = previewCache.get(key);
   if (hit && Date.now() - hit.at < 45*60*1000) return { ...e, src:hit.src, via:hit.via };
+  // look in every source and keep the best version (studio > live, the album you asked for, most popular)
+  let best = null, bestScore = 0;
   for (const source of SOURCES){
     let found = [];
     try { found = await source(e); } catch (_) { continue; }
-    let best = null, bestScore = 0;
-    for (const r of found){ if (!r.src) continue; const sc = matchScore(e, r.artist, r.title); if (sc > bestScore){ best = r; bestScore = sc; } }
-    if (best){ previewCache.set(key, { src:best.src, via:best.via, at:Date.now() }); return { ...e, src:best.src, via:best.via }; }
+    for (const r of found){
+      if (!r.src) continue;
+      const m = matchScore(e, r.artist, r.title); if (!m) continue;
+      const sc = m + versionScore(e, r);
+      if (sc > bestScore){ best = r; bestScore = sc; }
+    }
+    if (best && bestScore >= 2.2 && !e.album) break;      // a clean studio match: no need to look further
   }
+  if (best){ previewCache.set(key, { src:best.src, via:best.via, at:Date.now() }); return { ...e, src:best.src, via:best.via }; }
   return null;
 }
 

@@ -3,6 +3,8 @@
 // The game finds each song's official 30-second preview online (Deezer / Apple Music).
 // You can edit this file in Notepad, or just use the "Songs by name" box in the game.
 // Lines starting with # are ignored.
+// To pick an exact version, add the album after a |   e.g.  Xero Abbas - Axîn | Axîn
+// Live / acoustic versions are skipped automatically unless you write "live" yourself.
 
 window.SONG_LIST = `
 # --- your songs ---
@@ -16,9 +18,9 @@ Ciwan Haco - Girtiyên Azadiyê
 Ciwan Haco - Hay Lê
 Ciwan Haco - Gula Sor
 Ciwan Haco - Lawê Min
-Xero Abbas - Derdê Dûriyê
+Xero Abbas - Derdê Dûriyê | Westîya Bû
 Xero Abbas - Dil Şikestî
-Xero Abbas - Axîn
+Xero Abbas - Axîn | Axîn
 Beytocan - Nesrîn
 Beytocan - Canê
 Hozan Dîno - Oy Yarê
@@ -84,7 +86,7 @@ Xece - Pismamo
 Xece - Şox û Şengê
 Xece - Gulê Oy Oy
 Xece - Der Kaniyokê
-Xece - Avî
+Xece - Avî | Ez û Tû
 Zakaria Abdulla - To Naz Neke
 Zakaria Abdulla - Rêbwar
 Zakaria Abdulla - Bo Kurdistan
