@@ -118,6 +118,7 @@
   .reveal .big{font-size:22px;font-weight:800}
   .reveal .song{font-size:14px;opacity:.92;margin-top:3px}
   .reveal .ctrl{font-size:12px;opacity:.75;margin-top:3px}
+  .name-note{color:#ffb347;font-size:13px;margin:6px 0 0}
   .pop{animation:pop .35s ease}
   @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
   .row2{display:flex;gap:10px}
@@ -245,7 +246,8 @@
     <p class="sub" data-t="mpSub"></p>
     <div id="mp-join" class="card">
       <h3 data-t="yourName"></h3>
-      <input id="mp-name" class="mp-input" maxlength="14" autocomplete="off" enterkeyhint="next">
+      <input id="mp-name" class="mp-input" maxlength="14" autocomplete="off" enterkeyhint="next" dir="ltr" lang="ku-Latn" placeholder="Name / Nav">
+      <p class="name-note" id="name-note" data-t="latinOnly" style="display:none"></p>
       <button class="btn primary" id="b-create" data-t="createRoom" style="margin-top:12px"></button>
       <p class="or-line" data-t="orJoin"></p>
       <input id="mp-code" class="mp-input code-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go">
@@ -368,7 +370,7 @@
       mpTitle:"Play together", mpSub:"Create a room and share the code, or join someone else's room with their code.",
       createRoom:"Create a room", orJoin:"— or join with a code —", roomCode:"Room code", shareHint:"Tell everyone this code, or send them the link.",
       share:"Share link", copied:"Link copied! Paste it to your family.", mpNoRoom:"No room with that code. Check it and try again.", needCode:"Type the 4-letter room code.",
-      yourName:"Your name", join:"Join", players:"Players", leave:"Leave", startMp:"Start game",
+      yourName:"Your name", latinOnly:"Latin letters only (English or Kurdish like ç ê î û ş)", join:"Join", players:"Players", leave:"Leave", startMp:"Start game",
       waitHost:"Waiting for {x} to start the game…", mpLoading:"Finding songs…", mpFull:"The room is full (8 players).",
       mpLost:"Can't reach the laptop. Is PLAY ON PHONES still running?", mpInGame:"A game is running. You'll join from the next song.",
       nextIn:"Next song in {n}…", resultsIn:"Results in {n}…", host:"host",
@@ -415,7 +417,7 @@
       mpTitle:"Bi hev re bilîzin", mpSub:"Odeyekê ava bike û kodê parve bike, an jî bi koda kesekî din tevlî odeya wî bibe.",
       createRoom:"Odeyekê ava bike", orJoin:"— an jî bi kodê tevlî bibe —", roomCode:"Koda odeyê", shareHint:"Vê kodê ji her kesî re bêje, an girêdanê bişîne.",
       share:"Girêdanê parve bike", copied:"Girêdan hat kopîkirin! Ji malbatê re bişîne.", mpNoRoom:"Odeyek bi vê kodê tune. Kontrol bike û dîsa biceribîne.", needCode:"Koda odeyê ya 4 tîpî binivîse.",
-      yourName:"Navê te", join:"Tevlî bibe", players:"Lîstikvan", leave:"Derkeve", startMp:"Lîstikê dest pê bike",
+      yourName:"Navê te", latinOnly:"Tenê tîpên latînî (wek ç ê î û ş)", join:"Tevlî bibe", players:"Lîstikvan", leave:"Derkeve", startMp:"Lîstikê dest pê bike",
       waitHost:"Li benda {x} ku lîstikê dest pê bike…", mpLoading:"Stran tên dîtin…", mpFull:"Ode tije ye (8 lîstikvan).",
       mpLost:"Negihîşt laptopê. Ma PLAY ON PHONES hîn dixebite?", mpInGame:"Lîstikek didome. Ji strana din tevlî dibî.",
       nextIn:"Strana din di {n} de…", resultsIn:"Encam di {n} de…", host:"mazûvan",
@@ -462,7 +464,7 @@
       mpTitle:"پێکەوە یاری بکەن", mpSub:"ژوورێک دروست بکە و کۆدەکە بڵاو بکەرەوە، یان بە کۆدی کەسێکی تر بچۆ ناو ژوورەکەی.",
       createRoom:"ژوورێک دروست بکە", orJoin:"— یان بە کۆد بەشداری بکە —", roomCode:"کۆدی ژوور", shareHint:"ئەم کۆدە بە هەمووان بڵێ، یان بەستەرەکەیان بۆ بنێرە.",
       share:"بەستەر بڵاو بکەرەوە", copied:"بەستەرەکە کۆپی کرا! بۆ خێزانەکەتی بنێرە.", mpNoRoom:"هیچ ژوورێک بەم کۆدە نییە. بیپشکنە و دووبارە هەوڵ بدەوە.", needCode:"کۆدی ٤ پیتی ژوورەکە بنووسە.",
-      yourName:"ناوت", join:"بەشداری بکە", players:"یاریزانەکان", leave:"دەرچوون", startMp:"یارییەکە دەست پێبکە",
+      yourName:"ناوت", latinOnly:"تەنها پیتی لاتینی (وەک ç ê î û ş)", join:"بەشداری بکە", players:"یاریزانەکان", leave:"دەرچوون", startMp:"یارییەکە دەست پێبکە",
       waitHost:"چاوەڕێی {x} دەکەین بۆ دەستپێکردنی یارییەکە…", mpLoading:"گەڕان بۆ گۆرانییەکان…", mpFull:"ژوورەکە پڕە (٨ یاریزان).",
       mpLost:"ناگاتە لاپتۆپەکە. ئایا PLAY ON PHONES هێشتا کار دەکات؟", mpInGame:"یارییەک بەردەوامە. لە گۆرانی داهاتووەوە بەشدار دەبیت.",
       nextIn:"گۆرانی داهاتوو لە {n}…", resultsIn:"ئەنجامەکان لە {n}…", host:"خانەخوێ",
@@ -2290,16 +2292,21 @@
     if (mp && mp.lastLobby) mpLobby(mp.lastLobby);
   }
   $("b-mp").onclick = () => {
-    try { $("mp-name").value = localStorage.getItem("wsi-name") || ""; } catch(_){}
+    try { $("mp-name").value = latinName(localStorage.getItem("wsi-name") || "").trim(); } catch(_){}
     $("mp-status").textContent = "";
     show("s-lobby"); mpView();
     if (!mp) setTimeout(() => $("mp-name").focus(), 50);
   };
+  const latinName = v => String(v || "").normalize("NFC").replace(/[^\p{Script=Latin}0-9 _.'\-]/gu, "").replace(/\s+/g, " ");
+  $("mp-name").addEventListener("input", e => {
+    const el = e.target, v = el.value, ok = latinName(v);
+    if (v !== ok){ el.value = ok; $("name-note").style.display = "block"; clearTimeout(el._nt); el._nt = setTimeout(() => $("name-note").style.display = "none", 3500); }
+  });
   $("mp-name").addEventListener("keydown", e => { if (e.key === "Enter") ($("mp-code").value.trim() ? $("b-join") : $("b-create")).click(); });
   $("mp-code").addEventListener("input", () => { $("mp-code").value = $("mp-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); });
   $("mp-code").addEventListener("keydown", e => { if (e.key === "Enter") $("b-join").click(); });
   function mpName(){
-    const name = $("mp-name").value.trim();
+    const name = latinName($("mp-name").value).trim();
     if (!name){ $("mp-name").focus(); return null; }
     try { localStorage.setItem("wsi-name", name); } catch(_){}
     return name;

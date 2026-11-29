@@ -507,7 +507,8 @@ async function adminApi(req, res, url, ip){
 }
 
 const seen = new Set();
-const cleanName = n => String(n || "").replace(/[<>&"]/g, "").trim().slice(0, 14) || "Player";
+// names: Latin letters only (English + Kurdish Latin: ç ê î û ş ...), numbers, spaces and - _ . '
+const cleanName = n => String(n || "").normalize("NFC").replace(/[^\p{Script=Latin}0-9 _.'\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14) || "Player";
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].replace("::ffff:", "").trim();
