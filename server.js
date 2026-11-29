@@ -40,6 +40,13 @@ const EXTRA_TITLES = ["Lawko","Xezal","Delalê","Narînê","Leylê","Gulê","Bil
   "Kine Em","Şev û Roj","Nazê","Zozan","Berfê","Rinda Min","Evîn","Welatê Min","Çavên Reş","Yarê"];
 
 // ---------- song list (songlist.js + songs.js) ----------
+function readSingers(){
+  try {
+    const sandbox = { window:{} };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "singers.js"), "utf8"), sandbox);
+    return sandbox.window.SINGERS || {};
+  } catch (_) { return {}; }
+}
 function readSongs(){
   const out = [];
   try {
@@ -163,11 +170,21 @@ function pickWrongs(song, pool, count, tricky){
   return out;
 }
 
-function pickWrongArtists(song, pool, count){
-  const used = new Set([norm(song.artist)]), out = [];
-  const add = a => { const k = norm(a); if (a && !used.has(k) && out.length < count){ used.add(k); out.push(a); } };
-  shuffle(pool.map(s => s.artist)).forEach(add);
-  shuffle(EXTRA_SINGERS.slice()).forEach(add);
+function pickWrongArtists(song, pool, count, singers){
+  // fair + hard: wrong singers are the same type (female / male / band) and, when possible, the same era
+  const info = {};
+  Object.entries(singers || {}).forEach(([name, v]) => { info[norm(name)] = v; });
+  const me = info[norm(song.artist)] || null, seen = new Set([norm(song.artist)]), cands = [];
+  const addC = (a, inPool) => { const k = norm(a); if (!a || seen.has(k)) return; seen.add(k); cands.push({ a, inPool, i:info[k] || null }); };
+  pool.forEach(s => addC(s.artist, true));
+  if (!song.synth){ Object.keys(singers || {}).forEach(a => addC(a, false)); EXTRA_SINGERS.forEach(a => addC(a, false)); }
+  const score = c => {
+    let sc = (c.inPool ? 1 : 0) + Math.random()*2;
+    if (me){ if (c.i){ if (c.i[0] === me[0]) sc += 10; if (c.i[1] === me[1]) sc += 3; } else sc -= 5; }
+    return sc;
+  };
+  const out = cands.map(c => [score(c), c.a]).sort((x, y) => y[0] - x[0]).slice(0, count).map(x => x[1]);
+  while (out.length < count) out.push("?".repeat(out.length + 1));
   return out;
 }
 
@@ -187,7 +204,7 @@ async function startGame(room, lv){
   }
   if (!rooms.has(room.code)) return;
   if (!songs.length){ room.phase = "lobby"; sendLobby(room); broadcast(room, { t:"error", key:"needNet" }); return; }
-  room.game = { songs, pool, i:0, lv:room.level, mode:room.mode };
+  room.game = { songs, pool, i:0, lv:room.level, mode:room.mode, singers:readSingers() };
   for (const p of room.players.values()){ p.score = 0; p.streak = 0; p.correct = 0; }
   startRound(room);
 }
@@ -197,7 +214,7 @@ function startRound(room){
   // what to guess this round: the song's name or the singer
   const kind = game.mode === "mixed" ? (Math.random() < 0.5 ? "title" : "artist") : game.mode;
   const answer = kind === "artist" ? song.artist : song.title;
-  const wrongs = kind === "artist" ? pickWrongArtists(song, game.pool, L.pads - 1) : pickWrongs(song, game.pool, L.pads - 1, L.tricky);
+  const wrongs = kind === "artist" ? pickWrongArtists(song, game.pool, L.pads - 1, game.singers) : pickWrongs(song, game.pool, L.pads - 1, L.tricky);
   const opts = shuffle([answer, ...wrongs]);
   const right = opts.indexOf(answer);
   const ids = shuffle([...room.players.keys()]), slots = {};
