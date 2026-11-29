@@ -34,7 +34,7 @@ const EMOTES = ["biji", "bravo", "delal", "wey", "ax", "haha"];
 function cleanLook(l){
   l = l || {};
   const n = (v, max) => Math.max(0, Math.min(max, parseInt(v) || 0));
-  return { g:n(l.g, 1), o:n(l.o !== undefined ? l.o : l.shirt, 11), h:n(l.h !== undefined ? l.h : l.hat, 2), s:n(l.s, 3), a:n(l.a, 15), hs:n(l.hs, 2), hc:n(l.hc, 6) };
+  return { g:n(l.g, 1), o:n(l.o !== undefined ? l.o : l.shirt, 11), h:n(l.h !== undefined ? l.h : l.hat, 2), s:n(l.s, 3), a:n(l.a, 63), hs:n(l.hs, 4), hc:n(l.hc, 6) };
 }
 const EXTRA_TITLES = ["Lawko","Xezal","Delalê","Narînê","Leylê","Gulê","Bilbil","Dayê","Hey Lê","Lorî Lorî",
   "Kine Em","Şev û Roj","Nazê","Zozan","Berfê","Rinda Min","Evîn","Welatê Min","Çavên Reş","Yarê"];
@@ -202,8 +202,12 @@ function readSongs(){
 }
 
 // ---------- playlists (automatic ones + your own) ----------
-function playlistSongs(songs, id){
+function playlistSongs(songs, id, room){
   if (!id || id === "all") return songs;
+  if (id === "pick"){                                   // the host's own choice of singers / songs
+    const pk = (room && room.pick) || { singers:[], songs:[] }, sg = new Set(pk.singers), so = new Set(pk.songs);
+    return songs.filter(s => sg.has(norm(s.artist)) || so.has(norm(s.artist + " - " + s.title)));
+  }
   const info = {}; Object.entries(DATA.singers).forEach(([n, v]) => { info[norm(n)] = v; });
   const typeOf = a => (info[norm(a)] || [])[0], eraOf = a => (info[norm(a)] || [])[1];
   if (id === "classic" || id === "modern") return songs.filter(s => eraOf(s.artist) === id);
@@ -252,6 +256,7 @@ function broadcast(room, msg){ const line = "data: " + JSON.stringify({ ...msg, 
 function lobbyMsg(room){
   return { t:"lobby", code:room.code, phase:room.phase, level:room.level, mode:room.mode, gtype:room.gtype, rounds:room.rounds, hostId:room.hostId,
     playlist:room.playlist, playlists:playlistOptions(), world:room.world,
+    pickCount: room.playlist === "pick" ? playlistSongs(readSongs(), "pick", room).length : 0,
     players:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score, look:p.look, online:room.streams.has(p.id) })) };
 }
 function sendLobby(room){ broadcast(room, lobbyMsg(room)); }
@@ -313,7 +318,7 @@ async function startGame(room, lv){
   room.phase = "loading"; sendLobby(room);
   broadcast(room, { t:"loading" });
   const pool = readSongs(), want = Number(process.env.ROUNDS) || room.rounds;
-  const picked = playlistSongs(pool, room.playlist);
+  const picked = playlistSongs(pool, room.playlist, room);
   const cands = shuffle((picked.length ? picked : pool).slice()), songs = [];
   for (let i=0; i<cands.length && songs.length < want; ){
     const batch = cands.slice(i, i + Math.min(5, want - songs.length)); i += batch.length;
@@ -593,6 +598,11 @@ const server = http.createServer(async (req, res) => {
       if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
       if (GTYPES.includes(body.gtype)) room.gtype = body.gtype;
       if (typeof body.playlist === "string" && playlistOptions().some(o => o.id === body.playlist)) room.playlist = body.playlist;
+      if (body.pick && typeof body.pick === "object"){
+        const clean = a => (Array.isArray(a) ? a : []).slice(0, 400).map(x => norm(String(x).slice(0, 160))).filter(Boolean);
+        room.pick = { singers:clean(body.pick.singers), songs:clean(body.pick.songs) };
+        if (playlistSongs(readSongs(), "pick", room).length) room.playlist = "pick";
+      }
       // only the Mountain village world for now
       sendLobby(room);
     }

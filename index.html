@@ -129,6 +129,12 @@
   .badge .bn{font-size:12px;font-weight:700;margin-top:3px}
   .badge .bd{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.25}
   .badge.locked{opacity:.38;filter:grayscale(1)}
+  .pick-list{max-height:300px;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+  .pick-list label{display:flex;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+  .pick-list label:last-child{border:0}
+  .pick-list input{width:20px;height:20px;flex:none;accent-color:#c8323a}
+  .pick-list .cnt{margin-inline-start:auto;color:var(--muted);font-size:12px}
+  .pick-list .art{color:var(--muted);font-size:12px}
   .coin-count{font-size:14px;color:var(--sun);font-weight:800;margin-inline-start:6px}
   .swatch.locked{position:relative;filter:saturate(.55) brightness(.8)}
   .swatch .lk{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:9.5px;font-weight:800;background:#1a1a1a;color:var(--sun);
@@ -315,6 +321,13 @@
         <p class="level-info" id="mp-gtype-info"></p>
         <p class="mini-lbl" data-t="playlist"></p>
         <select class="pl-select" id="mp-playlist"></select>
+        <button class="btn ghost" id="b-pick" data-t="pickBtn" style="margin-top:8px"></button>
+        <div class="card pick" id="mp-pick" style="display:none;margin-top:8px">
+          <div class="levels" id="pick-tabs"><button data-pt="singers" class="on" data-t="pickSingers"></button><button data-pt="songs" data-t="pickSongs"></button></div>
+          <input id="pick-search" class="mp-input" autocomplete="off" style="margin-top:8px">
+          <div class="pick-list" id="pick-list"></div>
+          <div class="row2" style="margin-top:10px"><button class="btn primary" id="b-pick-use"></button><button class="btn ghost" id="b-pick-clear" data-t="pickClear"></button></div>
+        </div>
         <p class="mini-lbl" data-t="rounds"></p>
         <div class="levels" id="mp-rounds">
           <button data-rounds="5">5</button><button data-rounds="10">10</button><button data-rounds="15">15</button><button data-rounds="20">20</button>
@@ -442,7 +455,8 @@
       done:"Done!", endLbl:"points · {c}/{n} right · best streak {b}",
       rank:"You came #{r} of {n}", you:"You",
       again:"Play again", home:"Back to start", rematch:"🔁 Rematch", backRoom:"Back to room", waitRematch:"Waiting for the host to start a rematch…",
-      songsHeard:"🎶 Songs in this game", earned:"🪙 +{n} coins", buyQ:"Unlock this for {p} 🪙?", needCoins:"You need {p} 🪙 – play more to earn coins!",
+      songsHeard:"🎶 Songs in this game", pickBtn:"🎯 Pick singers or songs", pickSingers:"🎤 Singers", pickSongs:"🎶 Songs", pickSearch:"🔍 Search",
+      pickUse:"✅ Use these ({n} songs)", pickClear:"Clear", plPick:"🎯 Host's pick ({n} songs)", pickNone:"Pick at least one singer or song", earned:"🪙 +{n} coins", buyQ:"Unlock this for {p} 🪙?", needCoins:"You need {p} 🪙 – play more to earn coins!",
       shopHint:"🔒 Special colours: unlock them with coins you earn by playing.",
       tvBtn:"📺 Use this screen as the TV", tvStatus:"📺 TV screen – everyone joins on their phone with code {c}", tvWinner:"🏆 {n} wins!", badgesTitle:"🏅 Badges", newBadge:"🏅 New badge: {b}", newBadges:"New badges: {b}",
       shareBtn:"📤 Share my score", shareText:"I scored {s} in Name That Song! 🎶 Can you beat me?", shareSaved:"Picture saved – post it anywhere!", classic:"Classic", modern:"Modern", typeM:"male singer", typeF:"female singer", typeG:"band"
@@ -498,7 +512,8 @@
       done:"Qediya!", endLbl:"xal · {c}/{n} rast · rêza herî dirêj {b}",
       rank:"Tu bûyî #{r} ji {n}", you:"Tu",
       again:"Dîsa bilîze", home:"Vegere destpêkê", rematch:"🔁 Dîsa", backRoom:"Vegere odeyê", waitRematch:"Li benda mazûvan e ku dîsa dest pê bike…",
-      songsHeard:"🎶 Stranên vê lîstikê", earned:"🪙 +{n} pere", buyQ:"Vê bi {p} 🪙 veke?", needCoins:"{p} 🪙 pêwîst e – zêdetir bilîze da ku pere qezenc bikî!",
+      songsHeard:"🎶 Stranên vê lîstikê", pickBtn:"🎯 Stranbêj an stranan hilbijêre", pickSingers:"🎤 Stranbêj", pickSongs:"🎶 Stran", pickSearch:"🔍 Lêgerîn",
+      pickUse:"✅ Van bikar bîne ({n} stran)", pickClear:"Paqij bike", plPick:"🎯 Hilbijartina mazûvan ({n} stran)", pickNone:"Herî kêm stranbêjek an stranek hilbijêre", earned:"🪙 +{n} pere", buyQ:"Vê bi {p} 🪙 veke?", needCoins:"{p} 🪙 pêwîst e – zêdetir bilîze da ku pere qezenc bikî!",
       shopHint:"🔒 Rengên taybet: bi pereyên ku bi lîstikê qezenc dikî veke.",
       tvBtn:"📺 Vê ekranê wek TV bikar bîne", tvStatus:"📺 Ekrana TV – her kes bi koda {c} bi telefona xwe tevlî dibe", tvWinner:"🏆 {n} qezenc kir!", badgesTitle:"🏅 Nîşan", newBadge:"🏅 Nîşana nû: {b}", newBadges:"Nîşanên nû: {b}",
       shareBtn:"📤 Puanê xwe parve bike", shareText:"Min di Navê Stranê de {s} puan girt! 🎶 Tu dikarî min derbas bikî?", shareSaved:"Wêne hate tomarkirin – li her derê parve bike!", classic:"Klasîk", modern:"Nûjen", typeM:"stranbêjê mêr", typeF:"stranbêja jin", typeG:"kom"
@@ -554,7 +569,8 @@
       done:"تەواو!", endLbl:"خاڵ · {c}/{n} ڕاست · درێژترین زنجیرە {b}",
       rank:"تۆ بوویت بە #{r} لە {n}", you:"تۆ",
       again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا", rematch:"🔁 دووبارە", backRoom:"گەڕانەوە بۆ ژوور", waitRematch:"چاوەڕێی خانەخوێ دەکرێت بۆ دووبارەکردنەوە…",
-      songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", earned:"🪙 +{n} پارە", buyQ:"ئەمە بە {p} 🪙 بکەرەوە؟", needCoins:"پێویستت بە {p} 🪙 هەیە – زیاتر یاری بکە بۆ کۆکردنەوەی پارە!",
+      songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", pickBtn:"🎯 گۆرانیبێژ یان گۆرانی هەڵبژێرە", pickSingers:"🎤 گۆرانیبێژ", pickSongs:"🎶 گۆرانی", pickSearch:"🔍 گەڕان",
+      pickUse:"✅ ئەمانە بەکاربهێنە ({n} گۆرانی)", pickClear:"پاککردنەوە", plPick:"🎯 هەڵبژاردەی خانەخوێ ({n} گۆرانی)", pickNone:"لانیکەم یەک گۆرانیبێژ یان گۆرانی هەڵبژێرە", earned:"🪙 +{n} پارە", buyQ:"ئەمە بە {p} 🪙 بکەرەوە؟", needCoins:"پێویستت بە {p} 🪙 هەیە – زیاتر یاری بکە بۆ کۆکردنەوەی پارە!",
       shopHint:"🔒 ڕەنگە تایبەتەکان: بە پارەی یاری بیانکەرەوە.",
       tvBtn:"📺 ئەم شاشەیە وەک TV بەکاربهێنە", tvStatus:"📺 شاشەی TV – هەموو کەس بە کۆدی {c} لە مۆبایلەکەی بەشداری دەکات", tvWinner:"🏆 {n} بردییەوە!", badgesTitle:"🏅 نیشانەکان", newBadge:"🏅 نیشانەی نوێ: {b}", newBadges:"نیشانە نوێیەکان: {b}",
       shareBtn:"📤 خاڵەکانت هاوبەش بکە", shareText:"من لە ناوی گۆرانییەکە {s} خاڵم هێنا! 🎶 دەتوانیت لێم بدەیت؟", shareSaved:"وێنەکە پاشەکەوت کرا – لە هەر شوێنێک دایبنێ!", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
@@ -918,15 +934,15 @@
   const saveShop = () => { try { localStorage.setItem("wsi-shop", JSON.stringify(shop)); } catch(_){} };
   const isLocked = key => PRICES[key] != null && !shop.owned[key];
   const HEADS = { m:["none", "jamana", "jamanaRed"], f:["none", "scarf", "flowers"] };
-  const ACCS = { m:["hanky", "beads", "mustache"], f:["necklace", "hanky", "bracelets", "forehead"] };
+  const ACCS = { m:["hanky", "beads", "mustache", "vest", "cloak"], f:["necklace", "hanky", "bracelets", "forehead", "shawl", "earrings"] };
   const HAIR_LABELS = {
-    en:{ m:["✂️ Short", "🌀 Curly", "💨 Swept up"], f:["🎀 Braids", "💇 Long", "🔘 Bun"] },
-    kmr:{ m:["✂️ Kurt", "🌀 Gijik", "💨 Rakirî"], f:["🎀 Gulî", "💇 Dirêj", "🔘 Girêk"] },
-    ckb:{ m:["✂️ کورت", "🌀 لوول", "💨 هەڵدراو"], f:["🎀 کەزی", "💇 درێژ", "🔘 گرێ"] } };
+    en:{ m:["✂️ Short", "🌀 Curly", "💨 Swept up", "〰️ Side part", "🦁 Long"], f:["🎀 Braids", "💇 Long", "🔘 Bun", "🐴 Ponytail", "🌊 Wavy"] },
+    kmr:{ m:["✂️ Kurt", "🌀 Gijik", "💨 Rakirî", "〰️ Rêç li alî", "🦁 Dirêj"], f:["🎀 Gulî", "💇 Dirêj", "🔘 Girêk", "🐴 Dûvik", "🌊 Pêlpêlî"] },
+    ckb:{ m:["✂️ کورت", "🌀 لوول", "💨 هەڵدراو", "〰️ لاتەنیشت", "🦁 درێژ"], f:["🎀 کەزی", "💇 درێژ", "🔘 گرێ", "🐴 کلکە", "🌊 شەپۆلاوی"] } };
   const ACC_LABELS = {
-    en:{ m:["🧣 Handkerchief", "📿 Beads", "👨 Moustache"], f:["🪙 Coin necklace", "🧣 Handkerchief", "✨ Bracelets", "🔸 Forehead coins"] },
-    kmr:{ m:["🧣 Destmal", "📿 Tizbî", "👨 Simbêl"], f:["🪙 Gerdenî", "🧣 Destmal", "✨ Bazin", "🔸 Zêrên eniyê"] },
-    ckb:{ m:["🧣 دەسماڵ", "📿 تەزبێح", "👨 سمێڵ"], f:["🪙 گەردانە", "🧣 دەسماڵ", "✨ بازن", "🔸 زێڕی ناوچەوان"] } };
+    en:{ m:["🧣 Handkerchief", "📿 Beads", "👨 Moustache", "🦺 Yelek vest", "🧥 Shepherd cloak"], f:["🪙 Coin necklace", "🧣 Handkerchief", "✨ Bracelets", "🔸 Forehead coins", "🪭 Fringed shawl", "💛 Earrings"] },
+    kmr:{ m:["🧣 Destmal", "📿 Tizbî", "👨 Simbêl", "🦺 Yelek", "🧥 Kepenek"], f:["🪙 Gerdenî", "🧣 Destmal", "✨ Bazin", "🔸 Zêrên eniyê", "🪭 Şal", "💛 Guhar"] },
+    ckb:{ m:["🧣 دەسماڵ", "📿 تەزبێح", "👨 سمێڵ", "🦺 یەلەک", "🧥 کەپەنەک"], f:["🪙 گەردانە", "🧣 دەسماڵ", "✨ بازن", "🔸 زێڕی ناوچەوان", "🪭 شاڵ", "💛 گوارە"] } };
   const HEAD_LABELS = {
     kmr:{ m:["✖", "⚫ Cemedanî", "🔴 Cemedanî"], f:["✖", "🧣 Laçik", "🌸 Gul"] },
     ckb:{ m:["✖", "⚫ جامانە", "🔴 جامانە"], f:["✖", "🧣 لەچک", "🌸 گوڵ"] } };
@@ -958,6 +974,17 @@
     for (let x=0;x<w;x+=16){ g.beginPath(); g.moveTo(x,h-28); g.lineTo(x+8,h-14); g.lineTo(x+16,h-28); g.fill(); }
   }, 3, 1);
   // jamana: chequered head wrap (black/white or red/white)
+  const hairTex = col => canvasTex("hair" + col, 128, 128, (g, w, h) => {
+    g.fillStyle = hexCss(col); g.fillRect(0, 0, w, h);
+    const R = rng(col % 991 + 7);
+    for (let i = 0; i < 70; i++){
+      const x = R()*w, light = R() < 0.5;
+      g.strokeStyle = light ? lighter(col, 0.22 + R()*0.18) : darker(col, 0.35 + R()*0.25);
+      g.globalAlpha = 0.35 + R()*0.45; g.lineWidth = 0.8 + R()*1.6;
+      g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (R()-0.5)*14, h*0.33, x + (R()-0.5)*14, h*0.66, x + (R()-0.5)*10, h); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }, 3, 1);
   const jamanaTex = red => canvasTex("jam" + red, 64, 64, (g, w, h) => {
     g.fillStyle = "#f4f1ea"; g.fillRect(0,0,w,h); g.fillStyle = red ? "#c8323a" : "#1c1c1c";
     for (let y=0;y<8;y++) for (let x=0;x<8;x++) if ((x+y)%2) g.fillRect(x*8+1,y*8+1,6,6);
@@ -969,7 +996,7 @@
     const add = (parent, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x||0, y||0, z||0); parent.add(o); return o; };
     const fem = look.g ? look.g === "f" : !!(look.long || look.skirt);
     const main = look.shirt, second = look.accent != null ? look.accent : (look.sash || 0x1d2a4a);
-    const skin = mat(look.skin), hair = mat(look.hair, {side:THREE.DoubleSide}), dark = mat(0x161616), gold = mat(0xe2b13c), white = mat(0xffffff);
+    const skin = mat(look.skin), hair = mat(0xffffff, { map:hairTex(look.hair), side:THREE.DoubleSide }), dark = mat(0x161616), gold = mat(0xe2b13c), white = mat(0xffffff);
     const cloth = fem ? mat(0xffffff, { map:dressTex(main), side:THREE.DoubleSide }) : mat(main);
     const clothDark = mat(new THREE.Color(main).multiplyScalar(0.72).getHex());
     const sheer = fem ? mat(0xffffff, { map:dressTex(main), side:THREE.DoubleSide, transparent:true, opacity:0.8 }) : null;
@@ -1047,19 +1074,67 @@
     const mouth = add(head, new THREE.TorusGeometry(0.055, 0.013, 6, 12, Math.PI), mat(0x8a2a2a), 0, -0.13, 0.385); mouth.rotation.z = Math.PI;
     // hair
     const hs = look.hairStyle || (fem ? "braids" : "short");
-    const cap = add(head, new THREE.SphereGeometry(0.445, 18, 10, 0, Math.PI*2, 0, Math.PI*0.52), hair, 0, 0.03, -0.03); cap.rotation.x = -0.35;
-    if (hs === "curly"){                                            // tight curls all over the top
-      for (let k=0;k<22;k++){ const a = k*2.4, e = 0.15 + (k%5)*0.13; add(head, new THREE.SphereGeometry(0.09, 7, 5), hair, Math.cos(a)*Math.sin(e+0.35)*0.42, 0.12 + Math.cos(e+0.35)*0.34, Math.sin(a)*Math.sin(e+0.35)*0.42 - 0.04); }
-    } else if (hs === "swept"){                                     // combed up and back at the front
-      const q = add(head, new THREE.SphereGeometry(0.2, 12, 8), hair, 0.04, 0.36, 0.2); q.scale.set(1.6, 0.7, 1.1); q.rotation.z = -0.25;
-    } else if (hs === "braids"){
-      add(head, new THREE.CylinderGeometry(0.36, 0.44, 0.75, 14, 1, true, Math.PI*0.55, Math.PI*0.9), hair, 0, -0.3, -0.04);
-      [-1,1].forEach(sx => { for (let k=0;k<5;k++) add(head, new THREE.SphereGeometry(0.075 - k*0.006, 8, 6), hair, sx*0.3, -0.25 - k*0.12, 0.1 - k*0.01); });
-    } else if (hs === "long"){                                      // long and loose down the back and over the shoulders
-      add(head, new THREE.CylinderGeometry(0.38, 0.5, 1.0, 16, 1, true, Math.PI*0.5, Math.PI), hair, 0, -0.42, -0.04);
-      [-1,1].forEach(sx => { const lk = add(head, new THREE.CylinderGeometry(0.1, 0.08, 0.7, 8), hair, sx*0.33, -0.35, 0.06); lk.rotation.z = sx*0.08; });
-    } else if (hs === "bun"){                                       // hair up in a bun
-      add(head, new THREE.SphereGeometry(0.21, 12, 10), hair, 0, 0.46, -0.22);
+    const ball = (r, x, y, z, sx, sy, sz, rx, rz) => { const m = add(head, new THREE.SphereGeometry(r, 8, 6), hair, x, y, z); m.scale.set(sx || 1, sy || 1, sz || 1); m.rotation.set(rx || 0, 0, rz || 0); return m; };
+    const lock = (x, y, z, len, r1, r2, rx, rz) => { const m = add(head, new THREE.CylinderGeometry(r1, r2, len, 7), hair, x, y, z); m.rotation.set(rx || 0, 0, rz || 0); return m; };
+    // the base of every style: a cap over the head
+    const cap = add(head, new THREE.SphereGeometry(0.445, 20, 12, 0, Math.PI*2, 0, Math.PI*0.52), hair, 0, 0.03, -0.03); cap.rotation.x = -0.35;
+    const fringe = (n, r, side, hy) => {          // little locks along the hairline
+      for (let i = 0; i < n; i++){ const f = n === 1 ? 0 : i/(n-1) - 0.5, a = f*1.5 + side*0.25, y = (hy || 0.2) - Math.abs(f)*0.05;
+        ball(r, Math.sin(a)*0.36, y, Math.cos(a)*(0.33 - (y - 0.2)*0.4), 0.7, 1.5, 0.55, -0.35 - (y - 0.2)*2, -a*0.6 + side*0.4); }
+    };
+    const sideburns = () => [-1,1].forEach(sx => { const sb = add(head, new THREE.BoxGeometry(0.05, 0.17, 0.09), hair, sx*0.395, -0.03, 0.08); sb.rotation.z = sx*0.08; });
+    const curtain = (len, top, bot) => add(head, new THREE.CylinderGeometry(top, bot, len, 18, 1, true, Math.PI*0.52, Math.PI*0.96), hair, 0, 0.12 - len/2, -0.04);
+    if (hs === "short"){                          // neat and short, with sideburns
+      fringe(6, 0.058, 0, 0.29); sideburns(); ball(0.2, 0, -0.1, -0.34, 1.7, 0.7, 0.6);
+    } else if (hs === "curly"){                   // tight curls all over
+      for (let k = 0; k < 46; k++){
+        const yy = 1 - (k/45)*1.15, rr = Math.sqrt(Math.max(0, 1 - yy*yy)), th = k*2.399;
+        const x = Math.cos(th)*rr, z = Math.sin(th)*rr;
+        if (yy < -0.05 || (z > 0.55 && yy < 0.45)) continue;
+        ball(0.075 + (k%3)*0.008, x*0.43, 0.06 + yy*0.4, z*0.43 - 0.03);
+      }
+      sideburns();
+    } else if (hs === "swept"){                   // combed up and back at the front
+      [[0.04, 0.36, 0.22, 1.7, 0.75, 1.1, -0.25], [0.0, 0.42, 0.06, 1.8, 0.7, 1.4, -0.1], [-0.08, 0.33, 0.25, 1.2, 0.6, 0.9, 0.3]]
+        .forEach(([x, y, z, sx, sy, sz, rz]) => ball(0.19, x, y, z, sx, sy, sz, -0.3, rz));
+      [-1,1].forEach(sx => ball(0.2, sx*0.3, 0.16, -0.05, 0.5, 0.9, 1.5));
+      sideburns();
+    } else if (hs === "parted"){                  // side parting with volume on one side
+      ball(0.24, 0.13, 0.3, 0.06, 1.5, 0.55, 1.25, -0.2, -0.32);
+      ball(0.18, -0.2, 0.27, 0.05, 1.0, 0.5, 1.15, -0.2, 0.35);
+      const part = add(head, new THREE.BoxGeometry(0.02, 0.012, 0.3), dark, -0.06, 0.43, 0.06); part.rotation.x = -0.35;
+      fringe(4, 0.06, 1); sideburns();
+    } else if (hs === "shoulder"){                // longer hair down to the jaw
+      curtain(0.62, 0.43, 0.47); fringe(5, 0.062, 0, 0.27);
+      [-1,1].forEach(sx => { lock(sx*0.37, -0.12, 0.12, 0.42, 0.08, 0.05, 0, sx*0.1); lock(sx*0.4, -0.15, -0.08, 0.44, 0.08, 0.05, 0, sx*0.12); });
+    } else if (hs === "braids"){                  // middle parting and two long plaits
+      const part = add(head, new THREE.BoxGeometry(0.018, 0.012, 0.32), dark, 0, 0.44, 0.05); part.rotation.x = -0.35;
+      curtain(0.55, 0.43, 0.46);
+      [-1,1].forEach(sx => {
+        for (let k = 0; k < 8; k++){ const zz = (k % 2 ? 0.025 : -0.025); ball(0.078 - k*0.004, sx*(0.31 + zz), -0.2 - k*0.1, 0.12 - k*0.012, 1, 1.25, 1); }
+        const tie = add(head, new THREE.TorusGeometry(0.04, 0.016, 5, 10), mat(0xc8323a), sx*0.31, -1.0, 0.03); tie.rotation.x = Math.PI/2;
+        ball(0.045, sx*0.31, -1.07, 0.03, 0.8, 1.6, 0.8);
+      });
+    } else if (hs === "long"){                    // long and loose, side-swept fringe
+      curtain(1.05, 0.43, 0.54); fringe(4, 0.066, 1, 0.3);
+      for (let k = 0; k < 7; k++){ const a = Math.PI*0.62 + k/6*Math.PI*0.76;
+        lock(Math.sin(a)*0.5, -0.45, Math.cos(a)*0.5 - 0.04, 0.85, 0.07, 0.045, Math.cos(a)*-0.12, Math.sin(a)*0.1); }
+      [-1,1].forEach(sx => lock(sx*0.36, -0.42, 0.14, 0.8, 0.085, 0.05, 0.05, sx*0.08));
+    } else if (hs === "bun"){                     // hair up in a bun with a few loose strands
+      fringe(4, 0.058, -1, 0.31);
+      ball(0.22, 0, 0.47, -0.22, 1, 0.95, 1);
+      const wrap = add(head, new THREE.TorusGeometry(0.19, 0.035, 6, 16), hair, 0, 0.39, -0.17); wrap.rotation.x = Math.PI/2 - 0.6;
+      [-1,1].forEach(sx => lock(sx*0.4, -0.1, 0.12, 0.28, 0.02, 0.012, 0, sx*0.15));
+    } else if (hs === "ponytail"){                // high ponytail swinging behind
+      fringe(4, 0.06, 0, 0.32);
+      const tie = add(head, new THREE.TorusGeometry(0.07, 0.025, 6, 12), mat(0xc8323a), 0, 0.3, -0.42); tie.rotation.x = 0.4;
+      [[0.1, -0.5, 0.11, 0.3], [-0.12, -0.56, 0.1, 0.5], [-0.38, -0.55, 0.085, 0.3], [-0.62, -0.5, 0.06, 0.15]]
+        .forEach(([y, z, r, rx]) => ball(r, 0, y + 0.15, z, 1, 1.7, 1, rx));
+    } else if (hs === "wavy"){                    // long wavy curls
+      curtain(0.7, 0.43, 0.5); fringe(4, 0.066, -1, 0.3);
+      for (let k = 0; k < 9; k++){ const a = Math.PI*0.56 + k/8*Math.PI*0.88;
+        for (let j = 0; j < 6; j++){ const w = Math.sin(j*1.3 + k)*0.04;
+          ball(0.075 - j*0.004, Math.sin(a)*(0.47 + j*0.012) + Math.cos(a)*w, -0.25 - j*0.13, Math.cos(a)*(0.47 + j*0.012) - Math.sin(a)*w - 0.04); } }
     }
     // headwear
     const hw = look.head || (look.hat != null ? "turban" : "none");
@@ -1116,6 +1191,29 @@
     if (acc.includes("bracelets")){                                // bazin: gold bangles on both wrists
       arms.forEach(a => { for (let k=0;k<2;k++){ const b = add(a, new THREE.TorusGeometry(0.095, 0.02, 5, 14), gold, 0, -0.5 - k*0.045, 0); b.rotation.x = Math.PI/2; } });
     }
+    if (acc.includes("vest") && !fem){                             // yelek: embroidered velvet vest, open at the front
+      const gap = 0.5, vm = mat(0x2b1d3a, { side:THREE.DoubleSide });
+      add(grp, new THREE.CylinderGeometry(0.318, 0.362, 0.5, 20, 1, true, gap, Math.PI*2 - gap*2), vm, 0, 0.93, 0);
+      [-1,1].forEach(sd => { for (let k = 0; k < 6; k++) add(grp, new THREE.SphereGeometry(0.022, 6, 5), gold, Math.sin(gap*sd)*0.345, 0.7 + k*0.09, Math.cos(gap)*0.345); });
+      [-1,1].forEach(sd => { const em = add(grp, new THREE.TorusGeometry(0.05, 0.012, 5, 12), gold, sd*0.26, 0.85, 0.24); em.rotation.y = sd*0.75; });
+    }
+    if (acc.includes("cloak") && !fem){                            // kepenek: square-shouldered felt shepherd's cloak
+      const felt = mat(0x8b6b4a, { side:THREE.DoubleSide }), edge = mat(0x5a4330);
+      const gap = 0.42, prof = [[0.66, 0.22], [0.62, 0.55], [0.6, 0.9], [0.58, 1.14], [0.36, 1.22]].map(([x, y]) => new THREE.Vector2(x, y));
+      add(grp, new THREE.LatheGeometry(prof, 10, gap, Math.PI*2 - gap*2), felt);                       // open at the front
+      const sh = add(grp, new THREE.BoxGeometry(1.32, 0.08, 0.62), felt, 0, 1.17, -0.04);               // the square shoulders
+      [-1,1].forEach(sd => add(grp, new THREE.BoxGeometry(0.04, 0.9, 0.04), edge, Math.sin(gap*sd)*0.63, 0.68, Math.cos(gap)*0.63));
+      add(grp, new THREE.TorusGeometry(0.66, 0.02, 4, 24, Math.PI*2 - gap*2), edge, 0, 0.23, 0).rotation.set(Math.PI/2, 0, Math.PI/2 + gap);
+    }
+    if (acc.includes("shawl") && fem){                             // fringed shawl over the shoulders
+      const sm = mat(0xffffff, { map:sashTex(second), side:THREE.DoubleSide });
+      add(grp, new THREE.CylinderGeometry(0.33, 0.5, 0.3, 24, 1, true), sm, 0, 1.08, 0);
+      for (let k = 0; k < 26; k++){ const a = k/26*Math.PI*2; add(grp, new THREE.SphereGeometry(0.022, 5, 4), gold, Math.sin(a)*0.5, 0.91, Math.cos(a)*0.5); }
+    }
+    if (acc.includes("earrings")){                                 // gold earrings with little coins
+      [-1,1].forEach(sx => { add(head, new THREE.SphereGeometry(0.03, 6, 5), gold, sx*0.43, -0.1, 0.03);
+        const c = add(head, new THREE.CylinderGeometry(0.035, 0.035, 0.01, 10), gold, sx*0.435, -0.19, 0.03); c.rotation.z = Math.PI/2; });
+    }
     if (acc.includes("forehead")){                                 // coins across the forehead
       for (let k=0;k<11;k++){ const a = -1.0 + k*0.2, c = add(head, new THREE.CylinderGeometry(0.03, 0.03, 0.01, 8), gold, Math.sin(a)*0.425, 0.21 - Math.abs(a)*0.03, Math.cos(a)*0.39); c.lookAt(Math.sin(a)*2, 0.2, Math.cos(a)*2); c.rotateX(Math.PI/2); }
     }
@@ -1141,10 +1239,10 @@
   }
   // your own character (saved on this phone)
   // your look: g = man/woman, o = outfit, h = headwear, s = skin
-  const HAIR_STYLES = { m:["short", "curly", "swept"], f:["braids", "long", "bun"] };
+  const HAIR_STYLES = { m:["short", "curly", "swept", "parted", "shoulder"], f:["braids", "long", "bun", "ponytail", "wavy"] };
   const HAIR_COLS = [0x15100c, 0x3a2414, 0x6b3a1e, 0x8a3a1a, 0xb8742e, 0xe9dfc4, 0xc0262e];   // last two: unlocked with coins
-  const cleanMyLook = v => ({ g:(v.g|0) ? 1 : 0, o:((v.o ?? v.shirt)|0) % 12, h:Math.min(2, (v.h ?? v.hat)|0), s:(v.s|0) % 4, a:(v.a|0) & 15,
-                              hs:Math.min(2, v.hs|0), hc:Math.min(6, v.hc|0) });
+  const cleanMyLook = v => ({ g:(v.g|0) ? 1 : 0, o:((v.o ?? v.shirt)|0) % 12, h:Math.min(2, (v.h ?? v.hat)|0), s:(v.s|0) % 4, a:(v.a|0) & 63,
+                              hs:Math.min(4, v.hs|0), hc:Math.min(6, v.hc|0) });
   let myLook = { g:0, o:0, h:1, s:0, a:0, hs:0, hc:0 };
   try { const v = JSON.parse(localStorage.getItem("wsi-look") || "null"); if (v) myLook = cleanMyLook(v); } catch(_){}
   function lookToChar(lk){
@@ -2084,6 +2182,10 @@
   if (isOwner){ window.__danceTest = () => { if (scene3d) scene3d.chars.forEach(c => c.happy = 20); };   // laptop-only test helpers
                 window.__endTest = () => { if (game){ scene3d.bots.forEach((b,i) => b.score = 900 - i*80); game.score = scene3d.player.score = 1240; game.best = 6; endGame(); } };
                 window.__emoteTest = e => showEmote(scene3d && scene3d.player, e);
+                window.__lookTest = list => { lookPreview(); if (!prev) return; if (prev.ch) prev.sc.remove(prev.ch.root); if (prev.row) prev.row.forEach(c => prev.sc.remove(c.root));
+                  prev.row = list.map((lk, i) => { const c = makeChar(lookToChar(lk), "", false, true); c.tag.visible = false; c.root.position.x = (i - (list.length-1)/2)*1.9; c.root.scale.setScalar(0.95); prev.sc.add(c.root); return c; });
+                  prev.ch = null; prev.r.setSize(1000, 330, false); prev.r.domElement.style.cssText = "width:1000px;height:330px;position:fixed;left:0;top:0;z-index:99;background:#3a3a3a";
+                  prev.cam.aspect = 1000/330; prev.cam.fov = 22; prev.cam.updateProjectionMatrix(); prev.cam.position.set(0, 2.6, 7.6); prev.cam.lookAt(0, 1.75, 0); prev.r.render(prev.sc, prev.cam); };
                 window.__cardTest = () => { const im = new Image(); im.src = buildCard().toDataURL(); im.id = "cardtest"; im.style.cssText = "position:fixed;inset:0;width:100%;z-index:99;background:#000"; document.body.appendChild(im); }; }
   function separate(chars){
     for (let i=0;i<chars.length;i++){
@@ -2232,6 +2334,7 @@
     return opts;
   }
   function plLabel(id){
+    if (id === "pick") return t("plPick", { n:(mp && mp.pickCount) || 0 });
     if (id.startsWith("singer:")) return t("plOnly", { x:id.slice(7) });
     if (id.startsWith("custom:")) return "📂 " + id.slice(7);
     return t({ all:"plAll", classic:"plClassic", modern:"plModern", female:"plFemale", male:"plMale", band:"plBand" }[id] || "plAll");
@@ -2583,6 +2686,53 @@
     if (!mp || mp.hostId !== mp.id) return;
     mp.world = b.dataset.world; mpPost("/mp/settings", { world:mp.world }); mpShowLevel();
   });
+  // ----- host picks singers / songs -----
+  const pickSel = { singers:new Set(), songs:new Set() };
+  let pickTab = "singers";
+  const songKey = s => norm(s.artist + " - " + s.title);
+  function pickCountNow(){
+    return library.filter(s => s.title && (pickSel.singers.has(norm(s.artist)) || pickSel.songs.has(songKey(s)))).length;
+  }
+  function renderPick(){
+    const q = norm($("pick-search").value || "");
+    document.querySelectorAll("#pick-tabs button").forEach(b => b.classList.toggle("on", b.dataset.pt === pickTab));
+    if (pickTab === "singers"){
+      const counts = {}, names = {};
+      library.forEach(s => { if (!s.title) return; const k = norm(s.artist); counts[k] = (counts[k] || 0) + 1; names[k] = names[k] || s.artist; });
+      const rows = Object.keys(counts).filter(k => !q || k.includes(q)).sort((a,b) => counts[b] - counts[a] || a.localeCompare(b));
+      $("pick-list").innerHTML = rows.map(k => `<label><input type="checkbox" data-sg="${esc(k)}" ${pickSel.singers.has(k) ? "checked" : ""}><span>${esc(names[k])}</span><span class="cnt">${counts[k]}</span></label>`).join("");
+    } else {
+      const rows = library.filter(s => s.title && (!q || norm(s.title).includes(q) || norm(s.artist).includes(q)))
+        .sort((a,b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
+      $("pick-list").innerHTML = rows.map(s => { const k = songKey(s);
+        return `<label><input type="checkbox" data-so="${esc(k)}" ${pickSel.songs.has(k) || pickSel.singers.has(norm(s.artist)) ? "checked" : ""}><span>${esc(s.title)} <span class="art">· ${esc(s.artist)}</span></span></label>`; }).join("");
+    }
+    $("b-pick-use").textContent = t("pickUse", { n:pickCountNow() });
+  }
+  $("b-pick").onclick = () => {
+    const box = $("mp-pick"), open = box.style.display === "none";
+    box.style.display = open ? "" : "none";
+    if (open){ $("pick-search").placeholder = t("pickSearch"); renderPick(); }
+  };
+  document.querySelectorAll("#pick-tabs button").forEach(b => b.onclick = () => { pickTab = b.dataset.pt; renderPick(); });
+  $("pick-search").addEventListener("input", renderPick);
+  $("pick-list").addEventListener("change", e => {
+    const el = e.target, sg = el.dataset.sg, so = el.dataset.so;
+    if (sg) el.checked ? pickSel.singers.add(sg) : pickSel.singers.delete(sg);
+    if (so) el.checked ? pickSel.songs.add(so) : pickSel.songs.delete(so);
+    $("b-pick-use").textContent = t("pickUse", { n:pickCountNow() });
+  });
+  $("b-pick-use").onclick = () => {
+    if (!mp || mp.hostId !== mp.id) return;
+    if (!pickCountNow()){ $("mp-status").textContent = t("pickNone"); return; }
+    mp.playlist = "pick";
+    mpPost("/mp/settings", { pick:{ singers:[...pickSel.singers], songs:[...pickSel.songs] } });
+    $("mp-pick").style.display = "none"; sfx.click();
+  };
+  $("b-pick-clear").onclick = () => {
+    pickSel.singers.clear(); pickSel.songs.clear(); renderPick();
+    if (mp && mp.hostId === mp.id && mp.playlist === "pick"){ mp.playlist = "all"; mpPost("/mp/settings", { playlist:"all" }); }
+  };
   $("mp-playlist").onchange = () => { if (!mp || mp.hostId !== mp.id) return; mp.playlist = $("mp-playlist").value; mpPost("/mp/settings", { playlist:mp.playlist }); };
   document.querySelectorAll("#mp-modes button").forEach(b => b.onclick = () => {
     if (!mp || mp.hostId !== mp.id) return;
@@ -2748,7 +2898,8 @@
       `<div class="${pl.id === mp.id ? "me" : ""}"><span>${pl.id === m.hostId ? "👑" : "🙂"}</span><span>${esc(pl.name)}${pl.id === mp.id ? " (" + esc(t("you")) + ")" : ""}${pl.id === m.hostId ? " · " + esc(t("host")) : ""}</span><span>${pl.online ? "" : "…"}${m.phase !== "lobby" ? " " + pl.score : ""}${m.hostId === mp.id && pl.id !== mp.id ? `<button class="kick" data-kick="${pl.id}">✖</button>` : ""}</span></div>`).join("");
     const modeName = t({ title:"modeTitle", artist:"modeArtist", mixed:"modeMixed" }[mp.mode]);
     mp.playlist = m.playlist || "all";
-    if (m.playlists && document.activeElement !== $("mp-playlist")) fillPlaylistSelect($("mp-playlist"), m.playlists, mp.playlist);
+    mp.pickCount = m.pickCount || 0;
+    if (m.playlists && document.activeElement !== $("mp-playlist")) fillPlaylistSelect($("mp-playlist"), mp.playlist === "pick" ? [{ id:"pick" }, ...m.playlists] : m.playlists, mp.playlist);
     mp.world = m.world || "village";
     $("mp-settings-line").textContent = t({ classic:"gtClassic", teams:"gtTeams", elim:"gtElim" }[mp.gtype]) + " · " + t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist), w:"" });
     const isHost = m.hostId === mp.id, waiting = m.phase === "lobby" || m.phase === "end";
