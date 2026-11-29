@@ -23,6 +23,7 @@ window.SINGERS = {
   "Hesen Şerîf": ["m","modern"],
   "Hesen Zîrek": ["m","classic"],
   "Hozan Aydîn": ["m","classic"],
+  "Heme Hacî": ["m","modern"],
   "Hozan Dîno": ["m","modern"],
   "Hozan Serhad": ["m","classic"],
   "Huseyne Omerî": ["m","classic"],

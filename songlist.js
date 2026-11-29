@@ -168,4 +168,12 @@ Dilges - xwin
 Xanemir - raperin
 sivan perwer - heybenin
 agire jiyan - dilan
+Heme Hacî - Gula Min
+Heme Hacî - Leyla Yar
+Heme Hacî - Mirim
+Heme Hacî - Dilbera Min
+Heme Hacî - Ez Berfim
+Heme Hacî - Bejnê
+Heme Hacî - Çit Le Le
+Heme Hacî - Reben
 `;
