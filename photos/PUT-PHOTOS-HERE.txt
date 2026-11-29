@@ -1,0 +1,1 @@
+Optional: singer photos (jpg/png). List them in songs.js under SINGER_PHOTOS.

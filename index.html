@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Name That Song</title>
+<style>
+  :root{
+    --bg:#0f1512; --card:#18211c; --line:#2a372f; --text:#f3f1e8; --muted:#a9b3ab;
+    --red:#e2342d; --green:#1f9d55; --sun:#f6c026;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Tahoma,"Noto Sans Arabic",sans-serif}
+  body{display:flex;justify-content:center;overflow-x:hidden}
+  .app{width:100%;max-width:520px;min-height:100%;padding:20px 16px 28px;display:flex;flex-direction:column}
+  .flagbar{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--green) 66%);margin-bottom:18px}
+  h1{font-size:38px;line-height:1.1;margin:8px 0 4px}
+  h1 .sun{color:var(--sun)}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:16px}
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.on{display:flex}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+  code{background:#0b100d;padding:1px 6px;border-radius:5px;color:var(--sun);font-size:13px}
+  button,.btn{font:inherit;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer;
+    color:var(--text);background:var(--line);width:100%;display:block;text-align:center}
+  .btn.primary{background:var(--green)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);font-weight:600;font-size:16px}
+  .btn:disabled{opacity:.4;cursor:default}
+  .stack>*+*{margin-top:10px}
+  .status{font-size:14px;color:var(--muted);text-align:center;margin-top:10px;min-height:20px}
+  input[type=file]{display:none}
+  .or-line{text-align:center;color:var(--muted) !important;margin:14px 0 0 !important}
+  .code-input{text-align:center;letter-spacing:10px;text-transform:uppercase;font-size:28px !important;font-weight:800}
+  .room-card{text-align:center}
+  .room-lbl{color:var(--muted);font-size:14px}
+  .room-code{font-size:56px;font-weight:900;letter-spacing:10px;color:var(--sun);margin:2px 0 4px}
+  .mp-input{width:100%;margin-top:8px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b100d;color:var(--text);font:inherit;font-size:20px}
+  #mp-players div span:first-child{width:24px}
+  .levels{display:flex;gap:8px}
+  .levels button{flex:1;padding:12px 6px;font-size:16px;border-radius:12px;background:transparent;border:2px solid var(--line);color:var(--muted)}
+  .levels button.on[data-level=easy]{background:#1f9d55;border-color:#1f9d55;color:#fff}
+  .levels button.on[data-level=normal]{background:#f6c026;border-color:#f6c026;color:#1a1a1a}
+  .levels button.on[data-level=hard]{background:#e2342d;border-color:#e2342d;color:#fff}
+  .level-info{color:var(--muted);font-size:13px;text-align:center;margin:6px 0 0 !important;min-height:18px}
+  #song-list{width:100%;min-height:170px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#0b100d;
+    color:var(--text);font:14px/1.5 Consolas,"Segoe UI",monospace;padding:10px;resize:vertical}
+  .credit{font-size:12px !important;margin-top:10px !important;opacity:.7}
+  .langs{display:flex;gap:8px;justify-content:center;margin-bottom:6px;flex-wrap:wrap}
+  .langs button{width:auto;padding:8px 12px;font-size:14px;font-weight:600;border-radius:999px;
+    background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .langs button.on{background:var(--sun);border-color:var(--sun);color:#1a1a1a}
+
+  /* ---------- 3D game screen ---------- */
+  #s-game{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);
+    padding:0;background:#3fd0e8;overflow:hidden}
+  #s-game.on{display:block}
+  #three{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 0;pointer-events:none;z-index:2}
+  .hud-row{display:flex;justify-content:space-between;gap:8px}
+  .chip{background:rgba(10,30,45,.55);backdrop-filter:blur(4px);border-radius:999px;padding:6px 12px;font-size:14px;
+    color:#fff;font-weight:600;white-space:nowrap}
+  .chip b{font-size:16px}
+  .timer{height:10px;background:rgba(10,30,45,.45);border-radius:6px;overflow:hidden;margin-top:8px}
+  .timer i{display:block;height:100%;width:100%;background:var(--sun);transform-origin:left}
+  [dir=rtl] .timer i{transform-origin:right}
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px 14px;z-index:2;pointer-events:none}
+  .bottom > *{pointer-events:auto}
+  .reveal{text-align:center;background:rgba(10,30,45,.62);backdrop-filter:blur(4px);border-radius:16px;padding:10px 12px;
+    margin-bottom:10px;color:#fff;pointer-events:none}
+  .reveal:empty{display:none}
+  .reveal .big{font-size:22px;font-weight:800}
+  .reveal .song{font-size:14px;opacity:.92;margin-top:3px}
+  .pop{animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+  .row2{display:flex;gap:10px}
+  .row2 .btn{flex:1}
+  #b-replay{background:rgba(10,30,45,.55);border:0;font-size:15px;padding:12px}
+  #joy{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:rgba(255,255,255,.22);
+    border:2px solid rgba(255,255,255,.5);pointer-events:none;display:none;z-index:3}
+  #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.75)}
+
+  /* end */
+  .score-big{font-size:72px;font-weight:900;text-align:center;color:var(--sun);margin:10px 0 0}
+  .score-lbl{text-align:center;color:var(--muted);margin-bottom:18px}
+  .list{font-size:15px}
+  .list div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .list div:last-child{border:0}
+  .list div.me{color:var(--sun);font-weight:700}
+  .list span:last-child{margin-inline-start:auto}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="flagbar"></div>
+
+  <!-- START -->
+  <section class="screen on" id="s-start">
+    <div class="langs" id="langs">
+      <button data-lang="ckb">کوردی (سۆرانی)</button>
+      <button data-lang="kmr">Kurmancî</button>
+      <button data-lang="en">English</button>
+    </div>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="card">
+      <h3 id="lib-title"></h3>
+      <p id="lib-info"></p>
+    </div>
+    <div class="stack">
+      <div class="levels" id="levels">
+        <button data-level="easy" data-t="easy"></button>
+        <button data-level="normal" data-t="normal"></button>
+        <button data-level="hard" data-t="hard"></button>
+      </div>
+      <p class="level-info" id="level-info"></p>
+      <button class="btn primary" id="b-play" data-t="play" disabled></button>
+      <label class="btn" for="f-songs" data-t="add"></label>
+      <input type="file" id="f-songs" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple>
+      <button class="btn ghost" id="b-demo" data-t="demo"></button>
+      <button class="btn" id="b-mp" data-t="mpBtn" style="background:#2c4d7a"></button>
+      <p class="credit" id="mp-hint" data-t="mpNeedServer" style="text-align:center"></p>
+    </div>
+    <div class="status" id="start-status"></div>
+    <div class="card" style="margin-top:14px">
+      <h3 data-t="listTitle"></h3>
+      <p data-t="listHelp"></p>
+      <textarea id="song-list" dir="ltr" spellcheck="false" placeholder="Sivan Perwer - Xezal"></textarea>
+      <div class="row2" style="margin-top:10px">
+        <button class="btn primary" id="b-save-list" data-t="saveList"></button>
+        <button class="btn ghost" id="b-reset-list" data-t="resetList"></button>
+      </div>
+      <p class="credit" data-t="previewsBy"></p>
+    </div>
+  </section>
+
+  <!-- GAME (3D) -->
+  <section class="screen" id="s-game">
+    <canvas id="three"></canvas>
+    <div id="joy"><i></i></div>
+    <div class="hud">
+      <div class="hud-row">
+        <div class="chip"><span data-t="round"></span> <b id="h-round">1</b>/<span id="h-total">10</span></div>
+        <div class="chip"><span data-t="streak"></span> <b id="h-streak">0</b></div>
+        <div class="chip"><span data-t="score"></span> <b id="h-score">0</b></div>
+      </div>
+      <div class="timer"><i id="timer-bar"></i></div>
+    </div>
+    <div class="bottom">
+      <div class="reveal" id="reveal"></div>
+      <div class="row2">
+        <button class="btn" id="b-replay" data-t="replay"></button>
+        <button class="btn primary" id="b-next" style="display:none"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAMILY LOBBY -->
+  <section class="screen" id="s-lobby">
+    <h1 data-t="mpTitle"></h1>
+    <p class="sub" data-t="mpSub"></p>
+    <div id="mp-join" class="card">
+      <h3 data-t="yourName"></h3>
+      <input id="mp-name" class="mp-input" maxlength="14" autocomplete="off" enterkeyhint="next">
+      <button class="btn primary" id="b-create" data-t="createRoom" style="margin-top:12px"></button>
+      <p class="or-line" data-t="orJoin"></p>
+      <input id="mp-code" class="mp-input code-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go">
+      <button class="btn" id="b-join" data-t="join" style="margin-top:10px"></button>
+    </div>
+    <div id="mp-room" style="display:none">
+      <div class="card room-card">
+        <div class="room-lbl" data-t="roomCode"></div>
+        <div class="room-code" id="mp-code-show" dir="ltr">----</div>
+        <p data-t="shareHint"></p>
+        <button class="btn" id="b-share" data-t="share" style="margin-top:10px"></button>
+      </div>
+      <div class="card"><h3 data-t="players"></h3><div class="list" id="mp-players"></div></div>
+      <div id="mp-host">
+        <div class="levels" id="mp-levels">
+          <button data-level="easy" data-t="easy"></button>
+          <button data-level="normal" data-t="normal"></button>
+          <button data-level="hard" data-t="hard"></button>
+        </div>
+        <p class="level-info" id="mp-level-info"></p>
+        <button class="btn primary" id="b-mp-start" data-t="startMp" style="margin-top:10px"></button>
+      </div>
+    </div>
+    <div class="status" id="mp-status"></div>
+    <button class="btn ghost" id="b-mp-leave" data-t="leave" style="margin-top:14px"></button>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="s-end">
+    <h1 data-t="done"></h1>
+    <div class="score-big" id="e-score">0</div>
+    <div class="score-lbl" id="e-lbl"></div>
+    <div class="card list" id="e-board"></div>
+    <div class="stack">
+      <button class="btn primary" id="b-again" data-t="again"></button>
+      <button class="btn ghost" id="b-home" data-t="home"></button>
+    </div>
+  </section>
+</div>
+
+<!-- 3D engine: local copy in lib/ (works offline); internet copy only as a backup -->
+<script src="lib/three.min.js"></script>
+<script>if (!window.THREE) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
+<!-- Optional: your song list (songs.js). Safe if missing. -->
+<script src="songs.js"></script>
+<script src="songlist.js"></script>
+<script>
+(() => {
+  const ROUNDS = 10;          // songs per game
+  // difficulty levels: circles, seconds to run, seconds of music, random start, tricky answers, bots
+  const LEVELS = {
+    easy:   { pads:2, answer:14, clip:20, randomStart:false, tricky:0, replay:true,  botRight:0.55, botSpeed:0.0, mult:1 },
+    normal: { pads:3, answer:11, clip:12, randomStart:true,  tricky:1, replay:true,  botRight:0.62, botSpeed:0.5, mult:1.5 },
+    hard:   { pads:4, answer:8,  clip:8,  randomStart:true,  tricky:3, replay:false, botRight:0.72, botSpeed:1.2, mult:2 }
+  };
+  let level = "normal";
+  try { const v = localStorage.getItem("wsi-level"); if (LEVELS[v]) level = v; } catch(_){}
+  let L = LEVELS[level];
+  let ANSWER_SECONDS = L.answer;   // time to run to a circle
+  const CLIP_SECONDS = 22;         // longest clip (easy)
+  const BOT_NAMES = ["Dilan","Zana","Roj","Ronya","Ari","Kawa","Narin"];
+
+  // Extra song names used as the "wrong" answer when your library has few songs.
+  const EXTRA_TITLES = [
+    "Lawko","Xezal","Delalê","Narînê","Leylê","Gulê","Bilbil","Dayê","Hey Lê","Lorî Lorî",
+    "Kine Em","Şev û Roj","Nazê","Zozan","Berfê","Rinda Min","Evîn","Welatê Min","Çavên Reş","Yarê"
+  ];
+
+  const $ = id => document.getElementById(id);
+  let library = [], fileSongs = [], listSongs = [], pool = [], busy = false;
+  let game = null;
+  let audio = null, synthStop = null, clipTimeout = 0, actx = null, playing = false;
+
+  // ---------- text in 3 languages ----------
+  const T = {
+    en: {
+      title:'Name That <span class="sun">Song!</span>',
+      sub:"A Kurdish song plays. Run to the circle with the right song name before time runs out!",
+      noSongs:"No songs loaded yet",
+      libHelp:'Tap <b>Add songs</b> and pick audio files named like <code>Singer - Song.mp3</code>. Or try the demo first.',
+      libCount:"{n} songs · {m} singers",
+      libMore:"Add more any time. Games use up to {r} random songs.",
+      play:"Play", add:"Add songs", demo:"Try the demo (made-up tunes)",
+      loadedJs:"Loaded songs from songs.js",
+      added:"Added {n} songs.", skipped:' Skipped {n} (name must be "Singer - Song").',
+      demoLoaded:"Demo loaded: made-up singers and tunes, just to try the game.",
+      no3d:"The 3D engine didn't load. Connect to the internet once and reload.",
+      noTitles:"Your songs need names: name files like \"Singer - Song.mp3\".",
+      easy:"Easy", normal:"Normal", hard:"Hard",
+      easyInfo:"2 circles · 14 s · long clip", normalInfo:"3 circles · 11 s · 12 s clip from a random spot · points ×1.5",
+      hardInfo:"4 circles · 8 s · 8 s clip, no replay · tricky answers · points ×2",
+      mpBtn:"👨‍👩‍👧 Play with family (same Wi-Fi)",
+      mpNeedServer:"To play with family on different phones, open the game's online link (or double-click \"PLAY ON PHONES.bat\" on the laptop).",
+      mpTitle:"Play together", mpSub:"Create a room and share the code, or join someone else's room with their code.",
+      createRoom:"Create a room", orJoin:"— or join with a code —", roomCode:"Room code", shareHint:"Tell everyone this code, or send them the link.",
+      share:"Share link", copied:"Link copied! Paste it to your family.", mpNoRoom:"No room with that code. Check it and try again.", needCode:"Type the 4-letter room code.",
+      yourName:"Your name", join:"Join", players:"Players", leave:"Leave", startMp:"Start game",
+      waitHost:"Waiting for {x} to start the game…", mpLoading:"Finding songs…", mpFull:"The room is full (8 players).",
+      mpLost:"Can't reach the laptop. Is PLAY ON PHONES still running?", mpInGame:"A game is running. You'll join from the next song.",
+      nextIn:"Next song in {n}…", resultsIn:"Results in {n}…", host:"host",
+      listTitle:"Songs by name", listHelp:"One song per line: <b>Singer - Song</b>. The game finds an official 30-second preview online (needs internet).",
+      saveList:"Save list", resetList:"Starter list", saved:"List saved: {n} songs.",
+      finding:"Finding songs… {n}/{m}", notFound:" Not found: {x}", needNet:"Couldn't find the songs. Check the internet and the names.",
+      previewsBy:"Song previews from Deezer and Apple Music.",
+      round:"Round", streak:"Streak", score:"Score", q:"What's this song called?",
+      next:"Next song", results:"See results", replay:"Replay clip",
+      tapReplay:'Tap "Replay clip" to start the music',
+      hint:"Run to the circle with the right song name! Arrow keys / WASD, or drag / tap",
+      timeup:"⏱ You didn't pick a circle!", correct:"✅ Correct! +{p}", wrong:"🧊 Wrong! Frozen!",
+      gotRight:"{c} of {n} players got it right",
+      done:"Done!", endLbl:"points · {c}/{n} right · best streak {b}",
+      rank:"You came #{r} of {n}", you:"You",
+      again:"Play again", home:"Back to start"
+    },
+    kmr: {
+      title:'Navê <span class="sun">Stranê?</span>',
+      sub:"Straneke kurdî lê dide. Berî ku dem biqede, bireve ser xeleka navê strana rast!",
+      noSongs:"Hîn tu stran nehatine barkirin",
+      libHelp:'Li <b>Stranan zêde bike</b> bitikîne û pelên dengî yên bi navê wek <code>Stranbêj - Stran.mp3</code> hilbijêre. An jî pêşî demoyê biceribîne.',
+      libCount:"{n} stran · {m} stranbêj",
+      libMore:"Kengê bixwazî dikarî zêdetir lê zêde bikî. Her lîstik heta {r} stranan bi kar tîne.",
+      play:"Dest pê bike", add:"Stranan zêde bike", demo:"Demoyê biceribîne (awazên çêkirî)",
+      loadedJs:"Stran ji songs.js hatin barkirin",
+      added:"{n} stran hatin zêdekirin.", skipped:' {n} hatin derbaskirin (nav divê wek "Stranbêj - Stran" be).',
+      demoLoaded:"Demo hat barkirin: stranbêj û awazên xeyalî, tenê ji bo ceribandinê.",
+      no3d:"Motora 3D bar nebû. Carekê bi înternetê ve girê bide û ji nû ve veke.",
+      noTitles:"Divê navê stranan hebe: pelan wek \"Stranbêj - Stran.mp3\" bi nav bike.",
+      easy:"Hêsan", normal:"Normal", hard:"Dijwar",
+      easyInfo:"2 xelek · 14 çirke · klîbek dirêj", normalInfo:"3 xelek · 11 çirke · klîbek 12 çirkeyî ji cihekî tesadufî · xal ×1.5",
+      hardInfo:"4 xelek · 8 çirke · klîbek 8 çirkeyî · bersivên xapînok · xal ×2",
+      mpBtn:"👨‍👩‍👧 Bi malbatê re bilîze (heman Wi-Fi)",
+      mpNeedServer:"Ji bo ku bi malbatê re li ser telefonên cuda bilîzî: li ser laptopê du caran li \"PLAY ON PHONES.bat\" bitikîne û navnîşana ku nîşan dide veke.",
+      mpTitle:"Bi hev re bilîzin", mpSub:"Odeyekê ava bike û kodê parve bike, an jî bi koda kesekî din tevlî odeya wî bibe.",
+      createRoom:"Odeyekê ava bike", orJoin:"— an jî bi kodê tevlî bibe —", roomCode:"Koda odeyê", shareHint:"Vê kodê ji her kesî re bêje, an girêdanê bişîne.",
+      share:"Girêdanê parve bike", copied:"Girêdan hat kopîkirin! Ji malbatê re bişîne.", mpNoRoom:"Odeyek bi vê kodê tune. Kontrol bike û dîsa biceribîne.", needCode:"Koda odeyê ya 4 tîpî binivîse.",
+      yourName:"Navê te", join:"Tevlî bibe", players:"Lîstikvan", leave:"Derkeve", startMp:"Lîstikê dest pê bike",
+      waitHost:"Li benda {x} ku lîstikê dest pê bike…", mpLoading:"Stran tên dîtin…", mpFull:"Ode tije ye (8 lîstikvan).",
+      mpLost:"Negihîşt laptopê. Ma PLAY ON PHONES hîn dixebite?", mpInGame:"Lîstikek didome. Ji strana din tevlî dibî.",
+      nextIn:"Strana din di {n} de…", resultsIn:"Encam di {n} de…", host:"mazûvan",
+      listTitle:"Stran bi nav", listHelp:"Her rêzek stranek: <b>Stranbêj - Stran</b>. Lîstik pêşdîtina fermî ya 30 çirkeyî li ser înternetê dibîne (înternet pêwîst e).",
+      saveList:"Lîsteyê tomar bike", resetList:"Lîsteya destpêkê", saved:"Lîste hat tomarkirin: {n} stran.",
+      finding:"Stran tên dîtin… {n}/{m}", notFound:" Nehat dîtin: {x}", needNet:"Stran nehatin dîtin. Înternet û navan kontrol bike.",
+      previewsBy:"Pêşdîtinên stranan ji Deezer û Apple Music.",
+      round:"Ger", streak:"Rêz", score:"Xal", q:"Navê vê stranê çi ye?",
+      next:"Strana din", results:"Encaman bibîne", replay:"Dîsa lê bide",
+      tapReplay:'Ji bo muzîkê li "Dîsa lê bide" bitikîne',
+      hint:"Bireve ser xeleka navê rast! Tîr / WASD, an jî bikişîne / bitikîne",
+      timeup:"⏱ Te tu xelek hilnebijart!", correct:"✅ Rast e! +{p}", wrong:"🧊 Şaş e! Cemidî!",
+      gotRight:"{c} ji {n} lîstikvanan rast zanîn",
+      done:"Qediya!", endLbl:"xal · {c}/{n} rast · rêza herî dirêj {b}",
+      rank:"Tu bûyî #{r} ji {n}", you:"Tu",
+      again:"Dîsa bilîze", home:"Vegere destpêkê"
+    },
+    ckb: {
+      title:'ناوی <span class="sun">گۆرانییەکە؟</span>',
+      sub:"گۆرانییەکی کوردی لێدەدرێت. پێش تەواوبوونی کات، ڕابکە بۆ ناو بازنەی ناوە ڕاستەکە!",
+      noSongs:"هێشتا هیچ گۆرانییەک بار نەکراوە",
+      libHelp:'کرتە لە <b>گۆرانی زیاد بکە</b> بکە و فایلە دەنگییەکان هەڵبژێرە کە ناویان وەک <code dir="ltr">Singer - Song.mp3</code> بێت. یان سەرەتا دیمۆکە تاقی بکەرەوە.',
+      libCount:"{n} گۆرانی · {m} گۆرانیبێژ",
+      libMore:"هەر کاتێک ویستت دەتوانیت زیاتر زیاد بکەیت. هەر یارییەک تا {r} گۆرانی بەکاردەهێنێت.",
+      play:"دەست پێبکە", add:"گۆرانی زیاد بکە", demo:"دیمۆ تاقی بکەرەوە (ئاوازی دروستکراو)",
+      loadedJs:"گۆرانییەکان لە songs.js بارکران",
+      added:"{n} گۆرانی زیادکرا.", skipped:" {n} پشتگوێخرا (ناو دەبێت وەک «گۆرانیبێژ - گۆرانی» بێت).",
+      demoLoaded:"دیمۆ بارکرا: گۆرانیبێژ و ئاوازی خەیاڵی، تەنها بۆ تاقیکردنەوە.",
+      no3d:"بزوێنەری 3D بار نەبوو. جارێک بە ئینتەرنێتەوە پەیوەست بە و دووبارە بیکەرەوە.",
+      noTitles:"گۆرانییەکان پێویستیان بە ناوە: ناوی فایلەکان وەک «گۆرانیبێژ - گۆرانی.mp3» دابنێ.",
+      easy:"ئاسان", normal:"ئاسایی", hard:"قورس",
+      easyInfo:"٢ بازنە · ١٤ چرکە · پارچەیەکی درێژ", normalInfo:"٣ بازنە · ١١ چرکە · پارچەیەکی ١٢ چرکەیی لە شوێنێکی هەڕەمەکی · خاڵ ×1.5",
+      hardInfo:"٤ بازنە · ٨ چرکە · پارچەیەکی ٨ چرکەیی · وەڵامی فێڵاوی · خاڵ ×2",
+      mpBtn:"👨‍👩‍👧 لەگەڵ خێزان یاری بکە (هەمان Wi-Fi)",
+      mpNeedServer:"بۆ یاریکردن لەگەڵ خێزان لەسەر چەند مۆبایلێک: لەسەر لاپتۆپەکە دووجار کرتە لە «PLAY ON PHONES.bat» بکە و ئەو ناونیشانەی پیشانی دەدات بکەرەوە.",
+      mpTitle:"پێکەوە یاری بکەن", mpSub:"ژوورێک دروست بکە و کۆدەکە بڵاو بکەرەوە، یان بە کۆدی کەسێکی تر بچۆ ناو ژوورەکەی.",
+      createRoom:"ژوورێک دروست بکە", orJoin:"— یان بە کۆد بەشداری بکە —", roomCode:"کۆدی ژوور", shareHint:"ئەم کۆدە بە هەمووان بڵێ، یان بەستەرەکەیان بۆ بنێرە.",
+      share:"بەستەر بڵاو بکەرەوە", copied:"بەستەرەکە کۆپی کرا! بۆ خێزانەکەتی بنێرە.", mpNoRoom:"هیچ ژوورێک بەم کۆدە نییە. بیپشکنە و دووبارە هەوڵ بدەوە.", needCode:"کۆدی ٤ پیتی ژوورەکە بنووسە.",
+      yourName:"ناوت", join:"بەشداری بکە", players:"یاریزانەکان", leave:"دەرچوون", startMp:"یارییەکە دەست پێبکە",
+      waitHost:"چاوەڕێی {x} دەکەین بۆ دەستپێکردنی یارییەکە…", mpLoading:"گەڕان بۆ گۆرانییەکان…", mpFull:"ژوورەکە پڕە (٨ یاریزان).",
+      mpLost:"ناگاتە لاپتۆپەکە. ئایا PLAY ON PHONES هێشتا کار دەکات؟", mpInGame:"یارییەک بەردەوامە. لە گۆرانی داهاتووەوە بەشدار دەبیت.",
+      nextIn:"گۆرانی داهاتوو لە {n}…", resultsIn:"ئەنجامەکان لە {n}…", host:"خانەخوێ",
+      listTitle:"گۆرانی بە ناو", listHelp:"هەر دێڕێک گۆرانییەک: <b>گۆرانیبێژ - گۆرانی</b>. یارییەکە پێشبینینی فەرمی ٣٠ چرکەیی لە ئینتەرنێت دەدۆزێتەوە (ئینتەرنێت پێویستە).",
+      saveList:"لیستەکە پاشەکەوت بکە", resetList:"لیستی سەرەتایی", saved:"لیستەکە پاشەکەوت کرا: {n} گۆرانی.",
+      finding:"گەڕان بۆ گۆرانییەکان… {n}/{m}", notFound:" نەدۆزرایەوە: {x}", needNet:"گۆرانییەکان نەدۆزرانەوە. ئینتەرنێت و ناوەکان بپشکنە.",
+      previewsBy:"پێشبینینی گۆرانییەکان لە Deezer و Apple Music.",
+      round:"خول", streak:"زنجیرە", score:"خاڵ", q:"ناوی ئەم گۆرانییە چییە؟",
+      next:"گۆرانی دواتر", results:"ئەنجامەکان ببینە", replay:"دووبارە لێیبدەرەوە",
+      tapReplay:"بۆ دەستپێکردنی مۆسیقا کرتە لە «دووبارە لێیبدەرەوە» بکە",
+      hint:"ڕابکە بۆ بازنەی ناوە ڕاستەکە! تیرەکان / WASD، یان ڕاکێشان / کرتە",
+      timeup:"⏱ هیچ بازنەیەکت هەڵنەبژارد!", correct:"✅ ڕاستە! +{p}", wrong:"🧊 هەڵەیە! بەستی!",
+      gotRight:"{c} لە {n} یاریزان ڕاستیان زانی",
+      done:"تەواو!", endLbl:"خاڵ · {c}/{n} ڕاست · درێژترین زنجیرە {b}",
+      rank:"تۆ بوویت بە #{r} لە {n}", you:"تۆ",
+      again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا"
+    }
+  };
+  let lang = "ckb";
+  try { const s = localStorage.getItem("wsi-lang"); if (T[s]) lang = s; } catch(_){}
+  function t(key, v={}){ return (T[lang][key] ?? T.en[key]).replace(/\{(\w)\}/g, (_,k) => v[k] ?? ""); }
+  let lastNote = null;
+  function noteText(){ return lastNote ? [].concat(lastNote).map(n => t(n.key, n.v)).join("") : ""; }
+  let scene3d = null;
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ckb" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = t(el.dataset.t));
+    document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+    updateLibUI();
+    if ($("levels")) showLevel();
+    if (typeof mp !== "undefined" && mp && mp.lastLobby) mpLobby(mp.lastLobby);
+    if (scene3d) scene3d.youTag();
+  }
+
+  // ---------- library ----------
+  function norm(s){ return String(s).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+  function parseName(filename){
+    const base = filename.replace(/\.[^.]+$/,"").replace(/_/g," ");
+    const i = base.indexOf(" - ");
+    if (i < 0) return null;
+    return { artist: base.slice(0,i).trim(), title: base.slice(i+3).trim() };
+  }
+  function updateLibUI(note){
+    if (note !== undefined) lastNote = note;
+    const singers = new Set(library.map(s => norm(s.artist))).size;
+    if (!library.length){
+      $("lib-title").textContent = t("noSongs");
+      $("lib-info").innerHTML = t("libHelp");
+    } else {
+      $("lib-title").textContent = t("libCount", {n:library.length, m:singers});
+      $("lib-info").innerHTML = t("libMore", {r:ROUNDS});
+    }
+    $("b-play").disabled = library.length === 0 || !window.THREE;
+    $("b-demo").disabled = !window.THREE;
+    $("start-status").textContent = window.THREE ? noteText() : t("no3d");
+  }
+  if (Array.isArray(window.SONGS)){
+    window.SONGS.forEach(s => { if (s && s.file && s.artist) fileSongs.push({artist:s.artist, title:s.title||"", src:s.file, wrong:s.wrong}); });
+    if (fileSongs.length) lastNote = {key:"loadedJs"};
+  }
+  // ---------- songs by name (official previews found online) ----------
+  const STARTER = window.SONG_LIST || "";
+  function listText(){ try { const v = localStorage.getItem("wsi-list"); if (v != null) return v; } catch(_){} return STARTER; }
+  function parseList(text){
+    return String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")).map(l => {
+      let i = l.indexOf(" - "), w = 3;
+      if (i < 0){ i = l.indexOf("-"); w = 1; }
+      if (i < 0) return null;
+      return { artist:l.slice(0,i).trim(), title:l.slice(i+w).trim(), lookup:true };
+    }).filter(x => x && x.artist && x.title);
+  }
+  function rebuildLibrary(){ library = [...fileSongs, ...listSongs]; }
+  listSongs = parseList(listText()); rebuildLibrary();
+  $("song-list").value = listText().trim();
+  $("b-save-list").onclick = () => {
+    const v = $("song-list").value;
+    try { localStorage.setItem("wsi-list", v); } catch(_){}
+    listSongs = parseList(v); rebuildLibrary();
+    updateLibUI({key:"saved", v:{n:listSongs.length}});
+  };
+  $("b-reset-list").onclick = () => {
+    try { localStorage.removeItem("wsi-list"); } catch(_){}
+    $("song-list").value = STARTER.trim();
+    listSongs = parseList(STARTER); rebuildLibrary();
+    updateLibUI({key:"saved", v:{n:listSongs.length}});
+  };
+
+  function jsonp(url, param){
+    return new Promise((res, rej) => {
+      const cb = "wsi" + Math.random().toString(36).slice(2), s = document.createElement("script");
+      const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+      const timer = setTimeout(() => { done(); rej("timeout"); }, 9000);
+      window[cb] = d => { done(); res(d); };
+      s.onerror = () => { done(); rej("error"); };
+      s.src = url + (url.includes("?") ? "&" : "?") + param + cb;
+      document.head.appendChild(s);
+    });
+  }
+  const clean = x => norm(String(x).split(/[\(\[\/]| - /)[0]).replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
+  function sim(a, b){
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (a.includes(b) || b.includes(a)) return 0.9;
+    const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i) => [i]);
+    for (let j=1;j<=n;j++) d[0][j] = j;
+    for (let i=1;i<=m;i++) for (let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
+    return 1 - d[m][n]/Math.max(m,n);
+  }
+  function matchScore(e, artist, title){
+    const as = Math.max(...String(artist).split(/,|&| feat\.? | ft\.? | x /i).map(x => sim(clean(e.artist), clean(x))));
+    const ts = sim(clean(e.title), clean(title));
+    return as >= 0.6 && ts >= 0.65 ? as + ts : 0;
+  }
+  const enc = encodeURIComponent;
+  const SOURCES = [
+    async e => ((await jsonp("https://api.deezer.com/search?limit=15&q=" + enc(`artist:"${e.artist}" track:"${e.title}"`), "output=jsonp&callback=")).data || [])
+                 .map(x => ({ artist:x.artist && x.artist.name, title:x.title, src:x.preview, via:"Deezer" })),
+    async e => ((await jsonp("https://api.deezer.com/search?limit=25&q=" + enc(e.artist + " " + e.title), "output=jsonp&callback=")).data || [])
+                 .map(x => ({ artist:x.artist && x.artist.name, title:x.title, src:x.preview, via:"Deezer" })),
+    async e => ((await jsonp("https://itunes.apple.com/search?media=music&entity=song&limit=25&term=" + enc(e.artist + " " + e.title), "callback=")).results || [])
+                 .map(x => ({ artist:x.artistName, title:x.trackName, src:x.previewUrl, via:"Apple Music" }))
+  ];
+  async function findPreview(e){
+    if (e.src) return true;
+    if (e.missing) return false;
+    for (const source of SOURCES){
+      let found = [];
+      try { found = await source(e); } catch(_){ continue; }
+      let best = null, bestScore = 0;
+      for (const r of found){ if (!r.src) continue; const sc = matchScore(e, r.artist, r.title); if (sc > bestScore){ best = r; bestScore = sc; } }
+      if (best){ e.src = best.src; e.via = best.via; return true; }
+    }
+    e.missing = true;
+    return false;
+  }
+  $("f-songs").addEventListener("change", e => {
+    let added = 0, skipped = 0;
+    for (const f of e.target.files){
+      const p = parseName(f.name);
+      if (!p){ skipped++; continue; }
+      fileSongs.push({ artist:p.artist, title:p.title, src:URL.createObjectURL(f) });
+      added++;
+    }
+    e.target.value = "";
+    const note = [{key:"added", v:{n:added}}];
+    if (skipped) note.push({key:"skipped", v:{n:skipped}});
+    rebuildLibrary();
+    updateLibUI(note);
+  });
+  $("b-demo").addEventListener("click", () => {
+    startGame(makeDemo());
+  });
+  function photoFor(name){
+    const m = window.SINGER_PHOTOS || {};
+    const key = Object.keys(m).find(k => norm(k) === norm(name));
+    return key ? m[key] : null;
+  }
+
+  // ---------- demo tunes ----------
+  function makeDemo(){
+    const scale = [0,1,4,5,7,8,11,12];
+    const names = ["Demo Singer Azad","Demo Singer Berfîn","Demo Singer Rojan","Demo Singer Jîn"];
+    const out = [];
+    for (let k=0;k<8;k++){
+      const seed = k*7+3;
+      const notes = Array.from({length:16},(_,i)=>scale[(seed*(i+1)*5 + i*i) % scale.length]);
+      out.push({ artist:names[k%4], title:"Demo tune "+(k+1), synth:{notes, root:220*Math.pow(2,(k%5)/12), tempo:0.22+(k%3)*0.05} });
+    }
+    return out;
+  }
+  function playSynth(s, dur){
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    actx.resume();
+    const t0 = actx.currentTime + 0.05, nodes = [];
+    const master = actx.createGain(); master.gain.value = 0.16; master.connect(actx.destination);
+    const total = Math.floor((dur || CLIP_SECONDS) / s.tempo);
+    for (let i=0;i<total;i++){
+      const n = s.notes[i % s.notes.length], tt = t0 + i*s.tempo;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sawtooth"; o.frequency.value = s.root * Math.pow(2, n/12);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(1, tt+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, tt + s.tempo*0.95);
+      o.connect(g); g.connect(master); o.start(tt); o.stop(tt + s.tempo); nodes.push(o);
+      if (i % 4 === 0){
+        const d = actx.createOscillator(), dg = actx.createGain();
+        d.frequency.setValueAtTime(120,tt); d.frequency.exponentialRampToValueAtTime(40,tt+0.15);
+        dg.gain.setValueAtTime(1.2,tt); dg.gain.exponentialRampToValueAtTime(0.001,tt+0.18);
+        d.connect(dg); dg.connect(master); d.start(tt); d.stop(tt+0.2); nodes.push(d);
+      }
+    }
+    return () => { nodes.forEach(n => { try{n.stop()}catch(_){} }); master.disconnect(); };
+  }
+
+  // ---------- audio ----------
+  function stopAudio(){
+    if (audio){ audio.pause(); audio = null; }
+    if (synthStop){ synthStop(); synthStop = null; }
+    clearTimeout(clipTimeout);
+    playing = false;
+  }
+  function playClip(song, startAt){
+    stopAudio();
+    playing = true;
+    const dur = L.clip;
+    if (song.synth){
+      synthStop = playSynth(song.synth, dur);
+    } else {
+      audio = mp ? mpAudio : new Audio();
+      audio.src = song.src;
+      const a = audio;
+      a.addEventListener("loadedmetadata", () => {
+        const d = a.duration;
+        if (!isFinite(d)) return;
+        let st = 0;
+        if (d > 60){                                   // full song file: somewhere in the middle
+          if (song.start == null) song.start = Math.floor(d*0.25 + Math.random()*d*0.3);
+          st = song.start;
+        }
+        if (L.randomStart && startAt != null) st = Math.max(0, Math.min(d - dur - 0.5, st + startAt*(Math.min(d, 60) - dur)));
+        a.currentTime = Math.max(0, Math.min(st, d - dur - 0.5));
+      }, {once:true});
+      a.addEventListener("playing", () => {
+        if (audio !== a) return;
+        clearTimeout(clipTimeout);
+        clipTimeout = setTimeout(stopAudio, dur*1000 + 300);
+      }, {once:true});
+      a.play().catch(() => { $("reveal").innerHTML = '<div class="song">' + t("tapReplay") + '</div>'; });
+    }
+    clipTimeout = setTimeout(stopAudio, (dur + (song.synth ? 0 : 6))*1000 + 300);
+  }
+  function beep(ok){
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(), tt = actx.currentTime;
+      o.frequency.setValueAtTime(ok?660:200,tt); if (ok) o.frequency.setValueAtTime(990,tt+0.1);
+      g.gain.setValueAtTime(0.15,tt); g.gain.exponentialRampToValueAtTime(0.001,tt+0.3);
+      o.connect(g); g.connect(actx.destination); o.start(tt); o.stop(tt+0.3);
+    }catch(_){}
+  }
+
+  // =====================================================================
+  //  3D WORLD
+  // =====================================================================
+  const PLAT_R = 10;
+  const PAD_COLORS = [0xd94a5f, 0x3f5fe0, 0x2fb36b, 0xf2a922];
+  const PAD_CSS = ["#d94a5f", "#3f5fe0", "#22955a", "#d98a0b"];
+  const LAYOUTS = {
+    2: { r:2.6, pads:[{x:-3.3, z:-3.2}, {x:3.3, z:-3.2}] },
+    3: { r:2.2, pads:[{x:-5.3, z:-2.6}, {x:0, z:-3.4}, {x:5.3, z:-2.6}] },
+    4: { r:2.05, pads:[{x:-3.4, z:-4.6}, {x:3.4, z:-4.6}, {x:-3.4, z:0.4}, {x:3.4, z:0.4}] }
+  };
+  let PAD_R = 2.6, PADS = LAYOUTS[2].pads;
+  function applyLayout(n){
+    PAD_R = LAYOUTS[n].r; PADS = LAYOUTS[n].pads;
+    if (!scene3d) return;
+    scene3d.pads.forEach((m,i) => {
+      m.visible = i < n;
+      if (i < n){ m.position.set(PADS[i].x, 0.03, PADS[i].z); m.scale.set(PAD_R/2.6, 1, PAD_R/2.6); }
+    });
+  }
+
+  function rng(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
+
+  function waterTexture(){
+    const N = 256, c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d"), im = g.createImageData(N,N), d = im.data, R = rng(11);
+    const pts = []; for (let i=0;i<22;i++) pts.push([R()*N, R()*N]);
+    for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+      let d1 = 1e9, d2 = 1e9;
+      for (const p of pts) for (let ox=-1;ox<=1;ox++) for (let oy=-1;oy<=1;oy++){
+        const dx = x-(p[0]+ox*N), dy = y-(p[1]+oy*N), dd = dx*dx+dy*dy;
+        if (dd < d1){ d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd;
+      }
+      const edge = Math.sqrt(d2) - Math.sqrt(d1), i = (y*N+x)*4;
+      const inner = Math.min(1, Math.sqrt(d1)/38);
+      let r, gg, b;
+      if (edge < 7){ const k = edge/7; r = 120+70*(1-k); gg = 232+18*(1-k); b = 245+10*(1-k); }
+      else { r = 22+30*inner; gg = 160+40*inner; b = 214+20*inner; }
+      d[i]=r; d[i+1]=gg; d[i+2]=b; d[i+3]=255;
+    }
+    g.putImageData(im,0,0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16,16);
+    return tex;
+  }
+
+  function tagTexture(text, bg, fg){
+    const c = document.createElement("canvas"); c.width = 256; c.height = 72;
+    const g = c.getContext("2d");
+    g.fillStyle = bg; g.strokeStyle = "#5a4a10"; g.lineWidth = 5;
+    g.beginPath(); g.roundRect ? g.roundRect(4,4,248,64,10) : g.rect(4,4,248,64); g.fill(); g.stroke();
+    g.fillStyle = fg; g.font = "bold 40px 'Segoe UI',Tahoma,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text, 128, 38, 236);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // ----- characters (chibi, low-poly) -----
+  const SKINS = [0xf1c9a5, 0xe0ac82, 0xc98e66, 0xf5d6b8];
+  const HAIRS = [0x2a1a10, 0x4a2a18, 0x111111, 0x6b3a1e, 0xb8742e];
+  const SHIRTS = [0xe2342d, 0x1f9d55, 0x3f5fe0, 0xf6c026, 0x8e44ad, 0xffffff, 0xff7aa8, 0x2c3e50, 0xe67e22];
+  const PANTS = [0x2c3e50, 0x34495e, 0x6b5a3a, 0x1d1d1d, 0x3f5fe0];
+
+  function makeChar(look, name, isPlayer){
+    const grp = new THREE.Group(), mats = [];
+    const mat = (col, extra) => { const m = new THREE.MeshLambertMaterial(Object.assign({color:col}, extra||{})); m.userData.orig = new THREE.Color(col); mats.push(m); return m; };
+    const skin = mat(look.skin), shirt = mat(look.shirt), pants = mat(look.pants), hair = mat(look.hair, {side:THREE.DoubleSide}), shoe = mat(0x222222);
+    const legs = [-1,1].map(sx => {
+      const pivot = new THREE.Group(); pivot.position.set(sx*0.15, 0.55, 0);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.45,8), pants); leg.position.y = -0.24;
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.14,8,6), shoe); foot.scale.set(1,0.6,1.4); foot.position.set(0,-0.48,0.05);
+      pivot.add(leg, foot); grp.add(pivot); return pivot;
+    });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.36,0.62,10), shirt); body.position.y = 0.86; grp.add(body);
+    if (look.skirt){ const sk = new THREE.Mesh(new THREE.ConeGeometry(0.5,0.55,10,1,true), mat(look.shirt, {side:THREE.DoubleSide})); sk.position.y = 0.6; grp.add(sk); }
+    if (look.sash){ const sa = new THREE.Mesh(new THREE.CylinderGeometry(0.345,0.355,0.1,10), mat(look.sash)); sa.position.y = 0.66; grp.add(sa); }
+    const arms = [-1,1].map(sx => {
+      const pivot = new THREE.Group(); pivot.position.set(sx*0.4, 1.1, 0);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.45,6), shirt); arm.position.y = -0.22;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6), skin); hand.position.y = -0.47;
+      pivot.add(arm, hand); pivot.rotation.z = sx*0.15; grp.add(pivot); return pivot;
+    });
+    const head = new THREE.Group(); head.position.y = 1.55; grp.add(head);
+    head.add(new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12), skin));
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.445,16,10,0,Math.PI*2,0,Math.PI*0.52), hair);
+    cap.rotation.x = -0.35; cap.position.set(0,0.03,-0.03); head.add(cap);
+    if (look.long){
+      const back = new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.44,0.75,12,1,true,Math.PI*0.55,Math.PI*0.9), hair);
+      back.rotation.y = Math.PI; back.position.set(0,-0.3,-0.04); head.add(back);
+    }
+    if (look.hat){ const h = new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.4,0.18,12), mat(look.hat)); h.position.y = 0.36; head.add(h); }
+    const eyeM = new THREE.MeshBasicMaterial({color:0x111111});
+    [-1,1].forEach(sx => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.055,6,6), eyeM); e.position.set(sx*0.14,0.02,0.39); head.add(e); });
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.03,0.02), new THREE.MeshBasicMaterial({color:0x8a3a2a})); mouth.position.set(0,-0.15,0.4); head.add(mouth);
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(0.45,16), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.18}));
+    sh.rotation.x = -Math.PI/2; sh.position.y = 0.015;
+    const tagMat = new THREE.SpriteMaterial({ map: tagTexture(name, isPlayer ? "#7CFF9B" : "#f7e27a", "#1a1a1a"), depthWrite:false });
+    const tag = new THREE.Sprite(tagMat); tag.scale.set(1.25,0.35,1); tag.position.y = 2.4;
+    const root = new THREE.Group(); root.add(grp, sh, tag);
+    root.scale.setScalar(1.55); if (isPlayer) grp.scale.setScalar(1.08);
+    return { root, grp, legs, arms, head, mats, tag, tagMat, name, isPlayer,
+             x:0, z:0, y:0, vy:0, face:Math.PI, walk:0, target:null, frozen:false, happy:0, score:0, pad:-1 };
+  }
+  function randomLook(R){
+    const pick = a => a[(R()*a.length)|0], girl = R() < 0.5;
+    return { skin:pick(SKINS), hair:pick(HAIRS), shirt:pick(SHIRTS), pants:pick(PANTS),
+             long:girl, skirt:girl && R()<0.6, sash: R()<0.5 ? pick([0xe2342d,0xf6c026,0x1f9d55]) : null,
+             hat: !girl && R()<0.25 ? pick([0x1d1d1d,0xc0392b]) : null };
+  }
+
+  function initScene(){
+    if (scene3d || !window.THREE) return scene3d;
+    const canvas = $("three");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x3fd0e8);
+    scene.fog = new THREE.Fog(0x3fd0e8, 70, 160);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x7fd6e6, 0.85));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-6,14,10); scene.add(sun);
+
+    const wtex = waterTexture();
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(160,160), new THREE.MeshBasicMaterial({ map:wtex }));
+    water.rotation.x = -Math.PI/2; water.position.y = -1.4; scene.add(water);
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(PLAT_R, PLAT_R, 1.4, 72), new THREE.MeshLambertMaterial({color:0xffffff}));
+    plat.position.y = -0.7; scene.add(plat);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(PLAT_R+0.25, PLAT_R+0.1, 1.0, 72), new THREE.MeshLambertMaterial({color:0xc6d8e6}));
+    rim.position.y = -0.95; scene.add(rim);
+    const pads = PAD_COLORS.map((col,i) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.06, 56), new THREE.MeshLambertMaterial({color:col}));
+      m.visible = false; scene.add(m); return m;
+    });
+    const bc = document.createElement("canvas"); bc.width = 800; bc.height = 560;
+    const btex = new THREE.CanvasTexture(bc);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(17, 11.9), new THREE.MeshBasicMaterial({ map:btex, transparent:true, fog:false }));
+    board.position.set(0, 4.5, -8.6); board.rotation.x = -0.28; scene.add(board);
+
+    const R = rng(5);
+    const player = makeChar({ skin:0xf1c9a5, hair:0x2a1a10, shirt:0x3f5fe0, pants:0x2c3e50, sash:0xe2342d }, t("you"), true);
+    const bots = BOT_NAMES.map(n => makeChar(randomLook(R), n, false));
+    const chars = [player, ...bots];
+    chars.forEach(c => scene.add(c.root));
+
+    const iceMat = new THREE.MeshPhongMaterial({ color:0xbff3ff, transparent:true, opacity:0.72, shininess:120, specular:0xffffff });
+    const ices = [0,1,2].map(n => {
+      const ice = new THREE.Group();
+      const iceBody = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.75, 1, 10), iceMat); iceBody.position.y = 0.5; ice.add(iceBody);
+      const IR = rng(9 + n*7);
+      for (let i=0;i<14;i++){
+        const s = new THREE.Mesh(new THREE.ConeGeometry(0.25+IR()*0.3, 0.8+IR()*1.2, 5), iceMat);
+        const a = IR()*Math.PI*2, r = IR()*2.6*0.85;
+        s.position.set(Math.cos(a)*r, 1 + IR()*0.4, Math.sin(a)*r); s.rotation.set((IR()-0.5)*0.8, 0, (IR()-0.5)*0.8);
+        ice.add(s);
+      }
+      ice.visible = false; scene.add(ice); return ice;
+    });
+
+    const confGeo = new THREE.PlaneGeometry(0.18,0.1);
+    const confMats = [0xe2342d,0xf6c026,0x1f9d55,0xffffff,0x3f5fe0,0xff7aa8].map(c => new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide}));
+
+    scene3d = { renderer, scene, camera, water, wtex, board, bc, btex, pads, player, bots, chars, ices, confetti:[], confGeo, confMats,
+      youTag(){ player.tagMat.map = tagTexture(t("you"), "#7CFF9B", "#1a1a1a"); player.tagMat.needsUpdate = true; } };
+    resize3d();
+    window.addEventListener("resize", resize3d);
+    return scene3d;
+  }
+
+  function resize3d(){
+    if (!scene3d) return;
+    const el = $("s-game"), w = el.clientWidth || 400, h = el.clientHeight || 700;
+    const { renderer, camera } = scene3d;
+    renderer.setSize(w, h, false);
+    camera.aspect = w/h;
+    // fit the whole platform across the screen width (phones are narrow, so the camera pulls back)
+    camera.fov = 50;
+    const hfov = 2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);
+    const d = Math.max(44, (PLAT_R - 0.2) / Math.tan(hfov/2));
+    const elev = 56*Math.PI/180, target = new THREE.Vector3(0, 2.2, -4.2);
+    camera.position.set(0, target.y + Math.sin(elev)*d, target.z + Math.cos(elev)*d);
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+    // the board stands behind the circles and faces the camera
+    scene3d.board.position.set(0, 6.4, -11.5);
+    scene3d.board.lookAt(camera.position);
+  }
+
+  // ----- the big board -----
+  const eq = Array.from({length:28}, () => 0);
+  let recordAngle = 0;
+  const photoImgs = {};
+  function photoImg(src){
+    if (!photoImgs[src]){ const i = new Image(); i.src = src; photoImgs[src] = i; }
+    const i = photoImgs[src]; return i.complete && i.naturalWidth ? i : null;
+  }
+  function rrect(g,x,y,w,h,r){ g.beginPath(); g.roundRect ? g.roundRect(x,y,w,h,r) : g.rect(x,y,w,h); }
+  function drawBoard(dt){
+    const S = scene3d, g = S.bc.getContext("2d"), W = 800, H = 560;
+    const cur = game && game.cur;
+    g.clearRect(0,0,W,H);
+    const fg = g.createLinearGradient(0,0,0,H); fg.addColorStop(0,"#ffd25a"); fg.addColorStop(1,"#f09a2a");
+    rrect(g,6,6,W-12,H-12,28); g.fillStyle = fg; g.fill();
+    rrect(g,22,22,W-44,H-44,20); g.fillStyle = "#fffdf6"; g.fill();
+    // question
+    g.direction = lang === "ckb" ? "rtl" : "ltr";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "900 52px 'Segoe UI',Tahoma,sans-serif";
+    g.lineJoin = "round"; g.lineWidth = 10; g.strokeStyle = "#5b3b00"; g.strokeText(t("q"), W/2, 72, W-80);
+    g.fillStyle = "#ffd63a"; g.fillText(t("q"), W/2, 72, W-80);
+    g.direction = "ltr";
+    // glow + spinning record
+    const cx = 400, cy = 205;
+    const glow = g.createRadialGradient(cx,cy,40,cx,cy,170); glow.addColorStop(0,"rgba(255,240,170,.9)"); glow.addColorStop(1,"rgba(255,240,170,0)");
+    g.fillStyle = glow; g.fillRect(cx-180,cy-160,360,320);
+    if (playing) recordAngle += dt*3.2;
+    g.save(); g.translate(cx,cy); g.rotate(recordAngle);
+    g.fillStyle = "#151515"; g.beginPath(); g.arc(0,0,92,0,7); g.fill();
+    g.strokeStyle = "#2b2b2b"; g.lineWidth = 2;
+    for (let r=40;r<90;r+=7){ g.beginPath(); g.arc(0,0,r,0,7); g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(0,0); g.arc(0,0,90,-0.5,0.1); g.fill();
+    g.fillStyle = "#f39c12"; g.beginPath(); g.arc(0,0,30,0,7); g.fill();
+    g.fillStyle = "#d35400"; g.fillRect(-4,-30,8,18);
+    g.fillStyle = "#111"; g.beginPath(); g.arc(0,0,5,0,7); g.fill();
+    g.restore();
+    // tonearm
+    g.strokeStyle = "#888"; g.lineWidth = 8; g.lineCap = "round";
+    g.beginPath(); g.moveTo(cx+110,cy-80); g.lineTo(cx+60,cy+10); g.stroke();
+    g.fillStyle = "#555"; rrect(g,cx+46,cy,26,22,4); g.fill();
+    g.fillStyle = "#e67e22"; g.beginPath(); g.arc(cx+110,cy-80,16,0,7); g.fill();
+    g.fillStyle = "#333"; g.beginPath(); g.arc(cx+110,cy-80,6,0,7); g.fill();
+    // equalizer
+    const bw = 22, gap = 3.6, x0 = (W - eq.length*(bw+gap))/2, base = 352;
+    for (let i=0;i<eq.length;i++){
+      const target = playing ? 0.25 + Math.random()*0.75*(0.6+0.4*Math.sin(i*0.7 + recordAngle)) : 0.12;
+      eq[i] += (target - eq[i]) * Math.min(1, dt*10);
+      const cells = Math.max(1, Math.round(eq[i]*6));
+      for (let k=0;k<cells;k++){
+        g.fillStyle = k > 4 ? "#2bc4de" : "#7fe6f2";
+        g.fillRect(x0 + i*(bw+gap), base - k*9, bw, 7);
+      }
+    }
+    // the answer boxes: same colours and same layout as the circles on the platform
+    const opts = cur ? cur.opts : ["",""];
+    const reveal = cur && cur.phase === "reveal";
+    const n = opts.length;
+    const boxes = n === 2 ? [[34,382,340,140],[426,382,340,140]]
+                : n === 3 ? [[30,382,238,140],[281,382,238,140],[532,382,238,140]]
+                :           [[34,376,340,72],[426,376,340,72],[34,456,340,72],[426,456,340,72]];
+    const fs = n === 4 ? 30 : n === 3 ? 32 : 38, lh = fs + 4, maxLines = n === 4 ? 1 : 2;
+    boxes.forEach(([bx,by,bwid,bh],i) => {
+      const col = PAD_CSS[i];
+      const isRight = reveal && i === cur.right;
+      rrect(g,bx,by,bwid,bh,18);
+      g.fillStyle = isRight ? "#d9ffe4" : reveal ? "#eef1f4" : "#ffffff"; g.fill();
+      g.lineWidth = 7; g.strokeStyle = isRight ? "#1f9d55" : col; g.stroke();
+      let tx = bx + bwid/2, maxW = bwid - 30;
+      const ph = photoFor(opts[i]), im = ph && photoImg(ph);
+      if (im && n === 2){
+        g.save(); g.beginPath(); g.arc(bx+60, by+bh/2, 42, 0, 7); g.clip(); g.drawImage(im, bx+18, by+bh/2-42, 84, 84); g.restore();
+        tx = bx + 110 + (bwid-120)/2; maxW = bwid - 130;
+      }
+      g.fillStyle = isRight ? "#14703c" : col; g.font = `700 ${fs}px 'Segoe UI',Tahoma,sans-serif`;
+      const words = String(opts[i]).split(/\s+/), lines = []; let line = "";
+      for (const w of words){ const test = line ? line+" "+w : w; if (g.measureText(test).width > maxW && line){ lines.push(line); line = w; } else line = test; }
+      if (line) lines.push(line);
+      if (maxLines === 1 && lines.length > 1) lines.splice(0, lines.length, lines.join(" "));
+      lines.slice(0,maxLines).forEach((l,k,arr) => g.fillText(l, tx, by+bh/2 + 2 + (k-(arr.length-1)/2)*lh, maxW));
+      if (isRight){ const rr2 = n === 4 ? 18 : 24; g.fillStyle = "#1f9d55"; g.beginPath(); g.arc(bx+bwid-12, by+12, rr2, 0, 7); g.fill();
+        g.fillStyle = "#fff"; g.font = `900 ${rr2+6}px sans-serif`; g.fillText("✓", bx+bwid-12, by+14); }
+    });
+    S.btex.needsUpdate = true;
+  }
+
+  // ----- round setup -----
+  function placeAtStart(){
+    const S = scene3d;
+    S.player.x = 0; S.player.z = 6.8;
+    S.bots.forEach((b,i) => {
+      const side = i % 2 ? 1 : -1, step = Math.floor(i/2) + 1;
+      const a = side * step * 0.22;
+      b.x = Math.sin(a)*7.4; b.z = Math.cos(a)*7.4*0.9;
+    });
+    S.chars.forEach(c => {
+      Object.assign(c, { y:0, vy:0, face:Math.PI, walk:0, target:null, frozen:false, happy:0, pad:-1 });
+      c.mats.forEach(m => m.color.copy(m.userData.orig));
+    });
+    S.ices.forEach(ice => ice.visible = false);
+    S.confetti.forEach(p => S.scene.remove(p.m)); S.confetti.length = 0;
+  }
+  function padOf(c){
+    for (let i=0;i<PADS.length;i++) if (Math.hypot(c.x-PADS[i].x, c.z-PADS[i].z) < PAD_R - 0.15) return i;
+    return -1;
+  }
+  function randomInPad(i){
+    const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*Math.max(0.3, PAD_R-0.9);
+    return { x:PADS[i].x + Math.cos(a)*r, z:PADS[i].z + Math.sin(a)*r };
+  }
+
+  // ----- input -----
+  const keys = {};
+  let joy = null, tapTarget = null;
+  const KEYMAP = { ArrowLeft:"l", a:"l", A:"l", ArrowRight:"r", d:"r", D:"r", ArrowUp:"u", w:"u", W:"u", ArrowDown:"d", s:"d", S:"d" };
+  document.addEventListener("keyup", e => { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; });
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+  document.addEventListener("keydown", e => {
+    if (!$("s-game").classList.contains("on")) return;
+    if (KEYMAP[e.key]){ keys[KEYMAP[e.key]] = true; tapTarget = null; e.preventDefault(); }
+    if ((e.key === "Enter" || e.key === " ") && $("b-next").style.display !== "none"){ e.preventDefault(); $("b-next").click(); }
+  });
+  const cv3 = $("three");
+  cv3.addEventListener("pointerdown", e => {
+    e.preventDefault(); try { cv3.setPointerCapture(e.pointerId); } catch(_){}
+    joy = { ox:e.clientX, oy:e.clientY, dx:0, dy:0, moved:false };
+  });
+  cv3.addEventListener("pointermove", e => {
+    if (!joy) return;
+    joy.dx = e.clientX - joy.ox; joy.dy = e.clientY - joy.oy;
+    if (!joy.moved && Math.hypot(joy.dx, joy.dy) > 12){
+      joy.moved = true; tapTarget = null;
+      const r = $("s-game").getBoundingClientRect(), j = $("joy");
+      j.style.left = (joy.ox - r.left) + "px"; j.style.top = (joy.oy - r.top) + "px"; j.style.display = "block";
+    }
+    if (joy.moved){
+      const len = Math.hypot(joy.dx, joy.dy), k = len > 40 ? 40/len : 1;
+      $("joy").firstElementChild.style.transform = `translate(${joy.dx*k}px,${joy.dy*k}px)`;
+    }
+  });
+  const endJoy = e => {
+    if (!joy) return;
+    if (!joy.moved && e.type === "pointerup" && scene3d){
+      const r = cv3.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+      const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, scene3d.camera);
+      const hit = new THREE.Vector3();
+      if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0), 0), hit)) tapTarget = { x:hit.x, z:hit.z };
+    }
+    joy = null; $("joy").style.display = "none";
+  };
+  ["pointerup","pointercancel"].forEach(ev => cv3.addEventListener(ev, endJoy));
+
+  // ----- simulation -----
+  function moveChar(c, vx, vz, speed, dt){
+    const len = Math.hypot(vx, vz);
+    if (len > 0.01){
+      vx /= len; vz /= len;
+      c.x += vx*speed*dt; c.z += vz*speed*dt;
+      c.walk += dt*12;
+      const want = Math.atan2(vx, vz);
+      let d = want - c.face; d = Math.atan2(Math.sin(d), Math.cos(d));
+      c.face += d * Math.min(1, dt*12);
+      return true;
+    }
+    c.walk = 0; return false;
+  }
+  function turnTo(c, ang, dt){ let d = ang - c.face; d = Math.atan2(Math.sin(d), Math.cos(d)); c.face += d*Math.min(1, dt*5); }
+  function animateChar(c, dt, now){
+    c.root.position.set(c.x, 0, c.z);
+    c.grp.rotation.y = c.face;
+    if (c.frozen) return;
+    if (c.happy > 0){ c.happy -= dt; if (c.y <= 0 && c.vy <= 0) c.vy = 5.2; }
+    if (c.y > 0 || c.vy > 0){ c.vy -= 16*dt; c.y += c.vy*dt; if (c.y < 0){ c.y = 0; c.vy = 0; } }
+    const sw = Math.sin(c.walk) * 0.7;
+    c.legs[0].rotation.x = sw; c.legs[1].rotation.x = -sw;
+    if (c.happy > 0){ c.arms[0].rotation.x = 0; c.arms[1].rotation.x = 0; c.arms[0].rotation.z = -2.6; c.arms[1].rotation.z = 2.6; }
+    else { c.arms[0].rotation.z = -0.15; c.arms[1].rotation.z = 0.15; c.arms[0].rotation.x = -sw; c.arms[1].rotation.x = sw; }
+    c.grp.position.y = c.y + (c.walk ? Math.abs(Math.sin(c.walk))*0.06 : Math.sin(now*2 + c.x)*0.015);
+  }
+  function separate(chars){
+    for (let i=0;i<chars.length;i++){
+      const a = chars[i];
+      for (let j=i+1;j<chars.length;j++){
+        const b = chars[j], dx = b.x-a.x, dz = b.z-a.z, d = Math.hypot(dx,dz), min = 1.15;
+        if (d < min && d > 0.0001){ const push = (min-d)/2, nx = dx/d, nz = dz/d; a.x -= nx*push; a.z -= nz*push; b.x += nx*push; b.z += nz*push; }
+      }
+      const r = Math.hypot(a.x, a.z), maxR = PLAT_R - 0.6;
+      if (r > maxR){ a.x *= maxR/r; a.z *= maxR/r; }
+      if (a.z < -7.2) a.z = -7.2;
+    }
+  }
+  function burstConfetti(i){
+    const S = scene3d;
+    for (let k=0;k<70;k++){
+      const m = new THREE.Mesh(S.confGeo, S.confMats[k % S.confMats.length]);
+      m.position.set(PADS[i].x + (Math.random()-0.5)*2, 3 + Math.random()*1.5, PADS[i].z + (Math.random()-0.5)*2);
+      S.scene.add(m);
+      S.confetti.push({ m, v:new THREE.Vector3((Math.random()-0.5)*5, 3+Math.random()*4, (Math.random()-0.5)*5), r:(Math.random()-0.5)*14 });
+    }
+  }
+
+  let lastT = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
+    if (!scene3d || !$("s-game").classList.contains("on")) return;
+    const S = scene3d, cur = game && game.cur;
+    S.wtex.offset.x += dt*0.004; S.wtex.offset.y += dt*0.006;
+
+    if (mp) mpFrame(S, cur, dt, now);
+    if (cur && cur.phase === "choose" && !mp){
+      const el = (now - cur.t0)/1000;
+      let vx = (keys.r?1:0) - (keys.l?1:0), vz = (keys.d?1:0) - (keys.u?1:0);
+      if (joy && joy.moved && Math.hypot(joy.dx, joy.dy) > 8){ vx = joy.dx; vz = joy.dy; }
+      else if (!vx && !vz && tapTarget){
+        vx = tapTarget.x - S.player.x; vz = tapTarget.z - S.player.z;
+        if (Math.hypot(vx,vz) < 0.15){ tapTarget = null; vx = vz = 0; }
+      }
+      moveChar(S.player, vx, vz, 5.2, dt);
+      S.bots.forEach(b => {
+        if (el > b.decideAt && !b.target) b.target = randomInPad(b.choice);
+        if (b.switchAt && el > b.switchAt){ b.choice = b.switchTo; b.target = randomInPad(b.choice); b.switchAt = 0; }
+        if (b.target){
+          const dx = b.target.x - b.x, dz = b.target.z - b.z;
+          if (Math.hypot(dx,dz) < 0.12){ b.walk = 0; turnTo(b, Math.PI, dt); }
+          else moveChar(b, dx, dz, 3.6 + b.speedBonus, dt);
+        }
+      });
+      separate(S.chars);
+      const p = padOf(S.player);
+      if (p !== S.player.pad){ S.player.pad = p; cur.enteredAt = el; }
+      // everyone has picked: hurry the timer
+      const botsDone = S.bots.every(b => b.target && !b.switchAt && Math.hypot(b.target.x-b.x, b.target.z-b.z) < 0.4);
+      if (!cur.ffwd && p >= 0 && botsDone && el > 3 && ANSWER_SECONDS - el > 1.5){
+        cur.ffwd = true; cur.t0 -= (ANSWER_SECONDS - el - 1.5)*1000;
+      }
+      const left = Math.max(0, 1 - ((now - cur.t0)/1000)/ANSWER_SECONDS);
+      const bar = $("timer-bar");
+      bar.style.transform = `scaleX(${left})`;
+      bar.style.background = left < 0.25 ? "var(--red)" : "var(--sun)";
+      if (left <= 0) resolveRound();
+    }
+
+    S.chars.forEach(c => animateChar(c, dt, now/1000));
+    S.ices.forEach(ice => { if (ice.visible && ice.scale.y < 1) ice.scale.y = Math.min(1, ice.scale.y + dt*3); });
+    for (const p of S.confetti){
+      if (p.m.position.y <= 0.05) continue;
+      p.v.y -= 6*dt; p.m.position.addScaledVector(p.v, dt);
+      p.m.rotation.x += p.r*dt; p.m.rotation.y += p.r*dt*0.7;
+      if (p.m.position.y < 0.05) p.m.position.y = 0.05;
+    }
+    drawBoard(dt);
+    S.renderer.render(S.scene, S.camera);
+  }
+  requestAnimationFrame(frame);
+
+  // =====================================================================
+  //  GAME FLOW
+  // =====================================================================
+  function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function pickWrongs(song, count, tricky){
+    const used = new Set([norm(song.title)]), out = [];
+    const add = title => { const k = norm(title); if (title && !used.has(k) && out.length < count){ used.add(k); out.push(title); } };
+    if (song.wrong) add(song.wrong);
+    // tricky: other songs by the same singer, so the voice doesn't give it away
+    const same = shuffle(pool.filter(s => s.title && norm(s.artist) === norm(song.artist)).map(s => s.title));
+    for (const ttl of same){ if (out.length >= Math.min(count, (song.wrong ? 1 : 0) + tricky)) break; add(ttl); }
+    shuffle(pool.filter(s => s.title).map(s => s.title)).forEach(add);
+    if (!song.synth) shuffle(EXTRA_TITLES.slice()).forEach(add);
+    while (out.length < count) out.push("?".repeat(out.length+1));
+    return out;
+  }
+  function show(id){
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id===id));
+    if (id === "s-game") resize3d();
+  }
+
+  async function startGame(custom){
+    if (busy) return;
+    const src = Array.isArray(custom) ? custom : library;
+    if (!src.length || !initScene()) return;
+    const withNames = src.filter(s => s.title);
+    if (!withNames.length){ $("start-status").textContent = t("noTitles"); return; }
+    pool = src;
+    const cands = shuffle(withNames.slice()), songs = [], missing = [];
+    const want = Math.min(ROUNDS, cands.length);
+    busy = true; ["b-play","b-demo","b-again"].forEach(id => $(id).disabled = true);
+    const status = $(document.querySelector("#s-end.on") ? "e-lbl" : "start-status");
+    for (let i=0; i<cands.length && songs.length < want; ){
+      const batch = cands.slice(i, i + Math.max(1, Math.min(5, want - songs.length))); i += batch.length;
+      status.textContent = t("finding", {n:songs.length, m:want});
+      const ok = await Promise.all(batch.map(s => s.lookup ? findPreview(s) : Promise.resolve(true)));
+      batch.forEach((s,k) => (ok[k] ? songs : missing).push(s));
+    }
+    busy = false; $("b-again").disabled = false; updateLibUI();
+    if (missing.length) lastNote = {key:"notFound", v:{x:missing.map(m => m.artist + " - " + m.title).join(", ")}};
+    if (!songs.length){ $("start-status").textContent = t("needNet") + noteText(); show("s-start"); return; }
+    $("start-status").textContent = noteText();
+    L = LEVELS[level]; ANSWER_SECONDS = L.answer;
+    game = { songs, i:0, score:0, streak:0, best:0, correct:0, log:[] };
+    scene3d.chars.forEach(c => c.score = 0);
+    $("h-total").textContent = songs.length;
+    show("s-game");
+    nextRound();
+  }
+
+  function nextRound(){
+    const S = scene3d, song = game.songs[game.i];
+    const n = L.pads;
+    applyLayout(n);
+    const opts = shuffle([song.title, ...pickWrongs(song, n-1, L.tricky)]);
+    const right = opts.indexOf(song.title);
+    const other = () => { let k; do { k = Math.random()*n|0; } while (k === right); return k; };
+    game.cur = { song, opts, right, phase:"choose", t0:performance.now(), enteredAt:0, ffwd:false, startAt:Math.random() };
+    placeAtStart();
+    S.bots.forEach(b => {
+      b.decideAt = 0.8 + Math.random()*ANSWER_SECONDS*0.45;
+      b.choice = Math.random() < L.botRight ? right : other();
+      b.switchAt = Math.random() < 0.15 && ANSWER_SECONDS > 9 ? b.decideAt + 1.5 + Math.random()*2 : 0;
+      b.switchTo = Math.random() < 0.5 ? right : other();
+      b.speedBonus = L.botSpeed + Math.random()*1.2;
+    });
+    $("h-round").textContent = game.i+1;
+    $("h-score").textContent = game.score;
+    $("h-streak").textContent = game.streak;
+    $("reveal").innerHTML = `<div class="song">${t("hint")}</div>`;
+    $("b-next").style.display = "none";
+    $("b-replay").style.display = L.replay ? "" : "none";
+    tapTarget = null;
+    playClip(song, game.cur.startAt);
+  }
+
+  function resolveRound(){
+    const S = scene3d, c = game.cur;
+    if (c.phase !== "choose") return;
+    c.phase = "reveal";
+    const k = padOf(S.player), ok = k === c.right;
+    let pts = 0;
+    if (ok){
+      game.streak++; game.correct++;
+      pts = Math.round((100 + Math.max(0, ANSWER_SECONDS - c.enteredAt) * 8 + (game.streak-1)*20) * L.mult);
+      game.score += pts;
+    } else game.streak = 0;
+    game.best = Math.max(game.best, game.streak);
+    S.player.score = game.score;
+
+    let nRight = ok ? 1 : 0;
+    S.bots.forEach(b => { if (padOf(b) === c.right){ b.score += Math.round((100 + Math.random()*60) * L.mult); nRight++; } });
+
+    revealVisuals(c.right, padOf);
+
+    const head = k === -1 ? t("timeup") : ok ? t("correct", {p:pts}) : t("wrong");
+    $("reveal").innerHTML = `<div class="big pop">${head}</div>
+      <div class="song">🎵 ${esc(c.song.title)} — ${esc(c.song.artist)}${c.song.via ? ` · 🎧 ${c.song.via}` : ""}</div>
+      <div class="song">${t("gotRight", {c:nRight, n:S.chars.length})}</div>`;
+    $("h-score").textContent = game.score;
+    $("h-streak").textContent = game.streak;
+    game.log.push({ ok, artist:c.song.artist, title:c.song.title });
+    $("b-replay").style.display = "none";
+    $("b-next").textContent = t(game.i+1 < game.songs.length ? "next" : "results");
+    $("b-next").style.display = "";
+    beep(ok);
+  }
+
+  // freeze the wrong circles (and whoever stands in them), confetti on the right one
+  function revealVisuals(right, padFn){
+    const S = scene3d, iceTint = new THREE.Color(0xa8e8ff);
+    let iceIdx = 0;
+    PADS.forEach((pd, i) => {
+      if (i === right) return;
+      const ice = S.ices[iceIdx++];
+      ice.position.set(pd.x, 0, pd.z); ice.scale.set(PAD_R/2.6, 0.01, PAD_R/2.6); ice.visible = true;
+    });
+    S.chars.forEach(ch => {
+      const p = padFn(ch);
+      if (p >= 0 && p !== right){ ch.frozen = true; ch.walk = 0; ch.mats.forEach(m => m.color.lerp(iceTint, 0.65)); }
+      else if (p === right) ch.happy = 2.2;
+    });
+    burstConfetti(right);
+  }
+
+  function endGame(){
+    stopAudio();
+    const S = scene3d;
+    $("e-score").textContent = game.score;
+    $("e-lbl").textContent = t("endLbl", {c:game.correct, n:game.songs.length, b:game.best});
+    const ranked = S.chars.slice().sort((a,b) => b.score - a.score);
+    const rank = ranked.indexOf(S.player) + 1;
+    $("e-board").innerHTML = `<div><b>${t("rank", {r:rank, n:ranked.length})}</b></div>` +
+      ranked.map((c,i) => `<div class="${c.isPlayer?"me":""}"><span>#${i+1}</span><span>${esc(c.isPlayer ? t("you") : c.name)}</span><span>${c.score}</span></div>`).join("");
+    show("s-end");
+  }
+
+  // =====================================================================
+  //  MULTIPLAYER: family on the same Wi-Fi (the laptop runs server.js)
+  // =====================================================================
+  let mp = null;
+  const mpAudio = new Audio();
+  const remotes = new Map();
+  const canMp = location.protocol === "http:" || location.protocol === "https:";
+  $("b-mp").style.display = canMp ? "" : "none";
+  $("mp-hint").style.display = canMp ? "none" : "";
+
+  function mpNow(){ return Date.now() + (mp ? mp.offset : 0); }
+  async function mpPost(path, body){
+    try {
+      const r = await fetch(path, { method:"POST", headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify(Object.assign({ id: mp && mp.id }, body || {})) });
+      return await r.json();
+    } catch(_){ return { error:"net" }; }
+  }
+  function unlockAudio(){
+    // phones only play sound after a tap: "warm up" the player now so later songs can start by themselves
+    try { mpAudio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; const pr = mpAudio.play(); if (pr) pr.catch(() => {}); } catch(_){}
+    try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); } catch(_){}
+  }
+  function mpView(){
+    $("mp-join").style.display = mp ? "none" : "";
+    $("mp-room").style.display = mp ? "" : "none";
+    if (mp && mp.lastLobby) mpLobby(mp.lastLobby);
+  }
+  $("b-mp").onclick = () => {
+    try { $("mp-name").value = localStorage.getItem("wsi-name") || ""; } catch(_){}
+    $("mp-status").textContent = "";
+    show("s-lobby"); mpView();
+    if (!mp) setTimeout(() => $("mp-name").focus(), 50);
+  };
+  $("mp-name").addEventListener("keydown", e => { if (e.key === "Enter") ($("mp-code").value.trim() ? $("b-join") : $("b-create")).click(); });
+  $("mp-code").addEventListener("input", () => { $("mp-code").value = $("mp-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); });
+  $("mp-code").addEventListener("keydown", e => { if (e.key === "Enter") $("b-join").click(); });
+  function mpName(){
+    const name = $("mp-name").value.trim();
+    if (!name){ $("mp-name").focus(); return null; }
+    try { localStorage.setItem("wsi-name", name); } catch(_){}
+    return name;
+  }
+  async function mpRequest(path, body){
+    return fetch(path, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
+      .then(x => x.json()).catch(() => ({ error:"net" }));
+  }
+  function mpErr(code){ return t(code === "full" ? "mpFull" : code === "noroom" ? "mpNoRoom" : "mpLost"); }
+  function mpBegin(r, name){
+    mp = { id:r.id, code:r.code, name, offset:0, synced:false, hostId:null, names:{}, lastPos:0, posBusy:false, level:"normal" };
+    try { sessionStorage.setItem("wsi-mp-id", r.id); sessionStorage.setItem("wsi-mp-code", r.code); } catch(_){}
+    $("mp-code-show").textContent = r.code;
+    $("mp-status").textContent = "";
+    try { history.replaceState(null, "", "?room=" + r.code); } catch(_){}
+    initScene();
+    mpConnect(); mpView();
+  }
+  $("b-create").onclick = async () => {
+    const name = mpName(); if (!name) return;
+    unlockAudio();
+    const r = await mpRequest("/mp/create", { name });
+    if (r.error || !r.id){ $("mp-status").textContent = mpErr(r.error); return; }
+    mpBegin(r, name);
+  };
+  $("b-join").onclick = async () => {
+    const name = mpName(); if (!name) return;
+    const code = $("mp-code").value.trim().toUpperCase();
+    if (code.length !== 4){ $("mp-status").textContent = t("needCode"); $("mp-code").focus(); return; }
+    unlockAudio();
+    let oldId = null, oldCode = null;
+    try { oldId = sessionStorage.getItem("wsi-mp-id"); oldCode = sessionStorage.getItem("wsi-mp-code"); } catch(_){}
+    const r = await mpRequest("/mp/join", { name, code, id: oldCode === code ? oldId : null });
+    if (r.error || !r.id){ $("mp-status").textContent = mpErr(r.error); return; }
+    mpBegin(r, name);
+  };
+  $("b-share").onclick = async () => {
+    if (!mp) return;
+    const url = location.origin + location.pathname + "?room=" + mp.code;
+    const text = t("title").replace(/<[^>]+>/g, "") + " — " + t("roomCode") + ": " + mp.code;
+    try { if (navigator.share){ await navigator.share({ title:document.title, text, url }); return; } } catch(_){ return; }
+    try { await navigator.clipboard.writeText(text + "\n" + url); $("mp-status").textContent = t("copied"); }
+    catch(_){ prompt(t("share"), url); }
+  };
+  // opened from a shared link like  ...?room=K7QX  → go straight to the join screen
+  (function(){
+    const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+    if (!canMp || !code) return;
+    $("mp-code").value = code;
+    setTimeout(() => { $("b-mp").click(); }, 0);
+  })();
+  function mpConnect(){
+    const es = new EventSource("/mp/events?id=" + encodeURIComponent(mp.id));
+    mp.es = es; mp.fails = 0;
+    es.onopen = () => { if (mp){ mp.fails = 0; if ($("mp-status").textContent === t("mpLost")) $("mp-status").textContent = ""; } };
+    es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(_){ return; } if (mp) mpMsg(m); };
+    es.onerror = () => {
+      if (!mp) return;
+      $("mp-status").textContent = t("mpLost");
+      if (++mp.fails > 4){ es.close(); mp.es = null; mpRejoin(); }
+    };
+  }
+  async function mpRejoin(){
+    // the laptop restarted: join again with the same name
+    if (!mp) return;
+    const r = await mpRequest("/mp/join", { name:mp.name, code:mp.code, id:mp.id });
+    if (!mp) return;
+    if (r.id){ mp.id = r.id; try { sessionStorage.setItem("wsi-mp-id", r.id); } catch(_){} mpConnect(); }
+    else if (r.error === "noroom"){
+      // the room is gone (server restarted): back to the join screen
+      if (mp.es) mp.es.close(); mp = null; mpExitScene(); stopAudio();
+      show("s-lobby"); mpView(); $("mp-status").textContent = t("mpNoRoom");
+    }
+    else setTimeout(mpRejoin, 3000);
+  }
+  function mpLeave(){
+    if (!mp) return;
+    mpPost("/mp/leave");
+    if (mp.es) mp.es.close();
+    clearInterval(mp.cd); clearTimeout(mp.clipWait);
+    mp = null;
+    try { sessionStorage.removeItem("wsi-mp-id"); sessionStorage.removeItem("wsi-mp-code"); history.replaceState(null, "", location.pathname); } catch(_){}
+    mpExitScene(); stopAudio();
+  }
+  $("b-mp-leave").onclick = () => { mpLeave(); show("s-start"); };
+  $("b-mp-start").onclick = () => { unlockAudio(); mpPost("/mp/start", { level:mp.level }); };
+  document.querySelectorAll("#mp-levels button").forEach(b => b.onclick = () => {
+    if (!mp || mp.hostId !== mp.id) return;
+    mp.level = b.dataset.level; mpPost("/mp/level", { level:mp.level }); mpShowLevel();
+  });
+  function mpShowLevel(){
+    document.querySelectorAll("#mp-levels button").forEach(b => b.classList.toggle("on", b.dataset.level === mp.level));
+    $("mp-level-info").textContent = t(mp.level + "Info");
+  }
+
+  function mpMsg(m){
+    if (m.now){ const est = m.now - Date.now(); mp.offset = mp.synced ? mp.offset*0.9 + est*0.1 : est; mp.synced = true; }
+    switch (m.t){
+      case "lobby":   mpLobby(m); break;
+      case "loading": $("mp-status").textContent = m.m ? t("finding", { n:m.n, m:m.m }) : t("mpLoading"); break;
+      case "error":   $("mp-status").textContent = t(m.key || "needNet"); break;
+      case "round":   mpRound(m); break;
+      case "pos":     mpPos(m); break;
+      case "endsAt":  if (game && game.cur) game.cur.endsAt = m.endsAt; break;
+      case "reveal":  mpReveal(m); break;
+      case "end":     mpEnd(m); break;
+      case "stopped": stopAudio(); show("s-lobby"); mpView(); break;
+    }
+  }
+  function mpLobby(m){
+    mp.lastLobby = m; mp.hostId = m.hostId; mp.level = m.level || mp.level;
+    if (m.code){ mp.code = m.code; $("mp-code-show").textContent = m.code; }
+    m.players.forEach(pl => { mp.names[pl.id] = pl.name; });
+    // people who left disappear from the platform
+    for (const id of [...remotes.keys()]) if (!m.players.some(pl => pl.id === id)) mpDropRemote(id);
+    const hostName = (m.players.find(pl => pl.id === m.hostId) || {}).name || "?";
+    $("mp-players").innerHTML = m.players.map(pl =>
+      `<div class="${pl.id === mp.id ? "me" : ""}"><span>${pl.id === m.hostId ? "👑" : "🙂"}</span><span>${esc(pl.name)}${pl.id === mp.id ? " (" + esc(t("you")) + ")" : ""}${pl.id === m.hostId ? " · " + esc(t("host")) : ""}</span><span>${pl.online ? "" : "…"}${m.phase !== "lobby" ? " " + pl.score : ""}</span></div>`).join("");
+    const isHost = m.hostId === mp.id, waiting = m.phase === "lobby" || m.phase === "end";
+    $("mp-host").style.display = isHost && waiting ? "" : "none";
+    if (isHost) mpShowLevel();
+    const st = $("mp-status");
+    if (!isHost && waiting) st.textContent = t("waitHost", { x:hostName });
+    else if (m.phase === "choose" || m.phase === "reveal"){ if (!$("s-game").classList.contains("on")) st.textContent = t("mpInGame"); }
+    else if (isHost && waiting && (st.textContent === t("mpInGame") || /…$/.test(st.textContent))) st.textContent = "";
+  }
+  function mpRemote(id){
+    let r = remotes.get(id);
+    if (!r){
+      let h = 7; for (const ch of id) h = (h*31 + ch.charCodeAt(0)) % 2147483646;
+      r = makeChar(randomLook(rng(h + 1)), mp.names[id] || "?", false);
+      r.mpId = id; r.tx = r.x = 0; r.tz = r.z = 6.5; r.tface = Math.PI; r.tmoving = 0;
+      remotes.set(id, r); scene3d.scene.add(r.root); scene3d.chars.push(r);
+    }
+    return r;
+  }
+  function mpDropRemote(id){
+    const r = remotes.get(id); if (!r) return;
+    if (scene3d){ scene3d.scene.remove(r.root); scene3d.chars = scene3d.chars.filter(c => c !== r); }
+    remotes.delete(id);
+  }
+  function mpEnterScene(S){
+    S.bots.forEach(b => { b.root.visible = false; });
+    S.chars = [S.player, ...remotes.values()];
+    S.player.tagMat.map = tagTexture(mp.name, "#7CFF9B", "#1a1a1a"); S.player.tagMat.needsUpdate = true;
+  }
+  function mpExitScene(){
+    for (const id of [...remotes.keys()]) mpDropRemote(id);
+    if (!scene3d) return;
+    scene3d.bots.forEach(b => { b.root.visible = true; });
+    scene3d.chars = [scene3d.player, ...scene3d.bots];
+    scene3d.youTag();
+  }
+
+  function mpRound(m){
+    const S = initScene(); if (!S) return;
+    mpEnterScene(S);
+    level = m.level; L = LEVELS[m.level]; ANSWER_SECONDS = L.answer;
+    applyLayout(L.pads);
+    if (!game || !game.mp || m.i === 0) game = { mp:true, songs:new Array(m.total), i:0, score:0, streak:0, best:0, correct:0, log:[] };
+    game.i = m.i;
+    const lead = m.startsAt - mpNow();
+    game.cur = { song:m.song, opts:m.opts, right:-1, phase:"choose", t0:performance.now() + lead,
+                 startsAt:m.startsAt, endsAt:m.endsAt, enteredAt:0, startAt:m.startAt };
+    S.chars.forEach(c => { Object.assign(c, { y:0, vy:0, face:Math.PI, walk:0, target:null, frozen:false, happy:0, pad:-1 }); c.mats.forEach(mm => mm.color.copy(mm.userData.orig)); });
+    S.ices.forEach(i => i.visible = false);
+    S.confetti.forEach(p => S.scene.remove(p.m)); S.confetti.length = 0;
+    for (const [id, sl] of Object.entries(m.slots)){
+      if (id === mp.id){ S.player.x = sl[0]; S.player.z = sl[1]; continue; }
+      const r = mpRemote(id); r.x = r.tx = sl[0]; r.z = r.tz = sl[1]; r.face = r.tface = Math.PI;
+    }
+    $("h-round").textContent = m.i + 1; $("h-total").textContent = m.total;
+    $("h-score").textContent = game.score; $("h-streak").textContent = game.streak;
+    $("reveal").innerHTML = `<div class="song">${t("hint")}</div>`;
+    $("b-next").style.display = "none"; $("b-replay").style.display = L.replay ? "" : "none";
+    tapTarget = null; clearInterval(mp.cd);
+    show("s-game");
+    clearTimeout(mp.clipWait);
+    mp.clipWait = setTimeout(() => playClip(m.song, m.startAt), Math.max(0, lead));
+  }
+  function mpPos(m){
+    if (!scene3d) return;
+    for (const [id, x, z, face, moving] of m.p){
+      if (id === mp.id) continue;
+      const r = mpRemote(id);
+      if (r.frozen) continue;
+      r.tx = x; r.tz = z; r.tface = face; r.tmoving = moving;
+    }
+  }
+  function mpFrame(S, cur, dt, now){
+    for (const r of remotes.values()){
+      if (r.frozen) continue;
+      const k = Math.min(1, dt*10);
+      r.x += (r.tx - r.x)*k; r.z += (r.tz - r.z)*k;
+      let d = r.tface - r.face; d = Math.atan2(Math.sin(d), Math.cos(d)); r.face += d*k;
+      r.walk = r.tmoving ? r.walk + dt*12 : 0;
+    }
+    if (!cur || cur.phase !== "choose") return;
+    const tNow = mpNow();
+    if (tNow >= cur.startsAt && tNow < cur.endsAt){
+      let vx = (keys.r?1:0) - (keys.l?1:0), vz = (keys.d?1:0) - (keys.u?1:0);
+      if (joy && joy.moved && Math.hypot(joy.dx, joy.dy) > 8){ vx = joy.dx; vz = joy.dy; }
+      else if (!vx && !vz && tapTarget){
+        vx = tapTarget.x - S.player.x; vz = tapTarget.z - S.player.z;
+        if (Math.hypot(vx,vz) < 0.15){ tapTarget = null; vx = vz = 0; }
+      }
+      moveChar(S.player, vx, vz, 5.2, dt);
+      for (const r of remotes.values()){
+        const dx = S.player.x - r.x, dz = S.player.z - r.z, dd = Math.hypot(dx, dz);
+        if (dd < 1.1 && dd > 0.001){ S.player.x = r.x + dx/dd*1.1; S.player.z = r.z + dz/dd*1.1; }
+      }
+      const rr = Math.hypot(S.player.x, S.player.z), maxR = PLAT_R - 0.6;
+      if (rr > maxR){ S.player.x *= maxR/rr; S.player.z *= maxR/rr; }
+      if (S.player.z < -7.2) S.player.z = -7.2;
+      if (now - mp.lastPos > 100 && !mp.posBusy){
+        mp.lastPos = now; mp.posBusy = true;
+        mpPost("/mp/pos", { x:S.player.x, z:S.player.z, face:S.player.face, moving:S.player.walk ? 1 : 0 }).finally(() => { if (mp) mp.posBusy = false; });
+      }
+    } else S.player.walk = 0;
+    const left = Math.max(0, Math.min(1, (cur.endsAt - tNow) / (ANSWER_SECONDS*1000)));
+    const bar = $("timer-bar");
+    bar.style.transform = `scaleX(${left})`;
+    bar.style.background = left < 0.25 ? "var(--red)" : "var(--sun)";
+  }
+  function mpReveal(m){
+    const S = scene3d, c = game && game.cur;
+    if (!S || !c || c.phase === "reveal") return;
+    c.right = m.right; c.phase = "reveal";
+    // put everyone exactly where the laptop saw them
+    for (const r of remotes.values()){ r.x = r.tx; r.z = r.tz; }
+    const res = m.results[mp.id] || { pad:-1, ok:false, pts:0, score:game.score, streak:0 };
+    revealVisuals(m.right, ch => ch === S.player ? res.pad : ((m.results[ch.mpId] || {}).pad ?? -1));
+    game.score = res.score; game.streak = res.streak;
+    if (res.ok) game.correct++;
+    game.best = Math.max(game.best, game.streak);
+    const all = Object.values(m.results), nRight = all.filter(x => x.ok).length;
+    const head = res.pad === -1 ? t("timeup") : res.ok ? t("correct", { p:res.pts }) : t("wrong");
+    const top = m.scores.slice().sort((a,b) => b.score - a.score).slice(0, 3)
+      .map((x,i) => `${["🥇","🥈","🥉"][i]} ${esc(x.id === mp.id ? t("you") : x.name)} ${x.score}`).join("&nbsp;&nbsp;");
+    const tick = () => {
+      const n = Math.max(0, Math.ceil((m.nextAt - mpNow())/1000));
+      $("reveal").innerHTML = `<div class="big pop" style="animation:none">${head}</div>
+        <div class="song">🎵 ${esc(c.song.title)} — ${esc(c.song.artist)}${c.song.via ? ` · 🎧 ${c.song.via}` : ""}</div>
+        <div class="song">${t("gotRight", { c:nRight, n:all.length })}</div>
+        <div class="song">${top}</div>
+        <div class="song">${t(m.last ? "resultsIn" : "nextIn", { n })}</div>`;
+    };
+    $("reveal").innerHTML = `<div class="big pop">${head}</div>`;
+    clearInterval(mp.cd); setTimeout(tick, 350); mp.cd = setInterval(tick, 500);
+    $("h-score").textContent = game.score; $("h-streak").textContent = game.streak;
+    $("b-replay").style.display = "none"; $("b-next").style.display = "none";
+    beep(res.ok);
+  }
+  function mpEnd(m){
+    clearInterval(mp.cd); clearTimeout(mp.clipWait);
+    stopAudio();
+    const rank = m.ranking.findIndex(x => x.id === mp.id) + 1;
+    const me = m.ranking.find(x => x.id === mp.id) || { score:game ? game.score : 0, correct:0 };
+    $("e-score").textContent = me.score;
+    $("e-lbl").textContent = t("endLbl", { c:me.correct, n:m.total, b:game ? game.best : 0 });
+    $("e-board").innerHTML = `<div><b>${t("rank", { r:rank || "-", n:m.ranking.length })}</b></div>` +
+      m.ranking.map((x,i) => `<div class="${x.id === mp.id ? "me" : ""}"><span>${["🥇","🥈","🥉"][i] || "#" + (i+1)}</span><span>${esc(x.id === mp.id ? t("you") : x.name)}</span><span>${x.score}</span></div>`).join("");
+    show("s-end");
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+  $("b-play").onclick = () => startGame();
+  $("b-replay").onclick = () => { if (game && game.cur && game.cur.phase === "choose" && L.replay) playClip(game.cur.song, game.cur.startAt); };
+  $("b-next").onclick = () => { stopAudio(); game.i++; game.i < game.songs.length ? nextRound() : endGame(); };
+  $("b-again").onclick = () => { if (mp){ mpPost("/mp/lobby"); show("s-lobby"); mpView(); } else startGame(pool); };
+  $("b-home").onclick = () => { stopAudio(); if (mp) mpLeave(); show("s-start"); };
+  function showLevel(){
+    document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("on", b.dataset.level === level));
+    $("level-info").textContent = t(level + "Info");
+  }
+  document.querySelectorAll("#levels button").forEach(b => b.onclick = () => {
+    level = b.dataset.level; L = LEVELS[level]; ANSWER_SECONDS = L.answer;
+    try { localStorage.setItem("wsi-level", level); } catch(_){}
+    showLevel();
+  });
+  document.querySelectorAll("#langs button").forEach(b => b.onclick = () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem("wsi-lang", lang); } catch(_){}
+    applyLang();
+  });
+  applyLang();
+})();
+</script>
+</body>
+</html>

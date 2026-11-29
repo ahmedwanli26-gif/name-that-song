@@ -1,0 +1,12 @@
+{
+  "name": "name-that-song",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kurdish song guessing party game with room codes",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

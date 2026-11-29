@@ -1,0 +1,66 @@
+NAME THAT SONG - Kurdish song guessing game
+=========================================
+
+PLAY ON PC
+1. Double-click index.html (opens in your browser).
+2. Tap Play. It comes with 30 real Kurdish songs ready to go.
+   The game plays each song's official 30-second preview (needs internet).
+3. Run into the circle with the right song name before time runs out.
+
+ADD YOUR OWN SONGS (easiest)
+- On the start screen, scroll to "Songs by name".
+- Type one song per line:   Singer - Song      e.g.  Aynur - Nesrin
+- Tap "Save list". The game finds the preview by itself.
+- Songs it can't find are listed after you press Play; check the spelling.
+- "Starter list" puts the 30 starter songs back.
+- To change the starter list for good, edit songlist.js in Notepad.
+
+USING YOUR OWN AUDIO FILES (optional, works offline):
+- Tap "Add songs" and pick files named like  Singer - Song.mp3
+
+KEEP SONGS SAVED (no picking every time)
+- Put the files in the "songs" folder.
+- Open songs.js in Notepad and add one line per song (example is inside).
+- You can set the exact wrong answer (a song name) with  wrong: "Song"
+
+PLAY ON PHONE
+- Copy the whole folder to your phone and open index.html in Chrome,
+  or just open index.html and use "Add songs" to pick files on the phone.
+
+Controls: a song plays, run your character (green "You" tag) into the
+red or blue circle with the right song name before the timer ends.
+The wrong circle freezes into ice! 7 computer players play with you.
+PC: arrow keys or WASD (or click a spot), Enter = next song.
+Phone: drag anywhere like a joystick, or tap a spot to run there.
+The 3D engine is saved in the "lib" folder (keep it next to index.html).
+Song previews need internet; your own audio files work offline.
+
+SINGER PHOTOS (optional)
+- Put pictures in the "photos" folder and list them in songs.js under
+  SINGER_PHOTOS. They show on the big board next to the names.
+
+LEVELS (pick on the start screen)
+- Easy:   2 circles, 14 s to run, long clip from the start of the song.
+- Normal: 3 circles, 11 s, 12 s clip from a random spot, points x1.5.
+- Hard:   4 circles, 8 s, 8 s of music (lasts as long as the timer), no replay, wrong answers are
+          other songs by the SAME singer, smarter computer players, points x2.
+
+PLAY WITH FAMILY (everyone on their own phone, same game)
+1. On the laptop, double-click "PLAY ON PHONES.bat". A black window shows
+   the address, for example  http://192.168.0.229:8000
+   (if Windows asks about the firewall: tick Private networks, Allow).
+2. Everyone connects to the same Wi-Fi and opens that address.
+3. Tap "Play with family", type your name, tap Join.
+4. The first one to join is the host: pick a level and press Start.
+   Everyone hears the same song and races on the same platform.
+5. Next songs start by themselves. At the end you see one shared scoreboard.
+   "Play again" brings everyone back to the room.
+Up to 8 players. Keep the black window open while you play.
+The laptop can also join as a player at http://localhost:8000
+
+IF THE PHONES CAN NOT OPEN THE WI-FI ADDRESS
+Use "PLAY ONLINE (any phone).bat" instead. It makes a web link (ending in
+.pinggy-free.link) that works on any phone, on Wi-Fi or mobile data.
+The free link lasts 60 minutes, then run the file again for a new link.
+Note: Virgin Media "Virus Safe" blocks some link services (like lhr.life);
+pinggy links work on this connection.
