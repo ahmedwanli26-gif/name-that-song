@@ -179,11 +179,6 @@
         <button data-mode="mixed" data-t="modeMixed"></button>
       </div>
       <select class="pl-select" id="playlist" aria-label="Playlist"></select>
-      <div class="levels worlds" id="worlds" style="margin-top:8px">
-        <button data-world="village" data-t="worldVillage"></button>
-        <button data-world="ocean" data-t="worldOcean"></button>
-        <button data-world="newroz" data-t="worldNewroz" class="newroz-btn"></button>
-      </div>
       <button class="btn primary" id="b-play" data-t="play" disabled></button>
       <label class="btn owner-only" for="f-songs" data-t="add"></label>
       <input type="file" id="f-songs" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple>
@@ -271,12 +266,6 @@
           <button data-mode="title" data-t="modeTitle"></button>
           <button data-mode="artist" data-t="modeArtist"></button>
           <button data-mode="mixed" data-t="modeMixed"></button>
-        </div>
-        <p class="mini-lbl" data-t="worldLbl"></p>
-        <div class="levels worlds" id="mp-worlds">
-          <button data-world="village" data-t="worldVillage"></button>
-          <button data-world="ocean" data-t="worldOcean"></button>
-          <button data-world="newroz" data-t="worldNewroz" class="newroz-btn"></button>
         </div>
         <p class="mini-lbl" data-t="playlist"></p>
         <select class="pl-select" id="mp-playlist"></select>
@@ -372,7 +361,7 @@
       playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers",
       plMale:"👨 Male singers", plBand:"🎸 Bands", plOnly:"🎤 Only {x}",
       worldLbl:"World", worldOcean:"🌊 Ocean", worldVillage:"🏔️ Mountain village", worldNewroz:"🔥 Newroz night",
-      kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l} · {p} · {w}",
+      kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l} · {p}",
       mpBtn:"👨‍👩‍👧 Play with friends & family",
       mpNeedServer:"To play with family on different phones, open the game's online link (or double-click \"PLAY ON PHONES.bat\" on the laptop).",
       mpTitle:"Play together", mpSub:"Create a room and share the code, or join someone else's room with their code.",
@@ -419,7 +408,7 @@
       playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin",
       plMale:"👨 Stranbêjên mêr", plBand:"🎸 Kom", plOnly:"🎤 Tenê {x}",
       worldLbl:"Cîhan", worldOcean:"🌊 Derya", worldVillage:"🏔️ Gundê çiya", worldNewroz:"🔥 Şeva Newrozê",
-      kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l} · {p} · {w}",
+      kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l} · {p}",
       mpBtn:"👨‍👩‍👧 Bi heval û malbatê re bilîze",
       mpNeedServer:"Ji bo ku bi malbatê re li ser telefonên cuda bilîzî: li ser laptopê du caran li \"PLAY ON PHONES.bat\" bitikîne û navnîşana ku nîşan dide veke.",
       mpTitle:"Bi hev re bilîzin", mpSub:"Odeyekê ava bike û kodê parve bike, an jî bi koda kesekî din tevlî odeya wî bibe.",
@@ -466,7 +455,7 @@
       playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان",
       plMale:"👨 گۆرانیبێژە پیاوەکان", plBand:"🎸 گرووپەکان", plOnly:"🎤 تەنها {x}",
       worldLbl:"جیهان", worldOcean:"🌊 دەریا", worldVillage:"🏔️ گوندی شاخ", worldNewroz:"🔥 شەوی نەورۆز",
-      kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l} · {p} · {w}",
+      kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l} · {p}",
       mpBtn:"👨‍👩‍👧 لەگەڵ هاوڕێ و خێزان یاری بکە",
       mpNeedServer:"بۆ یاریکردن لەگەڵ خێزان لەسەر چەند مۆبایلێک: لەسەر لاپتۆپەکە دووجار کرتە لە «PLAY ON PHONES.bat» بکە و ئەو ناونیشانەی پیشانی دەدات بکەرەوە.",
       mpTitle:"پێکەوە یاری بکەن", mpSub:"ژوورێک دروست بکە و کۆدەکە بڵاو بکەرەوە، یان بە کۆدی کەسێکی تر بچۆ ناو ژوورەکەی.",
@@ -834,11 +823,11 @@
     { m:[0x6e2232, 0xd9a441], f:[0xe0702a, 0x2f2a6a] },
   ];
   const HEADS = { m:["none", "jamana", "jamanaRed", "kolos"], f:["none", "kofi", "scarf", "flowers"] };
-  const ACCS = { m:["dagger", "hanky", "beads", "mustache"], f:["necklace", "hanky", "bracelets", "forehead"] };
+  const ACCS = { m:["hanky", "beads", "mustache"], f:["necklace", "hanky", "bracelets", "forehead"] };
   const ACC_LABELS = {
-    en:{ m:["🗡️ Dagger", "🧣 Handkerchief", "📿 Beads", "👨 Moustache"], f:["🪙 Coin necklace", "🧣 Handkerchief", "✨ Bracelets", "🔸 Forehead coins"] },
-    kmr:{ m:["🗡️ Xencer", "🧣 Destmal", "📿 Tizbî", "👨 Simbêl"], f:["🪙 Gerdenî", "🧣 Destmal", "✨ Bazin", "🔸 Zêrên eniyê"] },
-    ckb:{ m:["🗡️ خەنجەر", "🧣 دەسماڵ", "📿 تەزبێح", "👨 سمێڵ"], f:["🪙 گەردانە", "🧣 دەسماڵ", "✨ بازن", "🔸 زێڕی ناوچەوان"] } };
+    en:{ m:["🧣 Handkerchief", "📿 Beads", "👨 Moustache"], f:["🪙 Coin necklace", "🧣 Handkerchief", "✨ Bracelets", "🔸 Forehead coins"] },
+    kmr:{ m:["🧣 Destmal", "📿 Tizbî", "👨 Simbêl"], f:["🪙 Gerdenî", "🧣 Destmal", "✨ Bazin", "🔸 Zêrên eniyê"] },
+    ckb:{ m:["🧣 دەسماڵ", "📿 تەزبێح", "👨 سمێڵ"], f:["🪙 گەردانە", "🧣 دەسماڵ", "✨ بازن", "🔸 زێڕی ناوچەوان"] } };
   const HEAD_LABELS = {
     kmr:{ m:["✖", "⚫ Cemedanî", "🔴 Cemedanî", "🟤 Kum"], f:["✖", "🪙 Kofî", "🧣 Laçik", "🌸 Gul"] },
     ckb:{ m:["✖", "⚫ جامانە", "🔴 جامانە", "🟤 کڵاو"], f:["✖", "🪙 کۆفی", "🧣 لەچک", "🌸 گوڵ"] } };
@@ -1126,8 +1115,7 @@
   if (NEWROZ_SEASON || isOwner) document.body.classList.add("newroz-season");
   const pickable = w => WORLDS.includes(w) && (w !== "newroz" || NEWROZ_SEASON || isOwner);
   let world = "village";
-  try { const v = localStorage.getItem("wsi-world"); if (pickable(v)) world = v; } catch(_){}
-  { const q = (new URLSearchParams(location.search).get("theme") || "").toLowerCase(); if (WORLDS.includes(q)) world = q; }
+  { const q = (new URLSearchParams(location.search).get("theme") || "").toLowerCase(); if (isOwner && WORLDS.includes(q)) world = q; }
   // switch the 3D world (removes the old one, builds the new one)
   function applyWorld(w){
     const S = scene3d; if (!S) return;

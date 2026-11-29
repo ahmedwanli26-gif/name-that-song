@@ -570,7 +570,7 @@ const server = http.createServer(async (req, res) => {
       if (MODES.includes(body.mode)) room.mode = body.mode;
       if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
       if (typeof body.playlist === "string" && playlistOptions().some(o => o.id === body.playlist)) room.playlist = body.playlist;
-      if (["village", "ocean", "newroz"].includes(body.world)) room.world = body.world;
+      // only the Mountain village world for now
       sendLobby(room);
     }
     return json(res, { ok:1 });
