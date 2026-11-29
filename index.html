@@ -68,6 +68,9 @@
   .swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--sun)}
   .hatbtn{width:auto;min-width:52px;padding:8px 12px;font-size:20px;border-radius:999px;background:var(--line);border:2px solid transparent}
   .hatbtn.on{border-color:var(--sun)}
+  #look-card{margin-top:14px;text-align:start}
+  #look-prev{display:block;margin:0 auto 4px;width:180px;height:220px;border-radius:16px;background:radial-gradient(circle at 50% 70%,rgba(246,192,38,.25),rgba(255,255,255,.03) 70%)}
+  .levels button.on[data-g]{background:#c8323a;border-color:#c8323a;color:#fff}
   .kick{width:auto;padding:2px 10px;font-size:14px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--muted);margin-inline-start:8px}
   .emotes{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
   .emotes button{width:auto;padding:6px 10px;font-size:22px;border-radius:999px;background:rgba(10,30,45,.55);line-height:1}
@@ -187,6 +190,18 @@
       <button class="btn ghost owner-only" id="b-demo" data-t="demo"></button>
       <button class="btn" id="b-mp" data-t="mpBtn" style="background:#2c4d7a"></button>
       <p class="credit" id="mp-hint" data-t="mpNeedServer" style="text-align:center"></p>
+      <div id="look-slot-start">
+        <div class="card" id="look-card">
+          <h3 data-t="look"></h3>
+          <canvas id="look-prev" width="180" height="220"></canvas>
+          <p class="mini-lbl" data-t="lookStyle"></p>
+          <div class="levels" id="look-g"><button data-g="0" data-t="man"></button><button data-g="1" data-t="woman"></button></div>
+          <p class="mini-lbl" data-t="outfit"></p><div class="swatches" id="look-o"></div>
+          <p class="mini-lbl" data-t="hat"></p><div class="swatches" id="look-h"></div>
+          <p class="mini-lbl" data-t="accLbl"></p><div class="swatches" id="look-a"></div>
+          <p class="mini-lbl" data-t="skin"></p><div class="swatches" id="look-s"></div>
+        </div>
+      </div>
     </div>
     <div class="status" id="start-status"></div>
     <div class="card owner-only" style="margin-top:14px">
@@ -248,11 +263,7 @@
         <button class="btn" id="b-share" data-t="share" style="margin-top:10px"></button>
       </div>
       <div class="card"><h3 data-t="players"></h3><div class="list" id="mp-players"></div></div>
-      <div class="card" id="mp-look">
-        <h3 data-t="look"></h3>
-        <p class="mini-lbl" data-t="outfit"></p><div class="swatches" id="look-shirts"></div>
-        <p class="mini-lbl" data-t="hat"></p><div class="swatches" id="look-hats"></div>
-      </div>
+      <div id="look-slot-mp"></div>
       <p class="level-info" id="mp-settings-line"></p>
       <div id="mp-host">
         <p class="mini-lbl" data-t="modeLbl"></p>
@@ -357,7 +368,7 @@
       tagline:"The Kurdish music party game", tapStart:"▶ Tap to start", final:"⭐ FINAL ROUND – double points! ⭐",
       modeTitle:"🎵 Song name", modeArtist:"🎤 Singer", modeMixed:"🔀 Mixed", modeLbl:"What to guess", levelLbl:"Level",
       qArtist:"Who sang this song?", hintArtist:"Run to the circle with the right singer! Arrow keys / WASD, or drag / tap",
-      rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Hat",
+      rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Headwear", lookStyle:"Style", man:"👨 Man", woman:"👩 Woman", skin:"Skin", accLbl:"Accessories (pick any)",
       playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers",
       plMale:"👨 Male singers", plBand:"🎸 Bands", plOnly:"🎤 Only {x}",
       worldLbl:"World", worldOcean:"🌊 Ocean", worldVillage:"🏔️ Mountain village", worldNewroz:"🔥 Newroz night",
@@ -404,7 +415,7 @@
       tagline:"Lîstika partiyê ya muzîka kurdî", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⭐ GERA DAWÎ – xal ducar! ⭐",
       modeTitle:"🎵 Navê stranê", modeArtist:"🎤 Stranbêj", modeMixed:"🔀 Tevlihev", modeLbl:"Çi bê texmînkirin", levelLbl:"Ast",
       qArtist:"Kê ev stran gotiye?", hintArtist:"Bireve ser xeleka stranbêjê rast! Tîr / WASD, an jî bikişîne / bitikîne",
-      rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum",
+      rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum û laçik", lookStyle:"Şêwe", man:"👨 Mêr", woman:"👩 Jin", skin:"Çerm", accLbl:"Xemil (çend tişt jî)",
       playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin",
       plMale:"👨 Stranbêjên mêr", plBand:"🎸 Kom", plOnly:"🎤 Tenê {x}",
       worldLbl:"Cîhan", worldOcean:"🌊 Derya", worldVillage:"🏔️ Gundê çiya", worldNewroz:"🔥 Şeva Newrozê",
@@ -451,7 +462,7 @@
       tagline:"یاری ئاهەنگی مۆسیقای کوردی", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⭐ خولی کۆتایی – خاڵی دووقات! ⭐",
       modeTitle:"🎵 ناوی گۆرانی", modeArtist:"🎤 گۆرانیبێژ", modeMixed:"🔀 تێکەڵ", modeLbl:"چی بزانرێت", levelLbl:"ئاست",
       qArtist:"کێ ئەم گۆرانییەی گوتووە؟", hintArtist:"ڕابکە بۆ بازنەی گۆرانیبێژە ڕاستەکە! تیرەکان / WASD، یان ڕاکێشان / کرتە",
-      rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو",
+      rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو و لەچک", lookStyle:"شێوە", man:"👨 پیاو", woman:"👩 ئافرەت", skin:"پێست", accLbl:"خشڵ (چەند دانەیەک)",
       playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان",
       plMale:"👨 گۆرانیبێژە پیاوەکان", plBand:"🎸 گرووپەکان", plOnly:"🎤 تەنها {x}",
       worldLbl:"جیهان", worldOcean:"🌊 دەریا", worldVillage:"🏔️ گوندی شاخ", worldNewroz:"🔥 شەوی نەورۆز",
@@ -498,6 +509,7 @@
     if (typeof showPlaylists === "function" && $("playlist")) showPlaylists();
     if (typeof mp !== "undefined" && mp && mp.lastLobby) mpLobby(mp.lastLobby);
     if (scene3d) scene3d.youTag();
+    if (typeof renderLook === "function" && $("look-o")) renderLook();
   }
 
   // ---------- library ----------
@@ -810,60 +822,232 @@
   const SHIRTS = [0xe2342d, 0x1f9d55, 0x3f5fe0, 0xf6c026, 0x8e44ad, 0xffffff, 0xff7aa8, 0x2c3e50, 0xe67e22];
   const PANTS = [0x2c3e50, 0x34495e, 0x6b5a3a, 0x1d1d1d, 0x3f5fe0];
 
-  function makeChar(look, name, isPlayer){
+  // ----- Kurdish clothes: men in şal û şapik with a wide sash, women in a long kiras with a velvet vest and coin belt -----
+  const OUTFITS = [   // [main colour, second colour]  men: suit + sash   women: dress + vest
+    { m:[0x2b3a67, 0xd9a441], f:[0xc62a3a, 0x1d2a4a] },
+    { m:[0x7a7348, 0x8a1e2a], f:[0x1f8a5a, 0x6e2232] },
+    { m:[0x6b4a2f, 0x1d2a4a], f:[0x2f4fc0, 0x6e2232] },
+    { m:[0x8d8f96, 0xb52a35], f:[0xe0b23a, 0x2f5a3a] },
+    { m:[0x26262e, 0xe9b949], f:[0x7a3fb5, 0x1d1d2a] },
+    { m:[0xd8ccb0, 0x2f7d4f], f:[0xe86a9a, 0x2b3a67] },
+    { m:[0x2f5a3a, 0xd9822b], f:[0xf2ede4, 0xc62a3a] },
+    { m:[0x6e2232, 0xd9a441], f:[0xe0702a, 0x2f2a6a] },
+  ];
+  const HEADS = { m:["none", "jamana", "jamanaRed", "kolos"], f:["none", "kofi", "scarf", "flowers"] };
+  const ACCS = { m:["dagger", "hanky", "beads", "mustache"], f:["necklace", "hanky", "bracelets", "forehead"] };
+  const ACC_LABELS = {
+    en:{ m:["🗡️ Dagger", "🧣 Handkerchief", "📿 Beads", "👨 Moustache"], f:["🪙 Coin necklace", "🧣 Handkerchief", "✨ Bracelets", "🔸 Forehead coins"] },
+    kmr:{ m:["🗡️ Xencer", "🧣 Destmal", "📿 Tizbî", "👨 Simbêl"], f:["🪙 Gerdenî", "🧣 Destmal", "✨ Bazin", "🔸 Zêrên eniyê"] },
+    ckb:{ m:["🗡️ خەنجەر", "🧣 دەسماڵ", "📿 تەزبێح", "👨 سمێڵ"], f:["🪙 گەردانە", "🧣 دەسماڵ", "✨ بازن", "🔸 زێڕی ناوچەوان"] } };
+  const HEAD_LABELS = {
+    kmr:{ m:["✖", "⚫ Cemedanî", "🔴 Cemedanî", "🟤 Kum"], f:["✖", "🪙 Kofî", "🧣 Laçik", "🌸 Gul"] },
+    ckb:{ m:["✖", "⚫ جامانە", "🔴 جامانە", "🟤 کڵاو"], f:["✖", "🪙 کۆفی", "🧣 لەچک", "🌸 گوڵ"] } };
+  const PLAYER_SKINS = [0xf1c9a5, 0xe0ac82, 0xc98e66, 0x9c6a48];
+  const hexCss = c => "#" + c.toString(16).padStart(6, "0");
+  const texCache = {};
+  function canvasTex(key, w, h, draw, rx, ry){
+    if (texCache[key]) return texCache[key];
+    const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; if (rx) tx.repeat.set(rx, ry || 1);
+    return texCache[key] = tx;
+  }
+  const lighter = (c, k) => { const o = new THREE.Color(c); o.lerp(new THREE.Color(0xffffff), k); return "#" + o.getHexString(); };
+  const darker = (c, k) => { const o = new THREE.Color(c); o.multiplyScalar(1 - k); return "#" + o.getHexString(); };
+  // woven sash: stripes and diamonds
+  const sashTex = col => canvasTex("sash" + col, 128, 32, (g, w, h) => {
+    g.fillStyle = hexCss(col); g.fillRect(0,0,w,h);
+    g.fillStyle = darker(col, 0.35); g.fillRect(0,0,w,4); g.fillRect(0,h-4,w,4);
+    g.fillStyle = lighter(col, 0.55); for (let x=0;x<w;x+=16){ g.beginPath(); g.moveTo(x,16); g.lineTo(x+8,7); g.lineTo(x+16,16); g.lineTo(x+8,25); g.fill(); }
+    g.fillStyle = darker(col, 0.4); for (let x=0;x<w;x+=16){ g.beginPath(); g.arc(x+8,16,2.5,0,7); g.fill(); }
+  }, 3, 1);
+  // shiny dress fabric with sparkles and an embroidered hem
+  const dressTex = col => canvasTex("dress" + col, 128, 256, (g, w, h) => {
+    g.fillStyle = hexCss(col); g.fillRect(0,0,w,h);
+    for (let x=0;x<w;x+=32){ const gr = g.createLinearGradient(x,0,x+32,0); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(0.5,"rgba(255,255,255,0.18)"); gr.addColorStop(1,"rgba(0,0,0,0.08)"); g.fillStyle = gr; g.fillRect(x,0,32,h); }
+    const R = rng(col % 997 + 3); g.fillStyle = "rgba(255,255,255,0.75)";
+    for (let i=0;i<90;i++){ g.beginPath(); g.arc(R()*w, R()*h*0.8, 0.8 + R()*1.4, 0, 7); g.fill(); }
+    g.fillStyle = "#e9b949"; g.fillRect(0,h-34,w,4); g.fillRect(0,h-8,w,4);
+    for (let x=0;x<w;x+=16){ g.beginPath(); g.moveTo(x,h-28); g.lineTo(x+8,h-14); g.lineTo(x+16,h-28); g.fill(); }
+  }, 3, 1);
+  // jamana: chequered head wrap (black/white or red/white)
+  const jamanaTex = red => canvasTex("jam" + red, 64, 64, (g, w, h) => {
+    g.fillStyle = "#f4f1ea"; g.fillRect(0,0,w,h); g.fillStyle = red ? "#c8323a" : "#1c1c1c";
+    for (let y=0;y<8;y++) for (let x=0;x<8;x++) if ((x+y)%2) g.fillRect(x*8+1,y*8+1,6,6);
+  }, 4, 1);
+
+  function makeChar(look, name, isPlayer, decor){
     const grp = new THREE.Group(), mats = [];
     const mat = (col, extra) => { const m = new THREE.MeshLambertMaterial(Object.assign({color:col}, extra||{})); m.userData.orig = new THREE.Color(col); mats.push(m); return m; };
-    const skin = mat(look.skin), shirt = mat(look.shirt), pants = mat(look.pants), hair = mat(look.hair, {side:THREE.DoubleSide}), shoe = mat(0x222222);
+    const add = (parent, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x||0, y||0, z||0); parent.add(o); return o; };
+    const fem = look.g ? look.g === "f" : !!(look.long || look.skirt);
+    const main = look.shirt, second = look.accent != null ? look.accent : (look.sash || 0x1d2a4a);
+    const skin = mat(look.skin), hair = mat(look.hair, {side:THREE.DoubleSide}), dark = mat(0x161616), gold = mat(0xe2b13c), white = mat(0xffffff);
+    const cloth = fem ? mat(0xffffff, { map:dressTex(main), side:THREE.DoubleSide }) : mat(main);
+    const clothDark = mat(new THREE.Color(main).multiplyScalar(0.72).getHex());
+    const sheer = fem ? mat(0xffffff, { map:dressTex(main), side:THREE.DoubleSide, transparent:true, opacity:0.8 }) : null;
+
+    // legs: wide şelwar trousers for men, legs hidden under the dress for women
     const legs = [-1,1].map(sx => {
-      const pivot = new THREE.Group(); pivot.position.set(sx*0.15, 0.55, 0);
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.45,8), pants); leg.position.y = -0.24;
-      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.14,8,6), shoe); foot.scale.set(1,0.6,1.4); foot.position.set(0,-0.48,0.05);
-      pivot.add(leg, foot); grp.add(pivot); return pivot;
+      const pivot = new THREE.Group(); pivot.position.set(sx*0.16, 0.55, 0);
+      if (fem){ add(pivot, new THREE.CylinderGeometry(0.1,0.1,0.42,8), skin, 0, -0.22, 0); }
+      else {
+        const leg = add(pivot, new THREE.CylinderGeometry(0.2, 0.11, 0.44, 12), mat(main), 0, -0.22, 0); leg.scale.set(1.05, 1, 1);
+        const cuff = add(pivot, new THREE.TorusGeometry(0.11, 0.03, 6, 12), clothDark, 0, -0.43, 0); cuff.rotation.x = Math.PI/2;
+      }
+      const shoe = add(pivot, new THREE.SphereGeometry(0.14,10,8), fem ? mat(0xb8323a) : mat(0xece3cf), 0, -0.48, 0.06); shoe.scale.set(0.9, 0.55, 1.5);
+      grp.add(pivot); return pivot;
     });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.36,0.62,10), shirt); body.position.y = 0.86; grp.add(body);
-    if (look.skirt){ const sk = new THREE.Mesh(new THREE.ConeGeometry(0.5,0.55,10,1,true), mat(look.shirt, {side:THREE.DoubleSide})); sk.position.y = 0.6; grp.add(sk); }
-    if (look.sash){ const sa = new THREE.Mesh(new THREE.CylinderGeometry(0.345,0.355,0.1,10), mat(look.sash)); sa.position.y = 0.66; grp.add(sa); }
-    const arms = [-1,1].map(sx => {
-      const pivot = new THREE.Group(); pivot.position.set(sx*0.4, 1.1, 0);
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.45,6), shirt); arm.position.y = -0.22;
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6), skin); hand.position.y = -0.47;
-      pivot.add(arm, hand); pivot.rotation.z = sx*0.15; grp.add(pivot); return pivot;
-    });
-    const head = new THREE.Group(); head.position.y = 1.55; grp.add(head);
-    head.add(new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12), skin));
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.445,16,10,0,Math.PI*2,0,Math.PI*0.52), hair);
-    cap.rotation.x = -0.35; cap.position.set(0,0.03,-0.03); head.add(cap);
-    if (look.long){
-      const back = new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.44,0.75,12,1,true,Math.PI*0.55,Math.PI*0.9), hair);
-      back.rotation.y = Math.PI; back.position.set(0,-0.3,-0.04); head.add(back);
+
+    if (fem){
+      // long straight kiras with sequins and an embroidered hem
+      const pts = [[0.5,0.03],[0.47,0.2],[0.41,0.45],[0.36,0.62],[0.33,0.76]].map(([x,y]) => new THREE.Vector2(x,y));
+      add(grp, new THREE.LatheGeometry(pts, 24), cloth);
+      add(grp, new THREE.CylinderGeometry(0.3, 0.33, 0.46, 18), cloth, 0, 0.98, 0);              // bodice
+      // long velvet êlek coat, open at the front so the kiras shows, gold embroidery down both edges
+      const coatP = [[0.54,0.14],[0.48,0.35],[0.41,0.6],[0.365,0.8],[0.345,1.0],[0.325,1.2]];
+      const gap = 0.62;
+      add(grp, new THREE.LatheGeometry(coatP.map(([x,y]) => new THREE.Vector2(x,y)), 24, gap, Math.PI*2 - gap*2), mat(second, {side:THREE.DoubleSide}));
+      [-1,1].forEach(sd => {
+        for (let k=0;k<coatP.length-1;k++) for (let q=0;q<3;q++){
+          const f = q/3, r = coatP[k][0] + (coatP[k+1][0]-coatP[k][0])*f + 0.012, y = coatP[k][1] + (coatP[k+1][1]-coatP[k][1])*f;
+          add(grp, new THREE.SphereGeometry(0.026, 6, 5), gold, Math.sin(gap*sd)*r, y, Math.cos(gap)*r);
+        }
+      });
+      const hem = add(grp, new THREE.TorusGeometry(0.54, 0.022, 5, 28, Math.PI*2 - gap*2), gold, 0, 0.14, 0);
+      hem.rotation.x = Math.PI/2; hem.rotation.z = Math.PI/2 + gap;
+      // gold coin belt over the kiras
+      const belt = add(grp, new THREE.TorusGeometry(0.345, 0.035, 6, 24), gold, 0, 0.76, 0); belt.rotation.x = Math.PI/2;
+      for (let k=0;k<7;k++){ const a = -0.5 + k*0.166, c = add(grp, new THREE.CylinderGeometry(0.045,0.045,0.012,10), gold, Math.sin(a)*0.36, 0.69, Math.cos(a)*0.36); c.lookAt(Math.sin(a)*2, 0.69, Math.cos(a)*2); c.rotateX(Math.PI/2); }
+    } else {
+      // şapik jacket, white shirt showing at the front, wide woven sash (pişten)
+      add(grp, new THREE.CylinderGeometry(0.3, 0.35, 0.56, 18), cloth, 0, 0.9, 0);
+      const shirt = add(grp, new THREE.PlaneGeometry(0.15, 0.4), white, 0, 1.0, 0.322); shirt.rotation.x = -0.07;
+      [-1,1].forEach(sd => { const lp = add(grp, new THREE.BoxGeometry(0.05, 0.34, 0.03), clothDark, sd*0.1, 1.02, 0.315); lp.rotation.z = sd*0.3; });
+      add(grp, new THREE.CylinderGeometry(0.375, 0.375, 0.22, 20), mat(0xffffff, { map:sashTex(look.sash || second) }), 0, 0.69, 0);
+      [0.06, -0.06].forEach((dx, k) => { const tl = add(grp, new THREE.BoxGeometry(0.1, 0.26 - k*0.06, 0.03), mat(look.sash || second), 0.27 + dx, 0.55, 0.24); tl.rotation.z = 0.15*(k ? -1 : 1); });
     }
-    if (look.hat){ const h = new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.4,0.18,12), mat(look.hat)); h.position.y = 0.36; head.add(h); }
-    const eyeM = new THREE.MeshBasicMaterial({color:0x111111});
-    [-1,1].forEach(sx => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.055,6,6), eyeM); e.position.set(sx*0.14,0.02,0.39); head.add(e); });
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.03,0.02), new THREE.MeshBasicMaterial({color:0x8a3a2a})); mouth.position.set(0,-0.15,0.4); head.add(mouth);
-    const sh = new THREE.Mesh(new THREE.CircleGeometry(0.45,16), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.18}));
+
+    // arms (women's sleeves end in long hanging cloth – the "bask")
+    const arms = [-1,1].map(sx => {
+      const pivot = new THREE.Group(); pivot.position.set(sx*0.4, 1.12, 0);
+      add(pivot, new THREE.SphereGeometry(0.12, 10, 8), cloth);
+      add(pivot, new THREE.CylinderGeometry(0.1, fem ? 0.19 : 0.09, 0.47, 10, 1, fem), cloth, 0, -0.23, 0);
+      add(pivot, new THREE.SphereGeometry(0.095, 8, 6), skin, 0, -0.49, 0);
+      if (fem){ const bask = add(pivot, new THREE.PlaneGeometry(0.26, 0.85), sheer, sx*0.03, -0.82, -0.08); bask.rotation.y = sx*0.35; bask.rotation.x = 0.12; }
+      pivot.rotation.z = sx*0.15; grp.add(pivot); return pivot;
+    });
+
+    // head and face
+    const head = new THREE.Group(); head.position.y = 1.58; grp.add(head);
+    add(head, new THREE.SphereGeometry(0.42, 20, 16), skin);
+    [-1,1].forEach(sx => {
+      const ew = add(head, new THREE.SphereGeometry(0.075, 10, 8), white, sx*0.14, 0.03, 0.36); ew.scale.z = 0.5;
+      add(head, new THREE.SphereGeometry(0.046, 8, 6), dark, sx*0.14, 0.025, 0.395);
+      add(head, new THREE.SphereGeometry(0.014, 6, 4), white, sx*0.14 + 0.014, 0.045, 0.43);
+      const br = add(head, new THREE.BoxGeometry(0.13, 0.03, 0.03), hair, sx*0.15, 0.135, 0.38); br.rotation.z = -sx*0.12;
+      const bl = add(head, new THREE.CircleGeometry(0.055, 12), mat(0xff8a8a, { transparent:true, opacity:0.35 }), sx*0.24, -0.08, 0.345); bl.rotation.y = sx*0.55;
+      add(head, new THREE.SphereGeometry(0.07, 8, 6), skin, sx*0.415, 0, 0);                    // ears
+    });
+    add(head, new THREE.SphereGeometry(0.05, 8, 6), skin, 0, -0.04, 0.42);                      // nose
+    const mouth = add(head, new THREE.TorusGeometry(0.055, 0.013, 6, 12, Math.PI), mat(0x8a2a2a), 0, -0.13, 0.385); mouth.rotation.z = Math.PI;
+    // hair
+    const cap = add(head, new THREE.SphereGeometry(0.445, 18, 10, 0, Math.PI*2, 0, Math.PI*0.52), hair, 0, 0.03, -0.03); cap.rotation.x = -0.35;
+    if (fem){
+      const back = add(head, new THREE.CylinderGeometry(0.36, 0.44, 0.75, 14, 1, true, Math.PI*0.55, Math.PI*0.9), hair, 0, -0.3, -0.04);
+      [-1,1].forEach(sx => { for (let k=0;k<5;k++) add(head, new THREE.SphereGeometry(0.075 - k*0.006, 8, 6), hair, sx*0.3, -0.25 - k*0.12, 0.1 - k*0.01); });   // braids
+    }
+    // headwear
+    const hw = look.head || (look.hat != null ? "turban" : "none");
+    if (hw === "jamana" || hw === "jamanaRed"){
+      const jm = mat(0xffffff, { map:jamanaTex(hw === "jamanaRed") });
+      const top = add(head, new THREE.SphereGeometry(0.44, 18, 10, 0, Math.PI*2, 0, Math.PI*0.4), jm, 0, 0.05, -0.02); top.rotation.x = -0.25;
+      const wrap = add(head, new THREE.TorusGeometry(0.4, 0.1, 8, 22), jm, 0, 0.22, -0.04); wrap.rotation.x = Math.PI/2 - 0.25;
+      for (let k=0;k<11;k++){ const a = -1.3 + k*0.26; add(head, new THREE.SphereGeometry(0.028, 5, 4), hw === "jamanaRed" ? mat(0xa8222a) : dark, Math.sin(a)*0.47, 0.13 + Math.cos(a)*0.04, Math.cos(a)*0.42); }   // fringe
+    } else if (hw === "kolos"){
+      add(head, new THREE.CylinderGeometry(0.27, 0.33, 0.36, 16), mat(0x7a5a3a), 0, 0.38, -0.03);
+      const wrap = add(head, new THREE.TorusGeometry(0.35, 0.07, 8, 20), mat(0xffffff, { map:sashTex(look.sash || second) }), 0, 0.25, -0.03); wrap.rotation.x = Math.PI/2;
+    } else if (hw === "turban"){
+      const tc = mat(look.hatCol || look.hat || 0xffffff);
+      add(head, new THREE.SphereGeometry(0.4, 16, 10, 0, Math.PI*2, 0, Math.PI*0.45), tc, 0, 0.12, -0.02);
+      const w1 = add(head, new THREE.TorusGeometry(0.38, 0.11, 8, 20), tc, 0, 0.26, -0.02); w1.rotation.x = Math.PI/2 - 0.15;
+    } else if (hw === "kofi"){
+      const kofi = add(head, new THREE.CylinderGeometry(0.29, 0.33, 0.24, 18), mat(second), 0, 0.37, -0.05); kofi.rotation.x = -0.2;
+      add(head, new THREE.SphereGeometry(0.06, 8, 6), gold, 0, 0.5, -0.08);
+      const wrapM = mat(0xffffff, { map:sashTex(main) });
+      const wr = add(head, new THREE.TorusGeometry(0.36, 0.085, 8, 22), wrapM, 0, 0.27, -0.04); wr.rotation.x = Math.PI/2 - 0.2;
+      for (let k=0;k<14;k++){ const a = -1.6 + k*0.245; add(head, new THREE.SphereGeometry(0.026, 5, 4), mat([0xe8343f, 0xf6c026, 0x1f8a4c][k%3]), Math.sin(a)*0.45, 0.17 + Math.cos(a)*0.05, Math.cos(a)*0.4 - 0.04); }
+      for (let k=0;k<9;k++){ const a = -0.9 + k*0.225, c = add(head, new THREE.CylinderGeometry(0.035, 0.035, 0.01, 8), gold, Math.sin(a)*0.4, 0.17, Math.cos(a)*0.36); c.lookAt(Math.sin(a)*2, 0.17, Math.cos(a)*2); c.rotateX(Math.PI/2); }
+      [-1,1].forEach(sd => { const tl = add(head, new THREE.PlaneGeometry(0.16, 0.6), wrapM, sd*0.12, -0.1, -0.42); tl.rotation.set(0.25, 0, sd*0.12); tl.material.side = THREE.DoubleSide; });
+    } else if (hw === "scarf"){
+      const scarf = add(head, new THREE.SphereGeometry(0.47, 18, 12, 0, Math.PI*2, 0, Math.PI*0.62), mat(0xffffff, { map:dressTex(second), side:THREE.DoubleSide }), 0, 0.02, -0.04); scarf.rotation.x = -0.4;
+      const tail = add(head, new THREE.PlaneGeometry(0.6, 0.7), mat(0xffffff, { map:dressTex(second), side:THREE.DoubleSide }), 0, -0.45, -0.33); tail.rotation.x = 0.2;
+      for (let k=0;k<7;k++){ const a = -0.75 + k*0.25, c = add(head, new THREE.CylinderGeometry(0.03, 0.03, 0.01, 8), gold, Math.sin(a)*0.44, 0.2, Math.cos(a)*0.38); c.rotation.x = Math.PI/2; c.rotation.z = a; }
+    } else if (hw === "flowers"){
+      const fc = [0xe8343f, 0xf6c026, 0xffffff, 0xff7aa8];
+      for (let k=0;k<10;k++){ const a = k/10*Math.PI*2; add(head, new THREE.SphereGeometry(0.065, 8, 6), mat(fc[k%4]), Math.sin(a)*0.37, 0.3 + Math.cos(a)*0.06, Math.cos(a)*0.37 - 0.04); }
+      for (let k=0;k<10;k++){ const a = (k+0.5)/10*Math.PI*2, lf = add(head, new THREE.SphereGeometry(0.045, 6, 4), mat(0x3f8a3a), Math.sin(a)*0.38, 0.29 + Math.cos(a)*0.06, Math.cos(a)*0.38 - 0.04); lf.scale.set(1, 0.5, 1.6); }
+    }
+
+    // accessories
+    const acc = look.acc || [];
+    if (acc.includes("mustache") || (!fem && look.mustache && !acc.length)){ [-1,1].forEach(sx => { const mu = add(head, new THREE.BoxGeometry(0.12, 0.04, 0.045), hair, sx*0.06, -0.09, 0.405); mu.rotation.z = sx*0.2; }); }
+    if (acc.includes("dagger")){                                   // xencer tucked in the sash
+      const dg = new THREE.Group(); dg.position.set(-0.14, 0.7, 0.36); dg.rotation.z = 0.35; grp.add(dg);
+      add(dg, new THREE.BoxGeometry(0.06, 0.16, 0.05), mat(0x3a2414), 0, 0.12, 0);
+      add(dg, new THREE.SphereGeometry(0.045, 8, 6), gold, 0, 0.22, 0);
+      const sheath = add(dg, new THREE.TorusGeometry(0.16, 0.035, 6, 12, Math.PI*0.55), mat(0xc9ccd6), 0.16, 0.03, 0); sheath.rotation.z = Math.PI*0.72;
+    }
+    if (acc.includes("hanky")){                                    // red destmal for the govend
+      const hk = add(arms[1], new THREE.PlaneGeometry(0.34, 0.26), mat(0xe2342d, { side:THREE.DoubleSide }), 0.05, -0.62, 0.05); hk.rotation.y = 0.4;
+    }
+    if (acc.includes("beads")){                                    // tizbî hanging from the hand
+      for (let k=0;k<14;k++){ const a = k/14*Math.PI*2; add(arms[0], new THREE.SphereGeometry(0.025, 5, 4), mat(k === 0 ? 0xe2b13c : 0x2b6c4a), Math.sin(a)*0.07, -0.66 + Math.cos(a)*0.11, 0.05); }
+    }
+    if (acc.includes("necklace")){                                 // gerdenî: gold coin necklace
+      for (let k=0;k<9;k++){ const a = -1.0 + k*0.25, y = 1.17 - Math.cos(a)*0.1; add(grp, new THREE.SphereGeometry(0.018, 5, 4), gold, Math.sin(a)*0.25, y + 0.04, 0.3 + Math.cos(a)*0.035); }
+      for (let k=0;k<7;k++){ const a = -0.9 + k*0.3, c = add(grp, new THREE.CylinderGeometry(0.045, 0.045, 0.012, 10), gold, Math.sin(a)*0.24, 1.15 - Math.cos(a)*0.1, 0.335 + Math.cos(a)*0.03); c.rotation.x = Math.PI/2 - 0.15; c.rotation.z = -a*0.3; }
+    }
+    if (acc.includes("bracelets")){                                // bazin: gold bangles on both wrists
+      arms.forEach(a => { for (let k=0;k<2;k++){ const b = add(a, new THREE.TorusGeometry(0.095, 0.02, 5, 14), gold, 0, -0.5 - k*0.045, 0); b.rotation.x = Math.PI/2; } });
+    }
+    if (acc.includes("forehead")){                                 // coins across the forehead
+      for (let k=0;k<11;k++){ const a = -1.0 + k*0.2, c = add(head, new THREE.CylinderGeometry(0.03, 0.03, 0.01, 8), gold, Math.sin(a)*0.425, 0.21 - Math.abs(a)*0.03, Math.cos(a)*0.39); c.lookAt(Math.sin(a)*2, 0.2, Math.cos(a)*2); c.rotateX(Math.PI/2); }
+    }
+
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(0.45,16), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.14}));
     sh.rotation.x = -Math.PI/2; sh.position.y = 0.015;
+    if (!decor) grp.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const tagMat = new THREE.SpriteMaterial({ map: tagTexture(name, isPlayer ? "#7CFF9B" : "#f7e27a", "#1a1a1a"), depthWrite:false });
-    const tag = new THREE.Sprite(tagMat); tag.scale.set(1.25,0.35,1); tag.position.y = 2.4;
+    const tag = new THREE.Sprite(tagMat); tag.scale.set(1.25,0.35,1); tag.position.y = 2.5;
     const root = new THREE.Group(); root.add(grp, sh, tag);
+    let marker = null;
+    if (isPlayer && !decor){
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 40), new THREE.MeshBasicMaterial({ color:0x7CFF9B, transparent:true, opacity:0.95, depthWrite:false }));
+      ring.rotation.x = -Math.PI/2; ring.position.y = 0.03; root.add(ring);
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.46, 4), new THREE.MeshBasicMaterial({ color:0x7CFF9B, depthTest:false, transparent:true }));
+      arrow.rotation.x = Math.PI; arrow.position.y = 3.2; arrow.renderOrder = 20; root.add(arrow);
+      tag.scale.set(1.45, 0.4, 1); tag.material.depthTest = false; tag.renderOrder = 19;
+      marker = { ring, arrow };
+    }
     root.scale.setScalar(1.55); if (isPlayer) grp.scale.setScalar(1.08);
-    return { root, grp, legs, arms, head, mats, tag, tagMat, name, isPlayer,
+    return { root, grp, legs, arms, head, mats, tag, tagMat, name, isPlayer, marker,
              x:0, z:0, y:0, vy:0, face:Math.PI, walk:0, target:null, frozen:false, happy:0, score:0, pad:-1 };
   }
   // your own character (saved on this phone)
-  const LOOK_SHIRTS = [0x3f5fe0, 0xe2342d, 0x1f9d55, 0xf6c026, 0x8e44ad, 0xff7aa8, 0xffffff, 0x2c3e50];
-  const LOOK_HATS = [null, 0xc0392b, 0x1d1d1d, 0xf6c026];
-  let myLook = { shirt:0, hat:0 };
-  try { const v = JSON.parse(localStorage.getItem("wsi-look") || "null"); if (v) myLook = { shirt:(v.shirt|0)%8, hat:(v.hat|0)%4 }; } catch(_){}
+  // your look: g = man/woman, o = outfit, h = headwear, s = skin
+  const cleanMyLook = v => ({ g:(v.g|0) ? 1 : 0, o:((v.o ?? v.shirt)|0) % 8, h:((v.h ?? v.hat)|0) % 4, s:(v.s|0) % 4, a:(v.a|0) & 15 });
+  let myLook = { g:0, o:0, h:1, s:0, a:0 };
+  try { const v = JSON.parse(localStorage.getItem("wsi-look") || "null"); if (v) myLook = cleanMyLook(v); } catch(_){}
   function lookToChar(lk){
-    lk = lk || {};
-    return { skin:0xf1c9a5, hair:0x2a1a10, shirt:LOOK_SHIRTS[(lk.shirt|0)%8], pants:0x2c3e50, sash:0xe2342d, hat:LOOK_HATS[(lk.hat|0)%4] };
+    lk = cleanMyLook(lk || {});
+    const g = lk.g ? "f" : "m", o = OUTFITS[lk.o];
+    return { g, skin:PLAYER_SKINS[lk.s], hair:0x2a1a10, shirt:o[g][0], accent:o[g][1], sash:o.m[1], head:HEADS[g][lk.h],
+             acc:ACCS[g].filter((_, i) => lk.a & (1 << i)) };
   }
   function randomLook(R){
-    const pick = a => a[(R()*a.length)|0], girl = R() < 0.5;
-    return { skin:pick(SKINS), hair:pick(HAIRS), shirt:pick(SHIRTS), pants:pick(PANTS),
-             long:girl, skirt:girl && R()<0.6, sash: R()<0.5 ? pick([0xe2342d,0xf6c026,0x1f9d55]) : null,
-             hat: !girl && R()<0.25 ? pick([0x1d1d1d,0xc0392b]) : null };
+    const pick = a => a[(R()*a.length)|0], g = R() < 0.5 ? "f" : "m", o = pick(OUTFITS);
+    return { g, skin:pick(PLAYER_SKINS), hair:pick(HAIRS), shirt:o[g][0], accent:o[g][1], sash:o.m[1],
+             head: R() < 0.3 ? "none" : pick(HEADS[g].slice(1)), acc:ACCS[g].filter(() => R() < 0.35) };
   }
 
   function initScene(){
@@ -871,6 +1055,7 @@
     const canvas = $("three");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x3fd0e8);
     scene.fog = new THREE.Fog(0x3fd0e8, 70, 160);
@@ -878,17 +1063,19 @@
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x7fd6e6, 0.85); scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-6,14,10); scene.add(sun);
+    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006;
+    Object.assign(sun.shadow.camera, { left:-18, right:18, top:18, bottom:-18, near:1, far:140 });
 
     const wtex = waterTexture();
     const water = new THREE.Mesh(new THREE.PlaneGeometry(160,160), new THREE.MeshBasicMaterial({ map:wtex }));
     water.rotation.x = -Math.PI/2; water.position.y = -1.4; scene.add(water);
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(PLAT_R, PLAT_R, 1.4, 72), new THREE.MeshLambertMaterial({color:0xffffff}));
-    plat.position.y = -0.7; scene.add(plat);
+    plat.position.y = -0.7; plat.receiveShadow = true; scene.add(plat);
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(PLAT_R+0.25, PLAT_R+0.1, 1.0, 72), new THREE.MeshLambertMaterial({color:0xc6d8e6}));
     rim.position.y = -0.95; scene.add(rim);
     const pads = PAD_COLORS.map((col,i) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.06, 56), new THREE.MeshLambertMaterial({color:col}));
-      m.visible = false; scene.add(m); return m;
+      m.visible = false; m.receiveShadow = true; scene.add(m); return m;
     });
     const bc = document.createElement("canvas"); bc.width = 800; bc.height = 560;
     const btex = new THREE.CanvasTexture(bc);
@@ -1232,8 +1419,8 @@
     const sitters = [], steam = [], musicians = [];
     const sR = rng(83);
     [[-8.6, -8.4, 0x6a3d9a, "daf"], [8.6, -8.4, 0xf1ece2, "drum"]].forEach(([x, z, turban, inst]) => {
-      const look = randomLook(sR); look.shirt = inst === "daf" ? 0xd9a441 : 0x9c2a2a; look.long = false; look.skirt = false; look.hat = turban; look.sash = 0x1d2a4a;
-      const ch = makeChar(look, "", false); ch.tag.visible = false;
+      const look = randomLook(sR); look.shirt = inst === "daf" ? 0xd9a441 : 0x9c2a2a; look.g = "m"; look.head = "turban"; look.hatCol = turban; look.sash = 0x1d2a4a; look.mustache = true;
+      const ch = makeChar(look, "", false, true); ch.tag.visible = false;
       ch.root.scale.setScalar(1.6); ch.root.position.set(x, -0.2, z);
       ch.grp.rotation.y = Math.atan2(-x, -(z - 6));
       ch.legs[0].rotation.x = ch.legs[1].rotation.x = -1.45;
@@ -1465,7 +1652,7 @@
     const outfits = [0xe2342d, 0x1f9d55, 0xf6c026, 0x7a3fb5, 0xff7aa8, 0x2f6fd6, 0xffffff, 0xd35400];
     for (let i=0;i<16;i++){
       const look = randomLook(dR); look.shirt = outfits[i % outfits.length]; look.sash = [0xe2342d, 0xf6c026, 0x1f9d55][i % 3];
-      const ch = makeChar(look, "", false);
+      const ch = makeChar(look, "", false, true);
       ch.tag.visible = false; ch.root.scale.setScalar(1.35); ch.root.position.y = -1.4;
       if (i === 0){ // the leader waves a red handkerchief
         const hk = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.3), new THREE.MeshLambertMaterial({ color:0xe2342d, side:THREE.DoubleSide }));
@@ -1758,6 +1945,7 @@
   function turnTo(c, ang, dt){ let d = ang - c.face; d = Math.atan2(Math.sin(d), Math.cos(d)); c.face += d*Math.min(1, dt*5); }
   function animateChar(c, dt, now){
     c.root.position.set(c.x, 0, c.z);
+    if (c.marker){ const k = 1 + Math.sin(now*4)*0.08; c.marker.ring.scale.set(k, k, 1); c.marker.arrow.position.y = 3.2 + c.y + Math.sin(now*3)*0.08; c.marker.arrow.rotation.y = now*1.5; }
     c.grp.rotation.y = c.face;
     if (c.frozen) return;
     if (c.happy > 0){ c.happy -= dt; if (c.y <= 0 && c.vy <= 0) c.vy = 5.2; }
@@ -1953,6 +2141,9 @@
 
   function show(id){
     document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id===id));
+    const lc = $("look-card");
+    if (lc && id === "s-start") $("look-slot-start").appendChild(lc);
+    if (lc && id === "s-lobby") $("look-slot-mp").appendChild(lc);
     if (id === "s-game") resize3d();
   }
 
@@ -2222,10 +2413,33 @@
     const b = e.target.closest("[data-kick]"); if (!b || !mp) return;
     mpPost("/mp/kick", { target:b.dataset.kick });
   });
-  // ----- your character: outfit colour + hat -----
+  // ----- your character: man/woman, outfit, headwear, skin, with a turning preview -----
+  let prev = null;
+  function lookPreview(){
+    const cv = $("look-prev"); if (!cv || !window.THREE) return;
+    if (!prev){
+      try {
+        const r = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); r.setPixelRatio(Math.min(2, window.devicePixelRatio||1)); r.setSize(180, 220, false);
+        const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 0.95));
+        const d = new THREE.DirectionalLight(0xffffff, 0.6); d.position.set(-3, 5, 6); sc.add(d);
+        const cam = new THREE.PerspectiveCamera(30, 180/220, 0.1, 50); cam.position.set(0, 2.3, 8.4); cam.lookAt(0, 1.7, 0);
+        prev = { r, sc, cam, ch:null, a:0 };
+        const loop = () => { requestAnimationFrame(loop); if (!cv.offsetParent || !prev.ch) return; prev.a += 0.015; prev.ch.grp.rotation.y = Math.sin(prev.a)*0.8; prev.r.render(prev.sc, prev.cam); };
+        loop();
+      } catch(_){ return; }
+    }
+    if (prev.ch) prev.sc.remove(prev.ch.root);
+    prev.ch = makeChar(lookToChar(myLook), "", true, true); prev.ch.tag.visible = false; prev.sc.add(prev.ch.root);
+  }
   function renderLook(){
-    $("look-shirts").innerHTML = LOOK_SHIRTS.map((c,i) => `<button class="swatch${myLook.shirt === i ? " on" : ""}" data-shirt="${i}" style="background:#${c.toString(16).padStart(6,"0")}"></button>`).join("");
-    $("look-hats").innerHTML = LOOK_HATS.map((c,i) => `<button class="hatbtn${myLook.hat === i ? " on" : ""}" data-hat="${i}">${c === null ? "✖" : `<span style="color:#${c.toString(16).padStart(6,"0")}">▬</span>`}</button>`).join("");
+    const g = myLook.g ? "f" : "m", labels = HEAD_LABELS[lang === "ckb" ? "ckb" : "kmr"][g];
+    document.querySelectorAll("#look-g button").forEach(b => b.classList.toggle("on", +b.dataset.g === myLook.g));
+    $("look-o").innerHTML = OUTFITS.map((o,i) => `<button class="swatch${myLook.o === i ? " on" : ""}" data-o="${i}" style="background:linear-gradient(135deg,${hexCss(o[g][0])} 58%,${hexCss(o[g][1])} 58%)"></button>`).join("");
+    $("look-h").innerHTML = labels.map((l,i) => `<button class="hatbtn${myLook.h === i ? " on" : ""}" data-h="${i}">${l}</button>`).join("");
+    const al = ACC_LABELS[lang] || ACC_LABELS.kmr;
+    $("look-a").innerHTML = al[g].map((l,i) => `<button class="hatbtn${myLook.a & (1 << i) ? " on" : ""}" data-a="${i}">${l}</button>`).join("");
+    $("look-s").innerHTML = PLAYER_SKINS.map((c,i) => `<button class="swatch${myLook.s === i ? " on" : ""}" data-s="${i}" style="background:${hexCss(c)}"></button>`).join("");
+    lookPreview();
   }
   function setPlayerLook(){
     try { localStorage.setItem("wsi-look", JSON.stringify(myLook)); } catch(_){}
@@ -2237,8 +2451,17 @@
     S.player = np; S.chars = S.chars.map(c => c === old ? np : c);
     if (mp){ np.tagMat.map = tagTexture(mp.name, "#7CFF9B", "#1a1a1a"); np.tagMat.needsUpdate = true; }
   }
-  $("look-shirts").addEventListener("click", e => { const b = e.target.closest("[data-shirt]"); if (!b) return; myLook.shirt = +b.dataset.shirt; setPlayerLook(); if (mp) mpPost("/mp/look", { look:myLook }); });
-  $("look-hats").addEventListener("click", e => { const b = e.target.closest("[data-hat]"); if (!b) return; myLook.hat = +b.dataset.hat; setPlayerLook(); if (mp) mpPost("/mp/look", { look:myLook }); });
+  $("look-card").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.g !== undefined){ if (myLook.g === +d.g) return; myLook.g = +d.g; myLook.a = 0; }
+    else if (d.a !== undefined) myLook.a ^= 1 << +d.a;
+    else if (d.o !== undefined) myLook.o = +d.o;
+    else if (d.h !== undefined) myLook.h = +d.h;
+    else if (d.s !== undefined) myLook.s = +d.s;
+    else return;
+    setPlayerLook(); sfx.click();
+    if (mp) mpPost("/mp/look", { look:myLook });
+  });
   renderLook();
   // ----- emotes -----
   const emoteTex = {};
@@ -2335,7 +2558,7 @@
     if (!r){
       let h = 7; for (const ch of id) h = (h*31 + ch.charCodeAt(0)) % 2147483646;
       let lk = null; try { lk = JSON.parse((mp.looks || {})[id] || "null"); } catch(_){}
-      r = makeChar(lk && lk.shirt !== undefined ? lookToChar(lk) : randomLook(rng(h + 1)), mp.names[id] || "?", false);
+      r = makeChar(lk && (lk.o !== undefined || lk.shirt !== undefined) ? lookToChar(lk) : randomLook(rng(h + 1)), mp.names[id] || "?", false);
       r.mpId = id; r.tx = r.x = 0; r.tz = r.z = 6.5; r.tface = Math.PI; r.tmoving = 0;
       remotes.set(id, r); scene3d.scene.add(r.root); scene3d.chars.push(r);
     }

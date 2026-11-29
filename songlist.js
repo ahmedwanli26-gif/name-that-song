@@ -148,7 +148,6 @@ Seid Gabari - Şewko
 Seid Gabari - Dilber
 Erdewan Zaxoyî - Govende Govende
 Erdewan Zaxoyî - Kuriko
-Îbrahîm Tatlıses - Şemmame
 Servet Kocakaya - Şilele
 Najmaddin Ghulami - Farangîpoş
 Najmaddin Ghulami - Nazdaro Nazdar

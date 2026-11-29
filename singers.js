@@ -26,7 +26,6 @@ window.SINGERS = {
   "Hozan Dîno": ["m","modern"],
   "Hozan Serhad": ["m","classic"],
   "Huseyne Omerî": ["m","classic"],
-  "Îbrahîm Tatlıses": ["m","classic"],
   "Kasım Taşdoğan": ["m","classic"],
   "Koma Amed": ["g","classic"],
   "Koma Berxwedan": ["g","classic"],
