@@ -4,6 +4,7 @@
 
 window.SINGERS = {
   "Adnan Karim": ["m","modern"],
+  "agire jiyan": ["g","classic"],
   "Aram Tigran": ["m","classic"],
   "Aynur": ["f","modern"],
   "Ayşe Şan": ["f","classic"],
@@ -12,6 +13,7 @@ window.SINGERS = {
   "Çar Newa": ["g","modern"],
   "Ciwan Haco": ["m","classic"],
   "Dashni Morad": ["f","modern"],
+  "Dilges": ["m","modern"],
   "Diyar": ["m","modern"],
   "Erdewan Zaxoyî": ["m","modern"],
   "Ferhat Tunç": ["m","classic"],
@@ -52,6 +54,7 @@ window.SINGERS = {
   "Şivan Perwer": ["m","classic"],
   "Tahir Tofiq": ["m","classic"],
   "Tahsin Taha": ["m","classic"],
+  "Xanemir": ["m","modern"],
   "Xece": ["f","modern"],
   "Xero Abbas": ["m","modern"],
   "Yahhya": ["m","modern"],
