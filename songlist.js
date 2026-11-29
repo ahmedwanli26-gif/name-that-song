@@ -137,7 +137,7 @@ Aram Tigran - Ax Dîlberê
 Aram Tigran - Lo Lo Pismamo
 Aram Tigran - Bilbilo
 Aram Tigran - Newroz
-Mihemed Şêxo - Ey Felek
+Mihemed Şêxo - Ey Felek | Cana Min - Sînem
 Mihemed Şêxo - Ay Lê Gulê
 Mihemed Şêxo - Xalxaloka Çema
 Ayşe Şan - Heywax Dayê
