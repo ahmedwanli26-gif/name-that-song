@@ -879,14 +879,21 @@
     const sheer = fem ? mat(0xffffff, { map:dressTex(main), side:THREE.DoubleSide, transparent:true, opacity:0.8 }) : null;
 
     // legs: wide şelwar trousers for men, legs hidden under the dress for women
+    const knees = [];
     const legs = [-1,1].map(sx => {
       const pivot = new THREE.Group(); pivot.position.set(sx*0.16, 0.55, 0);
-      if (fem){ add(pivot, new THREE.CylinderGeometry(0.1,0.1,0.42,8), skin, 0, -0.22, 0); }
-      else {
-        const leg = add(pivot, new THREE.CylinderGeometry(0.2, 0.11, 0.44, 12), mat(main), 0, -0.22, 0); leg.scale.set(1.05, 1, 1);
-        const cuff = add(pivot, new THREE.TorusGeometry(0.11, 0.03, 6, 12), clothDark, 0, -0.43, 0); cuff.rotation.x = Math.PI/2;
+      const knee = new THREE.Group(); knee.position.y = -0.22; pivot.add(knee); knees.push(knee);
+      if (fem){
+        add(pivot, new THREE.CylinderGeometry(0.1, 0.1, 0.24, 8), skin, 0, -0.11, 0);
+        add(knee, new THREE.CylinderGeometry(0.1, 0.09, 0.24, 8), skin, 0, -0.11, 0);
+      } else {
+        const pants = mat(main);
+        add(pivot, new THREE.CylinderGeometry(0.2, 0.16, 0.25, 12), pants, 0, -0.11, 0).scale.set(1.05, 1, 1);
+        add(pivot, new THREE.SphereGeometry(0.16, 10, 8), pants, 0, -0.22, 0);                       // knee
+        add(knee, new THREE.CylinderGeometry(0.16, 0.11, 0.22, 12), pants, 0, -0.1, 0).scale.set(1.05, 1, 1);
+        const cuff = add(knee, new THREE.TorusGeometry(0.11, 0.03, 6, 12), clothDark, 0, -0.21, 0); cuff.rotation.x = Math.PI/2;
       }
-      const shoe = add(pivot, new THREE.SphereGeometry(0.14,10,8), fem ? mat(0xb8323a) : mat(0xece3cf), 0, -0.48, 0.06); shoe.scale.set(0.9, 0.55, 1.5);
+      const shoe = add(knee, new THREE.SphereGeometry(0.14,10,8), fem ? mat(0xb8323a) : mat(0xece3cf), 0, -0.26, 0.06); shoe.scale.set(0.9, 0.55, 1.5);
       grp.add(pivot); return pivot;
     });
 
@@ -989,8 +996,9 @@
       add(dg, new THREE.SphereGeometry(0.045, 8, 6), gold, 0, 0.22, 0);
       const sheath = add(dg, new THREE.TorusGeometry(0.16, 0.035, 6, 12, Math.PI*0.55), mat(0xc9ccd6), 0.16, 0.03, 0); sheath.rotation.z = Math.PI*0.72;
     }
+    let hanky = null;
     if (acc.includes("hanky")){                                    // red destmal for the govend
-      const hk = add(arms[1], new THREE.PlaneGeometry(0.34, 0.26), mat(0xe2342d, { side:THREE.DoubleSide }), 0.05, -0.62, 0.05); hk.rotation.y = 0.4;
+      const hk = hanky = add(arms[1], new THREE.PlaneGeometry(0.34, 0.26), mat(0xe2342d, { side:THREE.DoubleSide }), 0.05, -0.62, 0.05); hk.rotation.y = 0.4;
     }
     if (acc.includes("beads")){                                    // tizbî hanging from the hand
       for (let k=0;k<14;k++){ const a = k/14*Math.PI*2; add(arms[0], new THREE.SphereGeometry(0.025, 5, 4), mat(k === 0 ? 0xe2b13c : 0x2b6c4a), Math.sin(a)*0.07, -0.66 + Math.cos(a)*0.11, 0.05); }
@@ -1022,7 +1030,7 @@
       marker = { ring, arrow };
     }
     root.scale.setScalar(1.55); if (isPlayer) grp.scale.setScalar(1.08);
-    return { root, grp, legs, arms, head, mats, tag, tagMat, name, isPlayer, marker,
+    return { root, grp, legs, knees, arms, head, mats, tag, tagMat, name, isPlayer, marker, hanky,
              x:0, z:0, y:0, vy:0, face:Math.PI, walk:0, target:null, frozen:false, happy:0, score:0, pad:-1 };
   }
   // your own character (saved on this phone)
@@ -1414,7 +1422,7 @@
       const ch = makeChar(look, "", false, true); ch.tag.visible = false;
       ch.root.scale.setScalar(1.6); ch.root.position.set(x, -0.2, z);
       ch.grp.rotation.y = Math.atan2(-x, -(z - 6));
-      ch.legs[0].rotation.x = ch.legs[1].rotation.x = -1.45;
+      ch.legs[0].rotation.x = ch.legs[1].rotation.x = -1.45; ch.knees.forEach(k => k.rotation.x = 1.5);
       const cu = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 1.5), new THREE.MeshLambertMaterial({ color:0x7a1e22 })); cu.position.set(x, 0.15, z); G.add(cu);
       const kl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.3), new THREE.MeshLambertMaterial({ map:kilimTexture(inst === "daf" ? 7 : 8), polygonOffset:true, polygonOffsetFactor:-1 }));
       kl.rotation.x = -Math.PI/2; kl.rotation.z = x < 0 ? 0.5 : -0.5; kl.position.set(x, 0.012, z + 0.3); G.add(kl);
@@ -1940,14 +1948,30 @@
     if (c.marker){ const k = 1 + Math.sin(now*4)*0.08; c.marker.ring.scale.set(k, k, 1); c.marker.arrow.position.y = 3.2 + c.y + Math.sin(now*3)*0.08; c.marker.arrow.rotation.y = now*1.5; }
     c.grp.rotation.y = c.face;
     if (c.frozen) return;
-    if (c.happy > 0){ c.happy -= dt; if (c.y <= 0 && c.vy <= 0) c.vy = 5.2; }
+    if (c.happy > 0){
+      // winners dance govend together (the same step as the Newroz dancers): face the crowd, everyone in step
+      c.happy -= dt;
+      turnTo(c, 0, dt); c.grp.rotation.y = c.face;
+      const step = Math.sin(now*4);
+      c.legs[0].rotation.x = step*0.45; c.legs[1].rotation.x = -step*0.45;
+      c.knees[0].rotation.x = Math.max(0, step)*0.35; c.knees[1].rotation.x = Math.max(0, -step)*0.35;
+      c.grp.position.y = Math.abs(step)*0.12;
+      c.grp.position.x = Math.sin(now*1.3)*0.3;                     // the line drifts side to side together
+      c.arms[0].rotation.x = c.arms[1].rotation.x = 0;
+      c.arms[0].rotation.z = -1.1; c.arms[1].rotation.z = 1.1;      // arms out, hands joined with the next dancer
+      if (c.hanky){ c.arms[1].rotation.z = 2.6 + Math.sin(now*7)*0.3; c.hanky.rotation.z = now*6; }
+      return;
+    }
+    c.grp.position.x = 0; c.grp.rotation.z = 0; c.grp.rotation.x = 0; c.head.rotation.z = 0; c.head.rotation.x = 0;
+    if (c.knees){ c.knees[0].rotation.x = c.knees[1].rotation.x = 0; }
+    c.arms[0].position.y = c.arms[1].position.y = 1.12;
     if (c.y > 0 || c.vy > 0){ c.vy -= 16*dt; c.y += c.vy*dt; if (c.y < 0){ c.y = 0; c.vy = 0; } }
     const sw = Math.sin(c.walk) * 0.7;
     c.legs[0].rotation.x = sw; c.legs[1].rotation.x = -sw;
-    if (c.happy > 0){ c.arms[0].rotation.x = 0; c.arms[1].rotation.x = 0; c.arms[0].rotation.z = -2.6; c.arms[1].rotation.z = 2.6; }
-    else { c.arms[0].rotation.z = -0.15; c.arms[1].rotation.z = 0.15; c.arms[0].rotation.x = -sw; c.arms[1].rotation.x = sw; }
+    c.arms[0].rotation.z = -0.15; c.arms[1].rotation.z = 0.15; c.arms[0].rotation.x = -sw; c.arms[1].rotation.x = sw;
     c.grp.position.y = c.y + (c.walk ? Math.abs(Math.sin(c.walk))*0.06 : Math.sin(now*2 + c.x)*0.015);
   }
+  if (isOwner) window.__danceTest = () => { if (scene3d) scene3d.chars.forEach(c => c.happy = 20); };   // laptop-only test helper
   function separate(chars){
     for (let i=0;i<chars.length;i++){
       const a = chars[i];
@@ -2245,7 +2269,7 @@
     S.chars.forEach(ch => {
       const p = padFn(ch);
       if (p >= 0 && p !== right){ ch.frozen = true; ch.walk = 0; ch.mats.forEach(m => m.color.lerp(iceTint, 0.65)); }
-      else if (p === right) ch.happy = 2.2;
+      else if (p === right) ch.happy = 3.4;
     });
     burstConfetti(right);
   }
