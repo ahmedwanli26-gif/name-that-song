@@ -27,6 +27,15 @@ const LAYOUTS = {
   3: { r:2.2, pads:[{x:-5.3, z:-2.6}, {x:0, z:-3.4}, {x:5.3, z:-2.6}] },
   4: { r:2.05, pads:[{x:-3.4, z:-4.6}, {x:3.4, z:-4.6}, {x:-3.4, z:0.4}, {x:3.4, z:0.4}] }
 };
+const EXTRA_SINGERS = ["Şivan Perwer","Ciwan Haco","Aynur","Zakaria Abdulla","Naser Razzazi","Hesen Zîrek","Mem Ararat",
+  "Koma Amed","Rojda","Xece","Mikail Aslan","Seyda Perinçek","Hozan Dîno","Navid Zardi","Xero Abbas","Beytocan"];
+const MODES = ["title", "artist", "mixed"], ROUND_CHOICES = [5, 10, 15, 20];
+const EMOTES = ["👏", "😂", "😮", "🔥", "❤️", "😭"];
+function cleanLook(l){
+  l = l || {};
+  const shirt = Math.max(0, Math.min(7, parseInt(l.shirt) || 0)), hat = Math.max(0, Math.min(3, parseInt(l.hat) || 0));
+  return { shirt, hat };
+}
 const EXTRA_TITLES = ["Lawko","Xezal","Delalê","Narînê","Leylê","Gulê","Bilbil","Dayê","Hey Lê","Lorî Lorî",
   "Kine Em","Şev û Roj","Nazê","Zozan","Berfê","Rinda Min","Evîn","Welatê Min","Çavên Reş","Yarê"];
 
@@ -110,15 +119,15 @@ function newCode(){
 }
 function makeRoom(){
   const room = { code:newCode(), players:new Map(), streams:new Map(), hostId:null, phase:"lobby", level:"normal",
-                 game:null, round:null, timers:[], emptySince:0 };
+                 mode:"title", rounds:ROUNDS, game:null, round:null, timers:[], emptySince:0 };
   rooms.set(room.code, room);
   return room;
 }
 function send(room, id, msg){ const res = room.streams.get(id); if (res) res.write("data: " + JSON.stringify({ ...msg, now:Date.now() }) + "\n\n"); }
 function broadcast(room, msg){ const line = "data: " + JSON.stringify({ ...msg, now:Date.now() }) + "\n\n"; for (const res of room.streams.values()) res.write(line); }
 function lobbyMsg(room){
-  return { t:"lobby", code:room.code, phase:room.phase, level:room.level, hostId:room.hostId,
-    players:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score, online:room.streams.has(p.id) })) };
+  return { t:"lobby", code:room.code, phase:room.phase, level:room.level, mode:room.mode, rounds:room.rounds, hostId:room.hostId,
+    players:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score, look:p.look, online:room.streams.has(p.id) })) };
 }
 function sendLobby(room){ broadcast(room, lobbyMsg(room)); }
 function clearTimers(room){ room.timers.forEach(clearTimeout); room.timers = []; }
@@ -131,9 +140,9 @@ function removePlayer(room, id){
   if (!room.players.size){ clearTimers(room); room.round = null; room.phase = "lobby"; room.emptySince = Date.now(); }
   else sendLobby(room);
 }
-function addPlayer(room, name){
+function addPlayer(room, name, look){
   const id = newId();
-  room.players.set(id, { id, name, x:0, z:6.5, face:Math.PI, moving:false, pad:-1, enteredAt:0, score:0, streak:0, correct:0, lastSeen:Date.now() });
+  room.players.set(id, { id, name, look:cleanLook(look), lastEmote:0, x:0, z:6.5, face:Math.PI, moving:false, pad:-1, enteredAt:0, score:0, streak:0, correct:0, lastSeen:Date.now() });
   playerRoom.set(id, room); room.emptySince = 0;
   pickHost(room); sendLobby(room);
   return id;
@@ -154,31 +163,43 @@ function pickWrongs(song, pool, count, tricky){
   return out;
 }
 
+function pickWrongArtists(song, pool, count){
+  const used = new Set([norm(song.artist)]), out = [];
+  const add = a => { const k = norm(a); if (a && !used.has(k) && out.length < count){ used.add(k); out.push(a); } };
+  shuffle(pool.map(s => s.artist)).forEach(add);
+  shuffle(EXTRA_SINGERS.slice()).forEach(add);
+  return out;
+}
+
 async function startGame(room, lv){
   if (room.phase !== "lobby" && room.phase !== "end") return;
   clearTimers(room);
   room.level = LEVELS[lv] ? lv : "normal";
   room.phase = "loading"; sendLobby(room);
   broadcast(room, { t:"loading" });
-  const pool = readSongs();
+  const pool = readSongs(), want = Number(process.env.ROUNDS) || room.rounds;
   const cands = shuffle(pool.slice()), songs = [];
-  for (let i=0; i<cands.length && songs.length < ROUNDS; ){
-    const batch = cands.slice(i, i + Math.min(4, ROUNDS - songs.length)); i += batch.length;
+  for (let i=0; i<cands.length && songs.length < want; ){
+    const batch = cands.slice(i, i + Math.min(5, want - songs.length)); i += batch.length;
     const found = await Promise.all(batch.map(findPreview));
     found.forEach(s => { if (s && s.src) songs.push(s); });
-    broadcast(room, { t:"loading", n:songs.length, m:Math.min(ROUNDS, cands.length) });
+    broadcast(room, { t:"loading", n:songs.length, m:Math.min(want, cands.length) });
   }
   if (!rooms.has(room.code)) return;
   if (!songs.length){ room.phase = "lobby"; sendLobby(room); broadcast(room, { t:"error", key:"needNet" }); return; }
-  room.game = { songs, pool, i:0, lv:room.level };
+  room.game = { songs, pool, i:0, lv:room.level, mode:room.mode };
   for (const p of room.players.values()){ p.score = 0; p.streak = 0; p.correct = 0; }
   startRound(room);
 }
 
 function startRound(room){
   const game = room.game, L = LEVELS[game.lv], layout = LAYOUTS[L.pads], song = game.songs[game.i];
-  const opts = shuffle([song.title, ...pickWrongs(song, game.pool, L.pads - 1, L.tricky)]);
-  const right = opts.indexOf(song.title);
+  // what to guess this round: the song's name or the singer
+  const kind = game.mode === "mixed" ? (Math.random() < 0.5 ? "title" : "artist") : game.mode;
+  const answer = kind === "artist" ? song.artist : song.title;
+  const wrongs = kind === "artist" ? pickWrongArtists(song, game.pool, L.pads - 1) : pickWrongs(song, game.pool, L.pads - 1, L.tricky);
+  const opts = shuffle([answer, ...wrongs]);
+  const right = opts.indexOf(answer);
   const ids = shuffle([...room.players.keys()]), slots = {};
   ids.forEach((id, k) => {
     const side = k % 2 ? 1 : -1, step = Math.ceil(k/2), a = side * step * 0.24;
@@ -188,7 +209,7 @@ function startRound(room){
   const startsAt = Date.now() + LEAD_MS;
   room.round = { i:game.i, song, opts, right, layout, startsAt, endsAt:startsAt + L.answer*1000, ffwd:false, startAt:Math.random(), revealed:false };
   room.phase = "choose";
-  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv,
+  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv, kind,
     song:{ title:song.title, artist:song.artist, src:song.src, via:song.via || "" },
     opts, startAt:room.round.startAt, startsAt, endsAt:room.round.endsAt, slots });
 }
@@ -312,7 +333,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/mp/create"){
     if (rooms.size > 300) return json(res, { error:"busy" }, 503);
     const room = makeRoom();
-    const id = addPlayer(room, cleanName(body.name));
+    const id = addPlayer(room, cleanName(body.name), body.look);
     return json(res, { id, code:room.code });
   }
   if (url.pathname === "/mp/join"){
@@ -320,12 +341,12 @@ const server = http.createServer(async (req, res) => {
     // coming back after a refresh keeps your place and score
     if (body.id && playerRoom.has(body.id)){
       const room = playerRoom.get(body.id), p = room.players.get(body.id);
-      if (!code || code === room.code){ p.name = cleanName(body.name); p.lastSeen = Date.now(); sendLobby(room); return json(res, { id:p.id, code:room.code }); }
+      if (!code || code === room.code){ p.name = cleanName(body.name); if (body.look) p.look = cleanLook(body.look); p.lastSeen = Date.now(); sendLobby(room); return json(res, { id:p.id, code:room.code }); }
     }
     const room = rooms.get(code);
     if (!room) return json(res, { error:"noroom" }, 404);
     if (room.players.size >= MAX_PLAYERS) return json(res, { error:"full" }, 409);
-    return json(res, { id:addPlayer(room, cleanName(body.name)), code:room.code });
+    return json(res, { id:addPlayer(room, cleanName(body.name), body.look), code:room.code });
   }
   const room = playerRoom.get(body.id), p = room && room.players.get(body.id);
   if (!p) return json(res, { error:"unknown" }, 404);
@@ -342,7 +363,34 @@ const server = http.createServer(async (req, res) => {
     return json(res, { ok:1 });
   }
   if (url.pathname === "/mp/level"){ if (isHost && LEVELS[body.level]){ room.level = body.level; sendLobby(room); } return json(res, { ok:1 }); }
-  if (url.pathname === "/mp/start"){ if (isHost) startGame(room, body.level || room.level); return json(res, { ok:1 }); }
+  if (url.pathname === "/mp/settings"){
+    if (isHost && (room.phase === "lobby" || room.phase === "end")){
+      if (LEVELS[body.level]) room.level = body.level;
+      if (MODES.includes(body.mode)) room.mode = body.mode;
+      if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
+      sendLobby(room);
+    }
+    return json(res, { ok:1 });
+  }
+  if (url.pathname === "/mp/look"){ p.look = cleanLook(body.look); sendLobby(room); return json(res, { ok:1 }); }
+  if (url.pathname === "/mp/kick"){
+    const target = room.players.get(body.target);
+    if (isHost && target && target.id !== p.id){ send(room, target.id, { t:"kicked" }); removePlayer(room, target.id); }
+    return json(res, { ok:1 });
+  }
+  if (url.pathname === "/mp/emote"){
+    const now = Date.now();
+    if (EMOTES.includes(body.e) && now - p.lastEmote > 700){ p.lastEmote = now; broadcast(room, { t:"emote", id:p.id, e:body.e }); }
+    return json(res, { ok:1 });
+  }
+  if (url.pathname === "/mp/start"){
+    if (isHost){
+      if (MODES.includes(body.mode)) room.mode = body.mode;
+      if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
+      startGame(room, body.level || room.level);
+    }
+    return json(res, { ok:1 });
+  }
   if (url.pathname === "/mp/lobby"){ if (isHost && room.phase === "end"){ room.phase = "lobby"; sendLobby(room); } return json(res, { ok:1 }); }
   if (url.pathname === "/mp/stop"){ if (isHost){ clearTimers(room); room.round = null; room.phase = "lobby"; broadcast(room, { t:"stopped" }); sendLobby(room); } return json(res, { ok:1 }); }
   if (url.pathname === "/mp/leave"){ removePlayer(room, p.id); return json(res, { ok:1 }); }
