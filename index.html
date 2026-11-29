@@ -123,6 +123,17 @@
   #e-songs a{color:var(--sun);text-decoration:none;font-size:18px;padding:0 4px}
   #e-songs span:nth-child(2){flex:1;min-width:0}
   #podium{display:block;margin:0 auto;width:320px;height:240px;max-width:100%}
+  .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .badge{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+  .badge .bi{font-size:26px;line-height:1.1}
+  .badge .bn{font-size:12px;font-weight:700;margin-top:3px}
+  .badge .bd{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.25}
+  .badge.locked{opacity:.38;filter:grayscale(1)}
+  .badge-count{font-size:13px;color:var(--muted);font-weight:600}
+  .e-badges{text-align:center;margin:8px 0 2px;font-weight:700;color:var(--sun)}
+  .toast{position:fixed;top:-80px;left:50%;transform:translateX(-50%);z-index:50;background:linear-gradient(90deg,#e9b949,#ffe08a);color:#1a1a1a;
+    font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:top .35s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  .toast.on{top:14px}
   .name-note{color:#ffb347;font-size:13px;margin:6px 0 0}
   .pop{animation:pop .35s ease}
   @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -144,6 +155,7 @@
 </style>
 </head>
 <body>
+<div class="toast" id="toast"></div>
 <div class="app">
   <div class="flagbar"></div>
 
@@ -192,6 +204,10 @@
       <button class="btn ghost owner-only" id="b-demo" data-t="demo"></button>
       <button class="btn" id="b-mp" data-t="mpBtn" style="background:#2c4d7a"></button>
       <p class="credit" id="mp-hint" data-t="mpNeedServer" style="text-align:center"></p>
+      <div class="card" id="badges-card" style="margin-top:14px">
+        <h3><span data-t="badgesTitle"></span> <span id="badge-count" class="badge-count"></span></h3>
+        <div class="badges" id="badges"></div>
+      </div>
       <div id="look-slot-start">
         <div class="card" id="look-card">
           <h3 data-t="look"></h3>
@@ -303,11 +319,13 @@
     <canvas id="podium" width="320" height="240"></canvas>
     <div class="score-big" id="e-score">0</div>
     <div class="score-lbl" id="e-lbl"></div>
+    <div class="e-badges" id="e-badges"></div>
     <div class="card list" id="e-board"></div>
     <div class="stack">
       <button class="btn primary" id="b-again" data-t="again"></button>
       <p class="level-info" id="e-wait" data-t="waitHost" style="display:none"></p>
       <button class="btn" id="b-room" data-t="backRoom" style="display:none;background:#2c4d7a"></button>
+      <button class="btn" id="b-sharecard" data-t="shareBtn" style="background:#7a3fb5"></button>
       <button class="btn ghost" id="b-home" data-t="home"></button>
     </div>
     <div class="card" id="e-songs-card" style="margin-top:14px"><h3 data-t="songsHeard"></h3><div class="list" id="e-songs"></div></div>
@@ -398,7 +416,8 @@
       done:"Done!", endLbl:"points · {c}/{n} right · best streak {b}",
       rank:"You came #{r} of {n}", you:"You",
       again:"Play again", home:"Back to start", rematch:"🔁 Rematch", backRoom:"Back to room", waitHost:"Waiting for the host to start a rematch…",
-      songsHeard:"🎶 Songs in this game", classic:"Classic", modern:"Modern", typeM:"male singer", typeF:"female singer", typeG:"band"
+      songsHeard:"🎶 Songs in this game", badgesTitle:"🏅 Badges", newBadge:"🏅 New badge: {b}", newBadges:"New badges: {b}",
+      shareBtn:"📤 Share my score", shareText:"I scored {s} in Name That Song! 🎶 Can you beat me?", shareSaved:"Picture saved – post it anywhere!", classic:"Classic", modern:"Modern", typeM:"male singer", typeF:"female singer", typeG:"band"
     },
     kmr: {
       title:'Navê <span class="sun">Stranê?</span>',
@@ -446,7 +465,8 @@
       done:"Qediya!", endLbl:"xal · {c}/{n} rast · rêza herî dirêj {b}",
       rank:"Tu bûyî #{r} ji {n}", you:"Tu",
       again:"Dîsa bilîze", home:"Vegere destpêkê", rematch:"🔁 Dîsa", backRoom:"Vegere odeyê", waitHost:"Li benda mazûvan e ku dîsa dest pê bike…",
-      songsHeard:"🎶 Stranên vê lîstikê", classic:"Klasîk", modern:"Nûjen", typeM:"stranbêjê mêr", typeF:"stranbêja jin", typeG:"kom"
+      songsHeard:"🎶 Stranên vê lîstikê", badgesTitle:"🏅 Nîşan", newBadge:"🏅 Nîşana nû: {b}", newBadges:"Nîşanên nû: {b}",
+      shareBtn:"📤 Puanê xwe parve bike", shareText:"Min di Navê Stranê de {s} puan girt! 🎶 Tu dikarî min derbas bikî?", shareSaved:"Wêne hate tomarkirin – li her derê parve bike!", classic:"Klasîk", modern:"Nûjen", typeM:"stranbêjê mêr", typeF:"stranbêja jin", typeG:"kom"
     },
     ckb: {
       title:'ناوی <span class="sun">گۆرانییەکە؟</span>',
@@ -494,7 +514,8 @@
       done:"تەواو!", endLbl:"خاڵ · {c}/{n} ڕاست · درێژترین زنجیرە {b}",
       rank:"تۆ بوویت بە #{r} لە {n}", you:"تۆ",
       again:"دووبارە یاری بکە", home:"گەڕانەوە بۆ سەرەتا", rematch:"🔁 دووبارە", backRoom:"گەڕانەوە بۆ ژوور", waitHost:"چاوەڕێی خانەخوێ دەکرێت بۆ دووبارەکردنەوە…",
-      songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
+      songsHeard:"🎶 گۆرانییەکانی ئەم یارییە", badgesTitle:"🏅 نیشانەکان", newBadge:"🏅 نیشانەی نوێ: {b}", newBadges:"نیشانە نوێیەکان: {b}",
+      shareBtn:"📤 خاڵەکانت هاوبەش بکە", shareText:"من لە ناوی گۆرانییەکە {s} خاڵم هێنا! 🎶 دەتوانیت لێم بدەیت؟", shareSaved:"وێنەکە پاشەکەوت کرا – لە هەر شوێنێک دایبنێ!", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
     }
   };
   let lang = "ckb";
@@ -516,6 +537,7 @@
     if (typeof mp !== "undefined" && mp && mp.lastLobby) mpLobby(mp.lastLobby);
     if (scene3d) scene3d.youTag();
     if (typeof renderLook === "function" && $("look-o")) renderLook();
+    try { if ($("badges")) renderBadges(); } catch(_){}
   }
 
   // ---------- library ----------
@@ -2003,8 +2025,9 @@
     c.grp.position.y = c.y + (c.walk ? Math.abs(Math.sin(c.walk))*0.06 : Math.sin(now*2 + c.x)*0.015);
   }
   if (isOwner){ window.__danceTest = () => { if (scene3d) scene3d.chars.forEach(c => c.happy = 20); };   // laptop-only test helpers
-                window.__endTest = () => { if (game){ scene3d.bots.forEach((b,i) => b.score = 900 - i*80); game.score = 760; endGame(); } };
-                window.__emoteTest = e => showEmote(scene3d && scene3d.player, e); }
+                window.__endTest = () => { if (game){ scene3d.bots.forEach((b,i) => b.score = 900 - i*80); game.score = scene3d.player.score = 1240; game.best = 6; endGame(); } };
+                window.__emoteTest = e => showEmote(scene3d && scene3d.player, e);
+                window.__cardTest = () => { const im = new Image(); im.src = buildCard().toDataURL(); im.id = "cardtest"; im.style.cssText = "position:fixed;inset:0;width:100%;z-index:99;background:#000"; document.body.appendChild(im); }; }
   function separate(chars){
     for (let i=0;i<chars.length;i++){
       const a = chars[i];
@@ -2271,6 +2294,7 @@
     } else game.streak = 0;
     game.best = Math.max(game.best, game.streak);
     S.player.score = game.score;
+    onAnswer(ok, c.song, c.kind, c.enteredAt);
 
     let nRight = ok ? 1 : 0;
     S.bots.forEach(b => { if (padOf(b) === c.right){ b.score += Math.round((100 + Math.random()*60) * L.mult); nRight++; } });
@@ -2319,6 +2343,7 @@
       ranked.map((c,i) => `<div class="${c.isPlayer?"me":""}"><span>#${i+1}</span><span>${esc(c.isPlayer ? t("you") : c.name)}</span><span>${c.score}</span></div>`).join("");
     show("s-end");
     endButtons(); songsList();
+    onGameEnd({ score:game.score, correct:game.correct, total:game.songs.length, rank, n:ranked.length, level, online:false });
     showPodium(ranked.slice(0, 3).map(c => ({ look:c.look, name:c.isPlayer ? t("you") : c.name, me:c.isPlayer })));
   }
 
@@ -2736,6 +2761,7 @@
     game.score = res.score; game.streak = res.streak;
     if (res.ok) game.correct++;
     game.log = game.log || []; game.log.push({ ok:!!res.ok, artist:c.song.artist, title:c.song.title });
+    onAnswer(!!res.ok, c.song, c.kind, null);
     game.best = Math.max(game.best, game.streak);
     const all = Object.values(m.results), nRight = all.filter(x => x.ok).length;
     const head = res.pad === -1 ? t("timeup") : res.ok ? t("correct", { p:res.pts }) : t("wrong");
@@ -2768,12 +2794,133 @@
       m.ranking.map((x,i) => `<div class="${x.id === mp.id ? "me" : ""}"><span>${["🥇","🥈","🥉"][i] || "#" + (i+1)}</span><span>${esc(x.id === mp.id ? t("you") : x.name)}</span><span>${x.score}</span></div>`).join("");
     show("s-end");
     endButtons(); songsList();
+    onGameEnd({ score:me.score, correct:me.correct, total:m.total, rank:rank || 0, n:m.ranking.length, level:mp.level, online:true });
     showPodium(m.ranking.slice(0, 3).map(x => {
       let look = null;
       if (x.id === mp.id) look = lookToChar(myLook);
       else { const r = remotes.get(x.id); if (r && r.look) look = r.look; else { try { const lk = JSON.parse((mp.looks || {})[x.id] || "null"); if (lk) look = lookToChar(lk); } catch(_){} } }
       return { look, name:x.id === mp.id ? t("you") : x.name, me:x.id === mp.id };
     }));
+  }
+
+  // ----- achievements: badges saved on this phone -----
+  const BADGES = [
+    { id:"first",    i:"🎵", n:{ en:"First Note",       kmr:"Nota Yekem",      ckb:"یەکەم نۆتە" },       d:{ en:"Get your first answer right", kmr:"Bersiva xwe ya yekem rast bibîne", ckb:"یەکەم وەڵامی ڕاست" } },
+    { id:"streak5",  i:"🔥", n:{ en:"On Fire",          kmr:"Agir",            ckb:"ئاگر" },             d:{ en:"5 right in a row", kmr:"5 rast li pey hev", ckb:"5 ڕاست لە دوای یەک" } },
+    { id:"streak10", i:"⚡", n:{ en:"Unstoppable",      kmr:"Nayê Rawestandin", ckb:"ڕانەگیراو" },       d:{ en:"10 right in a row", kmr:"10 rast li pey hev", ckb:"10 ڕاست لە دوای یەک" } },
+    { id:"perfect",  i:"💯", n:{ en:"Perfect Game",     kmr:"Lîstika Bêkêmasî", ckb:"یاری بێهەڵە" },     d:{ en:"Every song right in one game", kmr:"Hemû stran rast di lîstikekê de", ckb:"هەموو گۆرانییەکان ڕاست لە یارییەکدا" } },
+    { id:"winner",   i:"🥇", n:{ en:"Champion",         kmr:"Şampiyon",        ckb:"پاڵەوان" },          d:{ en:"Come 1st in a game", kmr:"Di lîstikekê de bibe yekem", ckb:"لە یارییەکدا ببە یەکەم" } },
+    { id:"hard",     i:"💪", n:{ en:"Hard Mode Hero",   kmr:"Lehengê Dijwar",  ckb:"پاڵەوانی قورس" },    d:{ en:"Come 1st on Hard", kmr:"Di asta Dijwar de bibe yekem", ckb:"لە ئاستی قورسدا ببە یەکەم" } },
+    { id:"fast",     i:"🏃", n:{ en:"Quick Feet",       kmr:"Lingên Bilez",    ckb:"پێی خێرا" },         d:{ en:"Reach the right circle in under 3 s", kmr:"Di bin 3 çirkeyan de bigihîje xeleka rast", ckb:"لە کەمتر لە 3 چرکەدا بگە بازنەی ڕاست" } },
+    { id:"singers",  i:"🎤", n:{ en:"Know Your Singers", kmr:"Stranbêjan Nas Dike", ckb:"گۆرانیبێژناس" },  d:{ en:"8 singers right in one game", kmr:"8 stranbêj rast di lîstikekê de", ckb:"8 گۆرانیبێژی ڕاست لە یارییەکدا" } },
+    { id:"fan",      i:"⭐", n:{ en:"Super Fan",        kmr:"Hezkiriyê Mezin", ckb:"هاندەری گەورە" },    d:{ en:"10 right songs by one singer", kmr:"10 stranên rast ji yek stranbêjî", ckb:"10 گۆرانی ڕاست لە یەک گۆرانیبێژ" } },
+    { id:"games10",  i:"🎮", n:{ en:"Regular",          kmr:"Lîstikvanê Domdar", ckb:"یاریزانی بەردەوام" }, d:{ en:"Play 10 games", kmr:"10 lîstikan bilîze", ckb:"10 یاری بکە" } },
+    { id:"right100", i:"🏆", n:{ en:"Song Master",      kmr:"Mamosteyê Stranan", ckb:"مامۆستای گۆرانی" }, d:{ en:"100 right answers in total", kmr:"Bi tevahî 100 bersivên rast", ckb:"بە گشتی 100 وەڵامی ڕاست" } },
+    { id:"friends",  i:"👨‍👩‍👧", n:{ en:"Family Night",  kmr:"Şeva Malbatê",    ckb:"شەوی خێزان" },       d:{ en:"Finish a game with friends", kmr:"Lîstikekê bi hevalan re biqedîne", ckb:"یارییەک لەگەڵ هاوڕێکان تەواو بکە" } },
+  ];
+  let stats = { games:0, right:0, per:{}, got:{} };
+  try { const v = JSON.parse(localStorage.getItem("wsi-stats") || "null"); if (v) stats = Object.assign(stats, v); } catch(_){}
+  const saveStats = () => { try { localStorage.setItem("wsi-stats", JSON.stringify(stats)); } catch(_){} };
+  const bText = (b, k) => b[k][lang] || b[k].en;
+  const toastQ = []; let toastBusy = false;
+  function toast(msg){
+    toastQ.push(msg); if (toastBusy) return;
+    const next = () => {
+      const m = toastQ.shift(); if (!m){ toastBusy = false; return; }
+      toastBusy = true; const el = $("toast"); el.textContent = m; el.classList.add("on");
+      setTimeout(() => { el.classList.remove("on"); setTimeout(next, 450); }, 2600);
+    };
+    next();
+  }
+  function award(id){
+    if (stats.got[id]) return;
+    stats.got[id] = Date.now(); saveStats();
+    const b = BADGES.find(x => x.id === id); if (!b) return;
+    if (game){ game.newBadges = game.newBadges || []; game.newBadges.push(b.i); }
+    toast(t("newBadge", { b:b.i + " " + bText(b, "n") }));
+    sfx.click && sfx.click();
+    renderBadges();
+  }
+  // after every answer
+  function onAnswer(ok, song, kind, enteredAt){
+    if (!ok) return;
+    stats.right++; const k = norm(song.artist); stats.per[k] = (stats.per[k] || 0) + 1; saveStats();
+    if (game && kind === "artist") game.artistRight = (game.artistRight || 0) + 1;
+    award("first");
+    if (game && game.streak >= 5) award("streak5");
+    if (game && game.streak >= 10) award("streak10");
+    if (enteredAt != null && enteredAt > 0 && enteredAt < 3) award("fast");
+    if (stats.per[k] >= 10) award("fan");
+    if (stats.right >= 100) award("right100");
+  }
+  // at the end of every game
+  function onGameEnd(o){
+    stats.games++; saveStats();
+    if (o.total && o.correct >= o.total) award("perfect");
+    if (o.rank === 1 && o.n > 1){ award("winner"); if (o.level === "hard") award("hard"); }
+    if (game && (game.artistRight || 0) >= 8) award("singers");
+    if (stats.games >= 10) award("games10");
+    if (o.online) award("friends");
+    const nb = (game && game.newBadges) || [];
+    $("e-badges").textContent = nb.length ? t("newBadges", { b:nb.join(" ") }) : "";
+    if (game) game.endInfo = o;
+  }
+  function renderBadges(){
+    const got = BADGES.filter(b => stats.got[b.id]).length;
+    $("badge-count").textContent = `${got}/${BADGES.length}`;
+    $("badges").innerHTML = BADGES.map(b => `<div class="badge${stats.got[b.id] ? "" : " locked"}"><div class="bi">${b.i}</div>
+      <div class="bn">${esc(bText(b, "n"))}</div><div class="bd">${esc(bText(b, "d"))}</div></div>`).join("");
+  }
+  renderBadges();
+
+  // ----- share card: a picture of your score + your character -----
+  function buildCard(){
+    const o = (game && game.endInfo) || {};
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2b6cc4"); bg.addColorStop(0.55, "#8ec3ea"); bg.addColorStop(1, "#e9d2a6");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // kilim bands
+    const kc = ["#c8323a", "#e9b949", "#1f8a4c", "#f4f1e8"];
+    [0, H - 60].forEach(y0 => { g.fillStyle = "#1d2a4a"; g.fillRect(0, y0, W, 60);
+      for (let x = 0, k = 0; x < W; x += 60, k++){ g.fillStyle = kc[k % 4]; g.beginPath(); g.moveTo(x, y0 + 30); g.lineTo(x + 30, y0 + 8); g.lineTo(x + 60, y0 + 30); g.lineTo(x + 30, y0 + 52); g.fill(); } });
+    // flag stripe + title
+    [["#ed2024", 0], ["#ffffff", 1], ["#278e43", 2]].forEach(([col, i]) => { g.fillStyle = col; g.fillRect(W/2 - 180 + i*120, 110, 120, 14); });
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "#ffffff"; g.font = "900 78px 'Segoe UI',Tahoma,sans-serif";
+    g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 12;
+    g.fillText(t("title").replace(/<[^>]+>/g, ""), W/2, 200, W - 120);
+    // your character
+    try {
+      lookPreview();
+      if (prev && prev.ch){ prev.ch.grp.rotation.y = 0.35; prev.r.render(prev.sc, prev.cam);
+        g.shadowBlur = 0; const glow = g.createRadialGradient(W/2, 560, 40, W/2, 560, 330); glow.addColorStop(0, "rgba(255,230,150,.75)"); glow.addColorStop(1, "rgba(255,230,150,0)");
+        g.fillStyle = glow; g.fillRect(W/2 - 340, 230, 680, 660);
+        g.drawImage(prev.r.domElement, W/2 - 250, 250, 500, 611); }
+    } catch(_){}
+    // score
+    g.shadowBlur = 14; g.fillStyle = "#ffd23f"; g.font = "900 190px 'Segoe UI',Tahoma,sans-serif";
+    g.fillText(String(o.score ?? (game ? game.score : 0)), W/2, 960);
+    g.shadowBlur = 0; g.fillStyle = "#1a1a1a"; g.font = "800 54px 'Segoe UI','Segoe UI Emoji',Tahoma,sans-serif";
+    const medal = ["🥇", "🥈", "🥉"][o.rank - 1] || "🏅";
+    g.fillText(`✅ ${o.correct ?? 0}/${o.total ?? 0}    ${medal} #${o.rank ?? "-"}/${o.n ?? "-"}    🔥 ${(game && game.best) || 0}`, W/2, 1085, W - 100);
+    const nb = (game && game.newBadges) || [];
+    if (nb.length){ g.font = "64px 'Segoe UI Emoji','Apple Color Emoji',sans-serif"; g.fillText(nb.join(" "), W/2, 1175, W - 100); }
+    g.font = "700 40px 'Segoe UI',Tahoma,sans-serif"; g.fillStyle = "#1d2a4a"; g.fillText(location.host, W/2, 1245);
+    return c;
+  }
+  async function shareCard(){
+    const o = (game && game.endInfo) || {}, c = buildCard();
+    const blob = await new Promise(res => c.toBlob(res, "image/png"));
+    if (!blob) return;
+    const file = new File([blob], "name-that-song.png", { type:"image/png" });
+    const text = t("shareText", { s:o.score ?? 0 }) + " " + location.origin;
+    try {
+      if (navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], text }); return; }
+    } catch(e){ if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "name-that-song.png";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(t("shareSaved"));
   }
 
   // ----- podium: the top three stand on gold / silver / bronze blocks and dance govend -----
@@ -2827,6 +2974,7 @@
   $("b-replay").onclick = () => { if (game && game.cur && game.cur.phase === "choose" && L.replay) playClip(game.cur.song, game.cur.startAt); };
   $("b-next").onclick = () => { stopAudio(); game.i++; game.i < game.songs.length ? nextRound() : endGame(); };
   $("b-again").onclick = () => { if (mp){ if (mp.hostId === mp.id) mpPost("/mp/rematch"); } else startGame(pool); };
+  $("b-sharecard").onclick = () => shareCard();
   $("b-room").onclick = () => { if (!mp) return; mpPost("/mp/lobby"); show("s-lobby"); mpView(); };
   // end-screen buttons: solo = play again; online host = rematch + back to room; online guest = wait for the host
   function endButtons(){
