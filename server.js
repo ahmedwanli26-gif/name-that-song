@@ -342,9 +342,10 @@ function startRound(room){
     const p = room.players.get(id); p.x = slots[id][0]; p.z = slots[id][1]; p.pad = -1; p.enteredAt = 0;
   });
   const startsAt = Date.now() + LEAD_MS;
-  room.round = { i:game.i, song, opts, right, layout, startsAt, endsAt:startsAt + L.answer*1000, ffwd:false, startAt:Math.random(), revealed:false };
+  const final = game.songs.length > 2 && game.i === game.songs.length - 1;      // last song = bonus round
+  room.round = { i:game.i, song, opts, right, layout, startsAt, endsAt:startsAt + L.answer*1000, ffwd:false, startAt:Math.random(), revealed:false, final };
   room.phase = "choose";
-  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv, kind,
+  broadcast(room, { t:"round", i:game.i, total:game.songs.length, level:game.lv, kind, final,
     song:{ title:song.title, artist:song.artist, src:song.src, via:song.via || "" },
     opts, startAt:room.round.startAt, startsAt, endsAt:room.round.endsAt, slots });
 }
@@ -360,7 +361,7 @@ function reveal(room){
     if (ok){
       p.streak++; p.correct++;
       const took = Math.max(0, (p.enteredAt - round.startsAt)/1000);
-      pts = Math.round((100 + Math.max(0, L.answer - took)*8 + (p.streak-1)*20) * L.mult);
+      pts = Math.round((100 + Math.max(0, L.answer - took)*8 + (p.streak-1)*20) * L.mult * (round.final ? 2 : 1));
       p.score += pts;
     } else p.streak = 0;
     results[p.id] = { pad, ok, pts, score:p.score, streak:p.streak };
