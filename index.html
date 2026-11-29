@@ -1246,7 +1246,7 @@
     return t({ all:"plAll", classic:"plClassic", modern:"plModern", female:"plFemale", male:"plMale", band:"plBand" }[id] || "plAll");
   }
   function fillPlaylistSelect(sel, opts, current){
-    sel.innerHTML = opts.map(o => `<option value="${esc(o.id)}" ${o.id === current ? "selected" : ""}>${esc(plLabel(o.id))} (${o.n})</option>`).join("");
+    sel.innerHTML = opts.map(o => `<option value="${esc(o.id)}" ${o.id === current ? "selected" : ""}>${esc(plLabel(o.id))}</option>`).join("");
   }
   let playlist = "all";
   try { playlist = localStorage.getItem("wsi-playlist") || "all"; } catch(_){}
