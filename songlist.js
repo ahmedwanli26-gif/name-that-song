@@ -161,4 +161,7 @@ Naser Razzazi - Gelawêje
 Adnan Karim - Naley Bulbul
 Hama Jaza - Hane Gull
 Dashni Morad - Derman
+Mem Ararat - Xewnek
+Mem ararat - pesna evine
+Brader - lorke
 `;
