@@ -294,8 +294,9 @@
 
   // ---------- save ----------
   $("b-save").onclick = async () => {
+    const note = ($("save-msg").textContent.match(/Unsaved changes: (.*?)\. Press/) || [])[1] || "update songs";
     $("b-save").disabled = true; $("save-msg").textContent = "Saving…";
-    const r = await api("/admin/save", { songs:D.songs, singers:D.singers, playlists:D.playlists, note:$("save-msg").textContent });
+    const r = await api("/admin/save", { songs:D.songs, singers:D.singers, playlists:D.playlists, note });
     if (r.ok){
       dirty = false;
       $("save-msg").innerHTML = r.where === "github"
