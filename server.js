@@ -39,36 +39,6 @@ function cleanLook(l){
 const EXTRA_TITLES = ["Lawko","Xezal","Delalê","Narînê","Leylê","Gulê","Bilbil","Dayê","Hey Lê","Lorî Lorî",
   "Kine Em","Şev û Roj","Nazê","Zozan","Berfê","Rinda Min","Evîn","Welatê Min","Çavên Reş","Yarê"];
 
-// ---------- song list (songlist.js + songs.js) ----------
-function readSingers(){
-  try {
-    const sandbox = { window:{} };
-    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "singers.js"), "utf8"), sandbox);
-    return sandbox.window.SINGERS || {};
-  } catch (_) { return {}; }
-}
-function readSongs(){
-  const out = [];
-  try {
-    const sandbox = { window:{} };
-    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "songlist.js"), "utf8"), sandbox);
-    String(sandbox.window.SONG_LIST || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")).forEach(l => {
-      let i = l.indexOf(" - "), w = 3;
-      if (i < 0){ i = l.indexOf("-"); w = 1; }
-      if (i > 0){
-        const rest = l.slice(i+w).split("|"), title = rest[0].trim(), album = (rest[1] || "").trim();
-        out.push({ artist:l.slice(0,i).trim(), title, album, lookup:true });
-      }
-    });
-  } catch (e) { console.log("Could not read songlist.js:", e.message); }
-  try {
-    const sandbox = { window:{} };
-    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "songs.js"), "utf8"), sandbox);
-    (sandbox.window.SONGS || []).forEach(s => { if (s && s.file && s.artist && s.title) out.push({ artist:s.artist, title:s.title, src:s.file, wrong:s.wrong, via:"" }); });
-  } catch (e) { /* songs.js is optional */ }
-  return out.filter(s => s.artist && s.title);
-}
-
 // ---------- finding official previews ----------
 const norm = s => String(s).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 const clean = x => norm(String(x).split(/[\(\[\/]| - /)[0]).replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
@@ -113,7 +83,7 @@ const previewCache = new Map();   // "artist - title" -> {src, via, at}
 async function findPreview(e){
   if (!e.lookup) return e;
   const key = norm(e.artist + " - " + e.title + " | " + (e.album || "")), hit = previewCache.get(key);
-  if (hit && Date.now() - hit.at < 45*60*1000) return { ...e, src:hit.src, via:hit.via };
+  if (hit && Date.now() - hit.at < 45*60*1000) return { ...e, src:hit.src, via:hit.via, match:hit.match };
   // look in every source and keep the best version (studio > live, the album you asked for, most popular)
   let best = null, bestScore = 0;
   for (const source of SOURCES){
@@ -127,8 +97,134 @@ async function findPreview(e){
     }
     if (best && bestScore >= 2.2 && !e.album) break;      // a clean studio match: no need to look further
   }
-  if (best){ previewCache.set(key, { src:best.src, via:best.via, at:Date.now() }); return { ...e, src:best.src, via:best.via }; }
+  if (best){
+    const match = (best.title || "") + (best.album ? " [" + best.album + "]" : "");
+    previewCache.set(key, { src:best.src, via:best.via, match, at:Date.now() });
+    return { ...e, src:best.src, via:best.via, match };
+  }
   return null;
+}
+
+// ---------- song data: songlist.js, singers.js, playlists.js ----------
+// Loaded from the files (or from GitHub when GITHUB_TOKEN is set) and changed live from the admin page.
+const GH = { token:process.env.GITHUB_TOKEN || "", repo:process.env.GITHUB_REPO || "", branch:process.env.GITHUB_BRANCH || "main" };
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+const DATA = { songs:[], singers:{}, playlists:{}, source:"files" };
+const DATA_FILES = ["songlist.js", "singers.js", "playlists.js"];
+
+function runJs(code){ const sb = { window:{} }; vm.runInNewContext(String(code || ""), sb, { timeout:1000 }); return sb.window; }
+function parseSongList(text){
+  const out = [];
+  String(text || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")).forEach(l => {
+    let i = l.indexOf(" - "), w = 3;
+    if (i < 0){ i = l.indexOf("-"); w = 1; }
+    if (i > 0){
+      const rest = l.slice(i+w).split("|"), title = rest[0].trim(), album = (rest[1] || "").trim();
+      if (title) out.push({ artist:l.slice(0,i).trim(), title, album });
+    }
+  });
+  return out;
+}
+function loadData(files){
+  try { if (files.songlist != null) DATA.songs = parseSongList(runJs(files.songlist).SONG_LIST); } catch (e) { console.log("songlist.js:", e.message); }
+  try { if (files.singers != null) DATA.singers = runJs(files.singers).SINGERS || {}; } catch (e) { console.log("singers.js:", e.message); }
+  try { if (files.playlists != null) DATA.playlists = runJs(files.playlists).PLAYLISTS || {}; } catch (e) { console.log("playlists.js:", e.message); }
+}
+const readLocal = n => { try { return fs.readFileSync(path.join(ROOT, n), "utf8"); } catch (_) { return null; } };
+loadData({ songlist:readLocal("songlist.js"), singers:readLocal("singers.js"), playlists:readLocal("playlists.js") });
+
+function serializeSongList(songs){
+  return "// SONG LIST - managed from the admin page (/admin). You can also edit it by hand.\n" +
+    "// One song per line:  Singer - Song   (add  | Album  to pick an exact version)\n" +
+    "// Lines starting with # are ignored.\n\nwindow.SONG_LIST = `\n" +
+    songs.map(s => `${s.artist} - ${s.title}${s.album ? " | " + s.album : ""}`.replace(/`/g, "'")).join("\n") + "\n`;\n";
+}
+function serializeSingers(singers){
+  const rows = Object.entries(singers).sort((a,b) => a[0].localeCompare(b[0]))
+    .map(([n, v]) => `  ${JSON.stringify(n)}: ${JSON.stringify(v)}`);
+  return "// SINGER INFO - managed from the admin page (/admin).\n" +
+    "// [type, era]  type: \"f\" female, \"m\" male, \"g\" band   era: \"classic\" or \"modern\"\n" +
+    "// Wrong answers in 'guess the singer' are picked from the same type and era.\n\nwindow.SINGERS = {\n" + rows.join(",\n") + "\n};\n";
+}
+function serializePlaylists(p){
+  return "// PLAYLISTS - managed from the admin page (/admin).\n// Each playlist is a list of \"Singer - Song\".\n\nwindow.PLAYLISTS = " + JSON.stringify(p, null, 2) + ";\n";
+}
+function dataFileText(name){
+  if (name === "songlist.js") return serializeSongList(DATA.songs);
+  if (name === "singers.js") return serializeSingers(DATA.singers);
+  if (name === "playlists.js") return serializePlaylists(DATA.playlists);
+  return null;
+}
+
+// GitHub keeps the song list safe (the free server forgets files when it restarts)
+async function gh(method, file, body){
+  const url = `https://api.github.com/repos/${GH.repo}/contents/${encodeURIComponent(file)}` + (method === "GET" ? `?ref=${GH.branch}` : "");
+  const r = await fetch(url, { method, headers:{ "Authorization":"Bearer " + GH.token, "Accept":"application/vnd.github+json",
+    "User-Agent":"name-that-song", "Content-Type":"application/json" }, body: body ? JSON.stringify(body) : undefined });
+  if (method === "GET" && r.status === 404) return null;
+  if (!r.ok) throw new Error("GitHub " + r.status + " " + (await r.text()).slice(0, 120));
+  return r.json();
+}
+async function loadFromGitHub(){
+  if (!GH.token || !GH.repo) return;
+  try {
+    const got = await Promise.all(DATA_FILES.map(f => gh("GET", f)));
+    const txt = got.map(g => g ? Buffer.from(g.content, "base64").toString("utf8") : null);
+    loadData({ songlist:txt[0], singers:txt[1], playlists:txt[2] });
+    DATA.source = "github";
+    console.log("  Loaded the song list from GitHub (" + DATA.songs.length + " songs).");
+  } catch (e) { console.log("  Could not load from GitHub, using the local files:", e.message); }
+}
+loadFromGitHub();
+async function saveData(note){
+  const texts = Object.fromEntries(DATA_FILES.map(f => [f, dataFileText(f)]));
+  DATA_FILES.forEach(f => { try { fs.writeFileSync(path.join(ROOT, f), texts[f]); } catch (_) {} });
+  if (!GH.token || !GH.repo) return { where:"server" };
+  for (const f of DATA_FILES){
+    const cur = await gh("GET", f);
+    const old = cur ? Buffer.from(cur.content, "base64").toString("utf8") : null;
+    if (old === texts[f]) continue;
+    // "[skip render]" stops Render from restarting the game for a song-list change
+    await gh("PUT", f, { message:`Admin: ${note} (${f}) [skip render]`, content:Buffer.from(texts[f]).toString("base64"), sha:cur ? cur.sha : undefined, branch:GH.branch });
+  }
+  DATA.source = "github";
+  return { where:"github" };
+}
+
+function readSingers(){ return DATA.singers; }
+function readSongs(){
+  const out = DATA.songs.map(s => ({ ...s, lookup:true }));
+  try {
+    const w = runJs(readLocal("songs.js"));
+    (w.SONGS || []).forEach(s => { if (s && s.file && s.artist && s.title) out.push({ artist:s.artist, title:s.title, src:s.file, wrong:s.wrong, via:"" }); });
+  } catch (_) { /* songs.js is optional */ }
+  return out.filter(s => s.artist && s.title);
+}
+
+// ---------- playlists (automatic ones + your own) ----------
+function playlistSongs(songs, id){
+  if (!id || id === "all") return songs;
+  const info = {}; Object.entries(DATA.singers).forEach(([n, v]) => { info[norm(n)] = v; });
+  const typeOf = a => (info[norm(a)] || [])[0], eraOf = a => (info[norm(a)] || [])[1];
+  if (id === "classic" || id === "modern") return songs.filter(s => eraOf(s.artist) === id);
+  if (id === "female") return songs.filter(s => typeOf(s.artist) === "f");
+  if (id === "male") return songs.filter(s => typeOf(s.artist) === "m");
+  if (id === "band") return songs.filter(s => typeOf(s.artist) === "g");
+  if (id.startsWith("singer:")) return songs.filter(s => norm(s.artist) === norm(id.slice(7)));
+  if (id.startsWith("custom:")){
+    const keys = new Set((DATA.playlists[id.slice(7)] || []).map(x => norm(x)));
+    return songs.filter(s => keys.has(norm(s.artist + " - " + s.title)));
+  }
+  return songs;
+}
+function playlistOptions(){
+  const songs = readSongs(), opts = [];
+  const add = id => { const n = playlistSongs(songs, id).length; if (id === "all" || n >= 3) opts.push({ id, n }); };
+  ["all", "classic", "modern", "female", "male", "band"].forEach(add);
+  const counts = {}; songs.forEach(s => { counts[s.artist] = (counts[s.artist] || 0) + 1; });
+  Object.entries(counts).filter(([, n]) => n >= 5).sort((a,b) => b[1] - a[1]).forEach(([a]) => add("singer:" + a));
+  Object.keys(DATA.playlists).forEach(name => add("custom:" + name));
+  return opts;
 }
 
 // ---------- rooms (each has a short join code) ----------
@@ -146,7 +242,7 @@ function newCode(){
 }
 function makeRoom(){
   const room = { code:newCode(), players:new Map(), streams:new Map(), hostId:null, phase:"lobby", level:"normal",
-                 mode:"title", rounds:ROUNDS, game:null, round:null, timers:[], emptySince:0 };
+                 mode:"title", rounds:ROUNDS, playlist:"all", game:null, round:null, timers:[], emptySince:0 };
   rooms.set(room.code, room);
   return room;
 }
@@ -154,6 +250,7 @@ function send(room, id, msg){ const res = room.streams.get(id); if (res) res.wri
 function broadcast(room, msg){ const line = "data: " + JSON.stringify({ ...msg, now:Date.now() }) + "\n\n"; for (const res of room.streams.values()) res.write(line); }
 function lobbyMsg(room){
   return { t:"lobby", code:room.code, phase:room.phase, level:room.level, mode:room.mode, rounds:room.rounds, hostId:room.hostId,
+    playlist:room.playlist, playlists:playlistOptions(),
     players:[...room.players.values()].map(p => ({ id:p.id, name:p.name, score:p.score, look:p.look, online:room.streams.has(p.id) })) };
 }
 function sendLobby(room){ broadcast(room, lobbyMsg(room)); }
@@ -215,7 +312,8 @@ async function startGame(room, lv){
   room.phase = "loading"; sendLobby(room);
   broadcast(room, { t:"loading" });
   const pool = readSongs(), want = Number(process.env.ROUNDS) || room.rounds;
-  const cands = shuffle(pool.slice()), songs = [];
+  const picked = playlistSongs(pool, room.playlist);
+  const cands = shuffle((picked.length ? picked : pool).slice()), songs = [];
   for (let i=0; i<cands.length && songs.length < want; ){
     const batch = cands.slice(i, i + Math.min(5, want - songs.length)); i += batch.length;
     const found = await Promise.all(batch.map(findPreview));
@@ -327,6 +425,9 @@ const PRIVATE = new Set(["server.js", "package.json", "render.yaml", ".gitignore
 function serveStatic(req, res){
   let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (rel === "/") rel = "/index.html";
+  if (rel === "/admin") rel = "/admin.html";
+  const live = dataFileText(rel.slice(1));
+  if (live !== null){ res.writeHead(200, { "Content-Type":"text/javascript; charset=utf-8", "Cache-Control":"no-cache" }); return res.end(live); }
   const file = path.normalize(path.join(ROOT, rel));
   if (!file.startsWith(ROOT + path.sep) || PRIVATE.has(path.basename(file)) || /\.(bat|md|txt)$/i.test(file) || file.includes(path.sep + ".")){ res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
@@ -343,6 +444,67 @@ function serveStatic(req, res){
   });
 }
 
+// ---------- admin (password protected) ----------
+const adminSessions = new Map();   // token -> expires
+const loginTries = new Map();      // ip -> [times]
+const clip = (v, n) => String(v == null ? "" : v).replace(/[\r\n`]/g, " ").trim().slice(0, n);
+async function adminApi(req, res, url, ip){
+  if (req.method !== "POST"){ res.writeHead(405); return res.end(); }
+  const body = await readBody(req);
+  if (url.pathname === "/admin/login"){
+    if (!ADMIN_PASSWORD) return json(res, { error:"nopassword" }, 403);
+    const tries = (loginTries.get(ip) || []).filter(t => Date.now() - t < 10*60*1000);
+    if (tries.length >= 8) return json(res, { error:"wait" }, 429);
+    tries.push(Date.now()); loginTries.set(ip, tries);
+    const a = Buffer.from(String(body.password || "")), b = Buffer.from(ADMIN_PASSWORD);
+    if (a.length !== b.length || !require("crypto").timingSafeEqual(a, b)) return json(res, { error:"wrong" }, 401);
+    const token = require("crypto").randomBytes(24).toString("hex");
+    adminSessions.set(token, Date.now() + 12*3600*1000);
+    return json(res, { token });
+  }
+  const exp = adminSessions.get(body.token);
+  if (!exp || exp < Date.now()) return json(res, { error:"login" }, 401);
+
+  if (url.pathname === "/admin/data"){
+    return json(res, { songs:DATA.songs, singers:DATA.singers, playlists:DATA.playlists, source:DATA.source,
+                       github:!!(GH.token && GH.repo), options:playlistOptions() });
+  }
+  if (url.pathname === "/admin/check"){
+    const lines = (Array.isArray(body.lines) ? body.lines : []).slice(0, 40);
+    const items = lines.map(l => parseSongList(String(l))[0]).filter(Boolean);
+    const results = [];
+    for (let i=0; i<items.length; i+=4){
+      const found = await Promise.all(items.slice(i, i+4).map(e => findPreview({ ...e, lookup:true })));
+      found.forEach((f, k) => { const e = items[i+k]; results.push({ artist:e.artist, title:e.title, album:e.album || "", found:!!(f && f.src), src:f ? f.src : "", via:f ? f.via : "", match:f ? f.match : "" }); });
+    }
+    return json(res, { results });
+  }
+  if (url.pathname === "/admin/save"){
+    const songs = (Array.isArray(body.songs) ? body.songs : []).slice(0, 3000)
+      .map(s => ({ artist:clip(s.artist, 80), title:clip(s.title, 120).replace(/\|/g, "/"), album:clip(s.album, 120).replace(/\|/g, "/") }))
+      .filter(s => s.artist && s.title);
+    const singers = {};
+    Object.entries(body.singers || {}).slice(0, 2000).forEach(([n, v]) => {
+      const name = clip(n, 80); if (!name || !Array.isArray(v)) return;
+      const type = ["f","m","g"].includes(v[0]) ? v[0] : "m", era = v[1] === "classic" ? "classic" : "modern";
+      singers[name] = v[2] && v[2].extra ? [type, era, { extra:true }] : [type, era];
+    });
+    const playlists = {};
+    Object.entries(body.playlists || {}).slice(0, 100).forEach(([n, list]) => {
+      const name = clip(n, 40); if (!name || !Array.isArray(list)) return;
+      playlists[name] = list.slice(0, 1000).map(x => clip(x, 200)).filter(Boolean);
+    });
+    if (!songs.length) return json(res, { error:"empty" }, 400);
+    Object.assign(DATA, { songs, singers, playlists });
+    try {
+      const r = await saveData(clip(body.note, 60) || "update songs");
+      for (const room of rooms.values()) if (room.phase === "lobby" || room.phase === "end") sendLobby(room);
+      return json(res, { ok:1, where:r.where, songs:songs.length });
+    } catch (e) { return json(res, { ok:1, where:"server", warning:String(e.message).slice(0, 200), songs:songs.length }); }
+  }
+  json(res, { error:"?" }, 404);
+}
+
 const seen = new Set();
 const cleanName = n => String(n || "").replace(/[<>&"]/g, "").trim().slice(0, 14) || "Player";
 const server = http.createServer(async (req, res) => {
@@ -350,6 +512,7 @@ const server = http.createServer(async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].replace("::ffff:", "").trim();
   if (!seen.has(ip) && seen.size < 500){ seen.add(ip); console.log("  >> A device connected: " + ip + (ip === "127.0.0.1" || ip === "::1" ? " (this laptop)" : "")); }
   if (url.pathname === "/healthz") return json(res, { ok:1, rooms:rooms.size });
+  if (url.pathname.startsWith("/admin/")) return adminApi(req, res, url, ip);
   if (!url.pathname.startsWith("/mp/")) return serveStatic(req, res);
 
   if (url.pathname === "/mp/events"){
@@ -405,6 +568,7 @@ const server = http.createServer(async (req, res) => {
       if (LEVELS[body.level]) room.level = body.level;
       if (MODES.includes(body.mode)) room.mode = body.mode;
       if (ROUND_CHOICES.includes(+body.rounds)) room.rounds = +body.rounds;
+      if (typeof body.playlist === "string" && playlistOptions().some(o => o.id === body.playlist)) room.playlist = body.playlist;
       sendLobby(room);
     }
     return json(res, { ok:1 });

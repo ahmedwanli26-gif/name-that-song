@@ -35,6 +35,7 @@
   body:not(.owner) .owner-only{display:none !important}
   .levels button.on[data-mode]{background:#7a5cff;border-color:#7a5cff;color:#fff}
   .levels button.on[data-rounds]{background:#2c6fd6;border-color:#2c6fd6;color:#fff}
+  .pl-select{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#0b100d;color:var(--text);border:1px solid var(--line);font:inherit;font-size:16px}
   .mini-lbl{color:var(--muted) !important;font-size:13px !important;margin:12px 0 6px !important}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
   .swatch{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.15);flex:none}
@@ -133,6 +134,7 @@
         <button data-mode="artist" data-t="modeArtist"></button>
         <button data-mode="mixed" data-t="modeMixed"></button>
       </div>
+      <select class="pl-select" id="playlist" aria-label="Playlist"></select>
       <button class="btn primary" id="b-play" data-t="play" disabled></button>
       <label class="btn owner-only" for="f-songs" data-t="add"></label>
       <input type="file" id="f-songs" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple>
@@ -211,6 +213,8 @@
           <button data-mode="artist" data-t="modeArtist"></button>
           <button data-mode="mixed" data-t="modeMixed"></button>
         </div>
+        <p class="mini-lbl" data-t="playlist"></p>
+        <select class="pl-select" id="mp-playlist"></select>
         <p class="mini-lbl" data-t="rounds"></p>
         <div class="levels" id="mp-rounds">
           <button data-rounds="5">5</button><button data-rounds="10">10</button><button data-rounds="15">15</button><button data-rounds="20">20</button>
@@ -249,6 +253,7 @@
 <script src="songs.js"></script>
 <script src="songlist.js"></script>
 <script src="singers.js"></script>
+<script src="playlists.js"></script>
 <script>
 (() => {
   const ROUNDS = 10;          // songs per game
@@ -297,7 +302,9 @@
       modeTitle:"🎵 Song name", modeArtist:"🎤 Singer", modeMixed:"🔀 Mixed", modeLbl:"What to guess", levelLbl:"Level",
       qArtist:"Who sang this song?", hintArtist:"Run to the circle with the right singer! Arrow keys / WASD, or drag / tap",
       rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Hat",
-      kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l}",
+      playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers",
+      plMale:"👨 Male singers", plBand:"🎸 Bands", plOnly:"🎤 Only {x}",
+      kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l} · {p}",
       mpBtn:"👨‍👩‍👧 Play with friends & family",
       mpNeedServer:"To play with family on different phones, open the game's online link (or double-click \"PLAY ON PHONES.bat\" on the laptop).",
       mpTitle:"Play together", mpSub:"Create a room and share the code, or join someone else's room with their code.",
@@ -340,7 +347,9 @@
       modeTitle:"🎵 Navê stranê", modeArtist:"🎤 Stranbêj", modeMixed:"🔀 Tevlihev", modeLbl:"Çi bê texmînkirin", levelLbl:"Ast",
       qArtist:"Kê ev stran gotiye?", hintArtist:"Bireve ser xeleka stranbêjê rast! Tîr / WASD, an jî bikişîne / bitikîne",
       rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum",
-      kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l}",
+      playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin",
+      plMale:"👨 Stranbêjên mêr", plBand:"🎸 Kom", plOnly:"🎤 Tenê {x}",
+      kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l} · {p}",
       mpBtn:"👨‍👩‍👧 Bi heval û malbatê re bilîze",
       mpNeedServer:"Ji bo ku bi malbatê re li ser telefonên cuda bilîzî: li ser laptopê du caran li \"PLAY ON PHONES.bat\" bitikîne û navnîşana ku nîşan dide veke.",
       mpTitle:"Bi hev re bilîzin", mpSub:"Odeyekê ava bike û kodê parve bike, an jî bi koda kesekî din tevlî odeya wî bibe.",
@@ -383,7 +392,9 @@
       modeTitle:"🎵 ناوی گۆرانی", modeArtist:"🎤 گۆرانیبێژ", modeMixed:"🔀 تێکەڵ", modeLbl:"چی بزانرێت", levelLbl:"ئاست",
       qArtist:"کێ ئەم گۆرانییەی گوتووە؟", hintArtist:"ڕابکە بۆ بازنەی گۆرانیبێژە ڕاستەکە! تیرەکان / WASD، یان ڕاکێشان / کرتە",
       rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو",
-      kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l}",
+      playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان",
+      plMale:"👨 گۆرانیبێژە پیاوەکان", plBand:"🎸 گرووپەکان", plOnly:"🎤 تەنها {x}",
+      kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l} · {p}",
       mpBtn:"👨‍👩‍👧 لەگەڵ هاوڕێ و خێزان یاری بکە",
       mpNeedServer:"بۆ یاریکردن لەگەڵ خێزان لەسەر چەند مۆبایلێک: لەسەر لاپتۆپەکە دووجار کرتە لە «PLAY ON PHONES.bat» بکە و ئەو ناونیشانەی پیشانی دەدات بکەرەوە.",
       mpTitle:"پێکەوە یاری بکەن", mpSub:"ژوورێک دروست بکە و کۆدەکە بڵاو بکەرەوە، یان بە کۆدی کەسێکی تر بچۆ ناو ژوورەکەی.",
@@ -423,6 +434,7 @@
     document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
     updateLibUI();
     if ($("levels")) showLevel();
+    if (typeof showPlaylists === "function" && $("playlist")) showPlaylists();
     if (typeof mp !== "undefined" && mp && mp.lastLobby) mpLobby(mp.lastLobby);
     if (scene3d) scene3d.youTag();
   }
@@ -465,7 +477,7 @@
       return { artist:l.slice(0,i).trim(), title:rest[0].trim(), album:(rest[1] || "").trim(), lookup:true };
     }).filter(x => x && x.artist && x.title);
   }
-  function rebuildLibrary(){ library = [...fileSongs, ...listSongs]; }
+  function rebuildLibrary(){ library = [...fileSongs, ...listSongs]; try { showPlaylists(); } catch(_){} }
   listSongs = parseList(listText()); rebuildLibrary();
   $("song-list").value = listText().trim();
   $("b-save-list").onclick = () => {
@@ -1139,6 +1151,48 @@
     while (out.length < count) out.push("?".repeat(out.length + 1));
     return out;
   }
+  // ----- playlists: automatic ones + the owner's own (playlists.js) -----
+  function playlistSongs(songs, id){
+    if (!id || id === "all") return songs;
+    const info = {}; Object.entries(window.SINGERS || {}).forEach(([n, v]) => { info[norm(n)] = v; });
+    const typeOf = a => (info[norm(a)] || [])[0], eraOf = a => (info[norm(a)] || [])[1];
+    if (id === "classic" || id === "modern") return songs.filter(s => eraOf(s.artist) === id);
+    if (id === "female") return songs.filter(s => typeOf(s.artist) === "f");
+    if (id === "male") return songs.filter(s => typeOf(s.artist) === "m");
+    if (id === "band") return songs.filter(s => typeOf(s.artist) === "g");
+    if (id.startsWith("singer:")) return songs.filter(s => norm(s.artist) === norm(id.slice(7)));
+    if (id.startsWith("custom:")){
+      const keys = new Set(((window.PLAYLISTS || {})[id.slice(7)] || []).map(x => norm(x)));
+      return songs.filter(s => keys.has(norm(s.artist + " - " + s.title)));
+    }
+    return songs;
+  }
+  function playlistOptions(songs){
+    const opts = [];
+    const add = id => { const n = playlistSongs(songs, id).length; if (id === "all" || n >= 3) opts.push({ id, n }); };
+    ["all", "classic", "modern", "female", "male", "band"].forEach(add);
+    const counts = {}; songs.forEach(s => { counts[s.artist] = (counts[s.artist] || 0) + 1; });
+    Object.entries(counts).filter(([, n]) => n >= 5).sort((a,b) => b[1] - a[1]).forEach(([a]) => add("singer:" + a));
+    Object.keys(window.PLAYLISTS || {}).forEach(name => add("custom:" + name));
+    return opts;
+  }
+  function plLabel(id){
+    if (id.startsWith("singer:")) return t("plOnly", { x:id.slice(7) });
+    if (id.startsWith("custom:")) return "📂 " + id.slice(7);
+    return t({ all:"plAll", classic:"plClassic", modern:"plModern", female:"plFemale", male:"plMale", band:"plBand" }[id] || "plAll");
+  }
+  function fillPlaylistSelect(sel, opts, current){
+    sel.innerHTML = opts.map(o => `<option value="${esc(o.id)}" ${o.id === current ? "selected" : ""}>${esc(plLabel(o.id))} (${o.n})</option>`).join("");
+  }
+  let playlist = "all";
+  try { playlist = localStorage.getItem("wsi-playlist") || "all"; } catch(_){}
+  function showPlaylists(){
+    const opts = playlistOptions(library);
+    if (!opts.some(o => o.id === playlist)) playlist = "all";
+    fillPlaylistSelect($("playlist"), opts, playlist);
+  }
+  $("playlist").onchange = () => { playlist = $("playlist").value; try { localStorage.setItem("wsi-playlist", playlist); } catch(_){} };
+
   let mode = "title";
   try { const v = localStorage.getItem("wsi-mode"); if (["title","artist","mixed"].includes(v)) mode = v; } catch(_){}
   function showMode(){ document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode)); }
@@ -1155,11 +1209,11 @@
 
   async function startGame(custom){
     if (busy) return;
-    const src = Array.isArray(custom) ? custom : library;
+    const src = Array.isArray(custom) ? custom : (playlistSongs(library, playlist).length ? playlistSongs(library, playlist) : library);
     if (!src.length || !initScene()) return;
     const withNames = src.filter(s => s.title);
     if (!withNames.length){ $("start-status").textContent = t("noTitles"); return; }
-    pool = src;
+    pool = Array.isArray(custom) ? custom : library;   // wrong answers come from all songs
     const cands = shuffle(withNames.slice()), songs = [], missing = [];
     const want = Math.min(ROUNDS, cands.length);
     busy = true; ["b-play","b-demo","b-again"].forEach(id => $(id).disabled = true);
@@ -1397,6 +1451,7 @@
   }
   $("b-mp-leave").onclick = () => { mpLeave(); show("s-start"); };
   $("b-mp-start").onclick = () => { unlockAudio(); mpPost("/mp/start", { level:mp.level, mode:mp.mode, rounds:mp.rounds }); };
+  $("mp-playlist").onchange = () => { if (!mp || mp.hostId !== mp.id) return; mp.playlist = $("mp-playlist").value; mpPost("/mp/settings", { playlist:mp.playlist }); };
   document.querySelectorAll("#mp-modes button").forEach(b => b.onclick = () => {
     if (!mp || mp.hostId !== mp.id) return;
     mp.mode = b.dataset.mode; mpPost("/mp/settings", { mode:mp.mode }); mpShowLevel();
@@ -1502,7 +1557,9 @@
     $("mp-players").innerHTML = m.players.map(pl =>
       `<div class="${pl.id === mp.id ? "me" : ""}"><span>${pl.id === m.hostId ? "👑" : "🙂"}</span><span>${esc(pl.name)}${pl.id === mp.id ? " (" + esc(t("you")) + ")" : ""}${pl.id === m.hostId ? " · " + esc(t("host")) : ""}</span><span>${pl.online ? "" : "…"}${m.phase !== "lobby" ? " " + pl.score : ""}${m.hostId === mp.id && pl.id !== mp.id ? `<button class="kick" data-kick="${pl.id}">✖</button>` : ""}</span></div>`).join("");
     const modeName = t({ title:"modeTitle", artist:"modeArtist", mixed:"modeMixed" }[mp.mode]);
-    $("mp-settings-line").textContent = t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level) });
+    mp.playlist = m.playlist || "all";
+    if (m.playlists && document.activeElement !== $("mp-playlist")) fillPlaylistSelect($("mp-playlist"), m.playlists, mp.playlist);
+    $("mp-settings-line").textContent = t("settingsLine", { m:modeName, r:mp.rounds, l:t(mp.level), p:plLabel(mp.playlist) });
     const isHost = m.hostId === mp.id, waiting = m.phase === "lobby" || m.phase === "end";
     $("mp-host").style.display = isHost && waiting ? "" : "none";
     if (isHost) mpShowLevel();

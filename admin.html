@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Name That Song – Admin</title>
+<style>
+  :root{ --bg:#0f1512; --card:#18211c; --line:#2a372f; --text:#f3f1e8; --muted:#a9b3ab; --green:#1f9d55; --red:#e2342d; --sun:#f6c026; --blue:#2c6fd6; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 110px}
+  h1{font-size:26px;margin:4px 0 2px} h1 span{color:var(--sun)}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;color:var(--text);background:var(--line)}
+  button.primary{background:var(--green)} button.danger{background:transparent;border:1px solid var(--line);color:#ff8a80}
+  button.small{padding:5px 10px;font-size:13px;font-weight:600}
+  button:disabled{opacity:.45;cursor:default}
+  input,select,textarea{font:inherit;color:var(--text);background:#0b100d;border:1px solid var(--line);border-radius:10px;padding:10px}
+  input,textarea{width:100%} textarea{min-height:150px;font-family:Consolas,monospace;font-size:14px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button{background:transparent;border:1px solid var(--line);color:var(--muted)} .tabs button.on{background:var(--sun);color:#111;border-color:var(--sun)}
+  .row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border:0}
+  .row .grow{flex:1;min-width:0} .row .t{font-weight:600} .row .m{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ok{color:#6fe39b} .bad{color:#ff8a80} .muted{color:var(--muted)}
+  .pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--muted)}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:#0b100dee;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .savebar .msg{color:var(--muted);font-size:14px;flex:1;max-width:520px}
+  .hide{display:none !important}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label.chk{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+  .warn{background:#3a2c0b;border:1px solid #6b5313;color:#ffd98a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Name That <span>Song</span> · Admin</h1>
+  <p class="sub">Only for you. Changes go live for everyone when you press <b>Save</b>.</p>
+
+  <!-- login -->
+  <div class="card" id="login">
+    <p style="margin-top:0">Admin password</p>
+    <input type="password" id="pw" autocomplete="current-password">
+    <button class="primary" id="b-login" style="margin-top:10px;width:100%">Log in</button>
+    <p class="bad" id="login-msg"></p>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="warn hide" id="gh-warn">Saving works, but changes are only kept until the server restarts. To keep them for good, add the GitHub key in Render (ask Claude how).</div>
+    <div class="tabs">
+      <button data-tab="songs" class="on">🎵 Songs</button>
+      <button data-tab="add">➕ Add songs</button>
+      <button data-tab="singers">🎤 Singers</button>
+      <button data-tab="playlists">📂 Playlists</button>
+    </div>
+
+    <!-- songs -->
+    <section data-pane="songs">
+      <div class="card">
+        <input id="search" placeholder="Search singer or song…">
+        <p class="muted" id="song-count" style="margin:10px 0 0"></p>
+      </div>
+      <div class="card" id="song-list"></div>
+    </section>
+
+    <!-- add -->
+    <section data-pane="add" class="hide">
+      <div class="card">
+        <p style="margin-top:0">One song per line: <b>Singer - Song</b><br><span class="muted">Optional: add <b>| Album</b> to pick an exact version, e.g. <code>Xero Abbas - Axîn | Axîn</code></span></p>
+        <textarea id="add-lines" placeholder="Ciwan Haco - Esmer&#10;Aynur - Rewend"></textarea>
+        <button class="primary" id="b-check" style="margin-top:10px">Check songs</button>
+        <span class="muted" id="check-msg"></span>
+      </div>
+      <div class="card hide" id="check-results"></div>
+    </section>
+
+    <!-- singers -->
+    <section data-pane="singers" class="hide">
+      <div class="card">
+        <p class="muted" style="margin-top:0">"Guess the singer" picks wrong answers of the same type (female / male / band) and era. Keep this right so it stays fair.</p>
+        <div id="singer-list"></div>
+      </div>
+    </section>
+
+    <!-- playlists -->
+    <section data-pane="playlists" class="hide">
+      <div class="card">
+        <p class="muted" style="margin-top:0">Automatic playlists (made for you): All songs, Classic, Modern, Female singers, Male singers, Bands, and "Only &lt;singer&gt;" for singers with 5+ songs.</p>
+        <div id="pl-list"></div>
+        <button class="primary" id="b-newpl" style="margin-top:10px">➕ New playlist</button>
+      </div>
+      <div class="card hide" id="pl-edit">
+        <input id="pl-name" placeholder="Playlist name (e.g. Wedding songs)" maxlength="40">
+        <input id="pl-search" placeholder="Search songs…" style="margin-top:8px">
+        <p class="muted" id="pl-count"></p>
+        <div id="pl-songs" style="max-height:50vh;overflow:auto"></div>
+        <div class="grid2" style="margin-top:10px"><button class="primary" id="b-plok">Done</button><button id="b-plcancel">Cancel</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="savebar hide" id="savebar">
+  <span class="msg" id="save-msg">No changes yet.</span>
+  <button class="primary" id="b-save" disabled>💾 Save</button>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const norm = s => String(s).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
+  let token = sessionStorage.getItem("nts-admin") || "";
+  let D = null, dirty = false, checked = [], editing = null;
+  const player = new Audio();
+
+  async function api(path, body){
+    const r = await fetch(path, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(Object.assign({ token }, body || {})) });
+    const j = await r.json().catch(() => ({ error:"net" }));
+    if (j.error === "login"){ sessionStorage.removeItem("nts-admin"); location.reload(); }
+    return j;
+  }
+  function setDirty(note){ dirty = true; $("b-save").disabled = false; $("save-msg").textContent = "Unsaved changes" + (note ? ": " + note : "") + ". Press Save to make them live."; }
+  window.addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- login ----------
+  $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("b-login").click(); });
+  $("b-login").onclick = async () => {
+    const r = await fetch("/admin/login", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ password:$("pw").value }) }).then(x => x.json()).catch(() => ({ error:"net" }));
+    if (r.token){ token = r.token; sessionStorage.setItem("nts-admin", token); start(); }
+    else $("login-msg").textContent = { wrong:"Wrong password.", wait:"Too many tries. Wait 10 minutes.", nopassword:"No admin password is set on the server yet (ADMIN_PASSWORD in Render).", net:"Can't reach the server." }[r.error] || "Couldn't log in.";
+  };
+  async function start(){
+    const d = await api("/admin/data");
+    if (!d.songs) return;
+    D = d; $("login").classList.add("hide"); $("app").classList.remove("hide"); $("savebar").classList.remove("hide");
+    $("gh-warn").classList.toggle("hide", !!d.github);
+    renderSongs(); renderSingers(); renderPlaylists();
+  }
+  if (token) start();
+
+  // ---------- tabs ----------
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+    document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hide", p.dataset.pane !== b.dataset.tab));
+    if (b.dataset.tab === "singers") renderSingers();
+  });
+
+  // ---------- songs ----------
+  $("search").addEventListener("input", renderSongs);
+  function renderSongs(){
+    const q = norm($("search").value);
+    const list = D.songs.map((s, i) => ({ s, i })).filter(({ s }) => !q || norm(s.artist + " " + s.title + " " + s.album).includes(q));
+    $("song-count").textContent = `${D.songs.length} songs` + (q ? ` · ${list.length} match` : "");
+    $("song-list").innerHTML = list.map(({ s, i }) => `<div class="row">
+      <div class="grow"><div class="t">${esc(s.title)}</div><div class="m">${esc(s.artist)}${s.album ? " · 💿 " + esc(s.album) : ""}</div></div>
+      <button class="small" data-play="${i}">▶</button>
+      <button class="small danger" data-del="${i}">✖</button></div>`).join("") || '<p class="muted">No songs.</p>';
+  }
+  $("song-list").addEventListener("click", async e => {
+    const del = e.target.closest("[data-del]"), play = e.target.closest("[data-play]");
+    if (del){
+      const s = D.songs[+del.dataset.del];
+      if (!confirm(`Remove "${s.artist} - ${s.title}"?`)) return;
+      D.songs.splice(+del.dataset.del, 1);
+      // also drop it from your playlists
+      const key = norm(s.artist + " - " + s.title);
+      Object.keys(D.playlists).forEach(n => { D.playlists[n] = D.playlists[n].filter(x => norm(x) !== key); });
+      renderSongs(); setDirty("removed " + s.title);
+    }
+    if (play) playSong(D.songs[+play.dataset.play], play);
+  });
+  async function playSong(s, btn){
+    if (!player.paused && player.dataset.key === s.artist + s.title){ player.pause(); btn.textContent = "▶"; return; }
+    btn.textContent = "…";
+    const r = await api("/admin/check", { lines:[`${s.artist} - ${s.title}${s.album ? " | " + s.album : ""}`] });
+    const f = r.results && r.results[0];
+    document.querySelectorAll("[data-play]").forEach(b => b.textContent = "▶");
+    if (!f || !f.found){ btn.textContent = "⚠"; btn.title = "Not found online"; return; }
+    player.src = f.src; player.dataset.key = s.artist + s.title; player.play(); btn.textContent = "⏸";
+    btn.title = f.match + " · " + f.via;
+  }
+
+  // ---------- add songs ----------
+  $("b-check").onclick = async () => {
+    const lines = $("add-lines").value.split(/\r?\n/).map(l => l.trim()).filter(l => l && l.includes("-")).slice(0, 40);
+    if (!lines.length){ $("check-msg").textContent = "Type at least one 'Singer - Song'."; return; }
+    $("b-check").disabled = true; $("check-msg").textContent = " Checking " + lines.length + " songs…";
+    const r = await api("/admin/check", { lines });
+    $("b-check").disabled = false; $("check-msg").textContent = "";
+    checked = (r.results || []).map(x => Object.assign(x, { dup:D.songs.some(s => norm(s.artist + " - " + s.title) === norm(x.artist + " - " + x.title)) }));
+    renderChecked();
+  };
+  function singerKnown(name){ return Object.keys(D.singers).some(n => norm(n) === norm(name)); }
+  function renderChecked(){
+    const box = $("check-results"); box.classList.remove("hide");
+    const newSingers = [...new Set(checked.filter(x => x.found && !x.dup && !singerKnown(x.artist)).map(x => x.artist))];
+    const good = checked.filter(x => x.found && !x.dup).length;
+    box.innerHTML = checked.map((x, i) => `<div class="row">
+        <div class="grow"><div class="t">${x.found ? (x.dup ? '<span class="muted">✔ already in the game</span>' : '<span class="ok">✔</span>') : '<span class="bad">✖ not found</span>'} ${esc(x.artist)} - ${esc(x.title)}</div>
+        <div class="m">${x.found ? "Will play: " + esc(x.match) + " · " + esc(x.via) : "Check the spelling, or it may not be on Deezer / Apple Music."}</div></div>
+        ${x.found ? `<button class="small" data-cplay="${i}">▶</button>` : ""}</div>`).join("") +
+      (newSingers.length ? `<p style="margin:14px 0 6px"><b>New singers</b> <span class="muted">– tell the game who they are:</span></p>` +
+        newSingers.map(n => `<div class="row"><div class="grow t">${esc(n)}</div>
+          <select data-ntype="${esc(n)}"><option value="m">Male</option><option value="f">Female</option><option value="g">Band</option></select>
+          <select data-nera="${esc(n)}"><option value="modern">Modern</option><option value="classic">Classic</option></select></div>`).join("") : "") +
+      `<button class="primary" id="b-addfound" style="margin-top:12px;width:100%" ${good ? "" : "disabled"}>Add ${good} song${good === 1 ? "" : "s"}</button>`;
+    $("b-addfound").onclick = () => {
+      document.querySelectorAll("[data-ntype]").forEach(sel => {
+        const n = sel.dataset.ntype, era = document.querySelector(`[data-nera="${CSS.escape(n)}"]`).value;
+        D.singers[n] = [sel.value, era];
+      });
+      let added = 0;
+      checked.filter(x => x.found && !x.dup).forEach(x => { D.songs.push({ artist:x.artist, title:x.title, album:x.album || "" }); added++; });
+      checked = []; $("add-lines").value = ""; box.classList.add("hide");
+      renderSongs(); renderSingers(); setDirty(`added ${added} song${added === 1 ? "" : "s"}`);
+      alert(`Added ${added} song${added === 1 ? "" : "s"}. Press Save at the bottom to make them live.`);
+    };
+  }
+  $("check-results").addEventListener("click", async e => {
+    const b = e.target.closest("[data-cplay]"); if (!b) return;
+    const x = checked[+b.dataset.cplay];
+    if (!player.paused && player.src === x.src){ player.pause(); b.textContent = "▶"; return; }
+    document.querySelectorAll("[data-cplay]").forEach(z => z.textContent = "▶");
+    player.src = x.src; player.play(); b.textContent = "⏸";
+  });
+
+  // ---------- singers ----------
+  function renderSingers(){
+    const counts = {}; D.songs.forEach(s => { counts[norm(s.artist)] = (counts[norm(s.artist)] || 0) + 1; });
+    const names = [...new Set([...Object.keys(D.singers), ...D.songs.map(s => s.artist)])]
+      .filter((n, i, arr) => arr.findIndex(m => norm(m) === norm(n)) === i).sort((a,b) => a.localeCompare(b));
+    $("singer-list").innerHTML = names.map(n => {
+      const key = Object.keys(D.singers).find(k => norm(k) === norm(n)) || n, v = D.singers[key] || ["m", "modern"], c = counts[norm(n)] || 0;
+      return `<div class="row"><div class="grow"><div class="t">${esc(n)}</div><div class="m">${c ? c + " song" + (c === 1 ? "" : "s") : "only used as a wrong answer"}${D.singers[key] ? "" : ' · <span class="bad">not set yet</span>'}</div></div>
+        <select data-stype="${esc(key)}">${[["f","Female"],["m","Male"],["g","Band"]].map(([k,l]) => `<option value="${k}" ${v[0]===k?"selected":""}>${l}</option>`).join("")}</select>
+        <select data-sera="${esc(key)}">${[["classic","Classic"],["modern","Modern"]].map(([k,l]) => `<option value="${k}" ${v[1]===k?"selected":""}>${l}</option>`).join("")}</select></div>`;
+    }).join("");
+  }
+  $("singer-list").addEventListener("change", e => {
+    const t = e.target.dataset.stype, era = e.target.dataset.sera, name = t || era;
+    if (!name) return;
+    const v = (D.singers[name] || ["m", "modern"]).slice();
+    if (t) v[0] = e.target.value; else v[1] = e.target.value;
+    D.singers[name] = v; setDirty("singer info for " + name);
+  });
+
+  // ---------- playlists ----------
+  let plPick = new Set();
+  function renderPlaylists(){
+    const names = Object.keys(D.playlists);
+    $("pl-list").innerHTML = names.length ? names.map(n => `<div class="row"><div class="grow"><div class="t">📂 ${esc(n)}</div><div class="m">${D.playlists[n].length} songs</div></div>
+      <button class="small" data-pledit="${esc(n)}">Edit</button><button class="small danger" data-pldel="${esc(n)}">✖</button></div>`).join("")
+      : '<p class="muted">No playlists of your own yet.</p>';
+  }
+  $("pl-list").addEventListener("click", e => {
+    const ed = e.target.closest("[data-pledit]"), del = e.target.closest("[data-pldel]");
+    if (del && confirm(`Delete the playlist "${del.dataset.pldel}"?`)){ delete D.playlists[del.dataset.pldel]; renderPlaylists(); setDirty("deleted a playlist"); }
+    if (ed) openPlaylist(ed.dataset.pledit);
+  });
+  $("b-newpl").onclick = () => openPlaylist(null);
+  function openPlaylist(name){
+    editing = name; $("pl-edit").classList.remove("hide");
+    $("pl-name").value = name || ""; $("pl-search").value = "";
+    plPick = new Set((name ? D.playlists[name] : []).map(norm));
+    renderPlSongs(); $("pl-name").focus();
+  }
+  $("pl-search").addEventListener("input", renderPlSongs);
+  function renderPlSongs(){
+    const q = norm($("pl-search").value);
+    $("pl-count").textContent = plPick.size + " songs picked";
+    $("pl-songs").innerHTML = D.songs.filter(s => !q || norm(s.artist + " " + s.title).includes(q)).map(s => {
+      const k = norm(s.artist + " - " + s.title);
+      return `<label class="chk"><input type="checkbox" data-k="${esc(k)}" data-full="${esc(s.artist + " - " + s.title)}" ${plPick.has(k) ? "checked" : ""}> ${esc(s.title)} <span class="muted">· ${esc(s.artist)}</span></label>`;
+    }).join("");
+  }
+  $("pl-songs").addEventListener("change", e => {
+    const k = e.target.dataset.k; if (!k) return;
+    e.target.checked ? plPick.add(k) : plPick.delete(k);
+    $("pl-count").textContent = plPick.size + " songs picked";
+  });
+  $("b-plcancel").onclick = () => $("pl-edit").classList.add("hide");
+  $("b-plok").onclick = () => {
+    const name = $("pl-name").value.trim();
+    if (!name){ $("pl-name").focus(); return; }
+    if (plPick.size < 3){ alert("Pick at least 3 songs."); return; }
+    const full = D.songs.filter(s => plPick.has(norm(s.artist + " - " + s.title))).map(s => s.artist + " - " + s.title);
+    if (editing && editing !== name) delete D.playlists[editing];
+    D.playlists[name] = full;
+    $("pl-edit").classList.add("hide"); renderPlaylists(); setDirty("playlist " + name);
+  };
+
+  // ---------- save ----------
+  $("b-save").onclick = async () => {
+    $("b-save").disabled = true; $("save-msg").textContent = "Saving…";
+    const r = await api("/admin/save", { songs:D.songs, singers:D.singers, playlists:D.playlists, note:$("save-msg").textContent });
+    if (r.ok){
+      dirty = false;
+      $("save-msg").innerHTML = r.where === "github"
+        ? `<span class="ok">✔ Saved and live – ${r.songs} songs. Kept safe on GitHub.</span>`
+        : `<span class="ok">✔ Live now – ${r.songs} songs.</span> <span class="bad">Not kept after a restart${r.warning ? " (" + esc(r.warning) + ")" : ""}.</span>`;
+    } else { $("b-save").disabled = false; $("save-msg").innerHTML = `<span class="bad">Couldn't save (${esc(r.error || "error")}).</span>`; }
+  };
+})();
+</script>
+</body>
+</html>
