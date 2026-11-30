@@ -76,6 +76,10 @@
   .levels button.on[data-world=village]{background:#2f9e57;border-color:#2f9e57;color:#fff}
   body:not(.newroz-season) .newroz-btn{display:none}
   .pl-select{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#0b100d;color:var(--text);border:1px solid var(--line);font:inherit;font-size:16px}
+  #b-music{position:fixed;top:12px;right:12px;z-index:50;width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;
+    background:rgba(24,33,28,.85);border:1px solid var(--line);color:var(--text);display:none}
+  #b-music.show{display:block}
+  #b-music.off{opacity:.55}
   .mini-lbl{color:var(--muted) !important;font-size:13px !important;margin:12px 0 6px !important}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
   .swatch{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.15);flex:none}
@@ -192,6 +196,7 @@
 
   <!-- START -->
   <!-- TITLE -->
+  <button id="b-music" aria-label="music" title="Music">🎵</button>
   <section class="screen on" id="s-title">
     <div class="title-wrap">
       <div class="t-notes"><span>♪</span><span>♫</span><span>♪</span><span>♫</span><span>♪</span></div>
@@ -1018,6 +1023,7 @@
     const mat = (col, extra) => { const m = new THREE.MeshLambertMaterial(Object.assign({color:col}, extra||{})); m.userData.orig = new THREE.Color(col); mats.push(m); return m; };
     const add = (parent, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x||0, y||0, z||0); parent.add(o); return o; };
     const CM = charModels["toon-head-m"] ? charModels : null;
+    const CMm = CM && CM["toon-body-m"] && CM["toon-leg-m-top"] && CM["toon-leg-m-low"];   // the men's şal û şapik sculpted in Blender
     const part = (name, remap) => { const o = CM[name].clone(true);
       o.traverse(m => { if (!m.isMesh) return; const f = mm => remap[mm.name] || mm; m.material = Array.isArray(m.material) ? m.material.map(f) : f(m.material); });
       return o; };
@@ -1036,6 +1042,9 @@
       if (fem){
         add(pivot, new THREE.CylinderGeometry(0.1, 0.1, 0.24, 8), skin, 0, -0.11, 0);
         add(knee, new THREE.CylinderGeometry(0.1, 0.09, 0.24, 8), skin, 0, -0.11, 0);
+      } else if (CMm){                            // baggy şelwar: full at the thigh, gathered at the ankle with an embroidered cuff
+        pivot.add(part("toon-leg-m-top", { Cloth:cloth }));
+        knee.add(part("toon-leg-m-low", { Cloth:cloth, Trim:clothDark }));
       } else {
         const pants = mat(main);
         add(pivot, new THREE.CylinderGeometry(0.2, 0.16, 0.25, 12), pants, 0, -0.11, 0).scale.set(1.05, 1, 1);
@@ -1072,14 +1081,15 @@
       for (let k=0;k<7;k++){ const a = -0.5 + k*0.166, c = add(grp, new THREE.CylinderGeometry(0.045,0.045,0.012,10), gold, Math.sin(a)*0.36, 0.69, Math.cos(a)*0.36); c.lookAt(Math.sin(a)*2, 0.69, Math.cos(a)*2); c.rotateX(Math.PI/2); }
     } else {
       // şapik jacket, white shirt showing at the front, wide woven sash (pişten)
-      if (CM) grp.add(part("char-torso-m", { Cloth:cloth, Trim:clothDark, Shirt:white }));        // jacket with shirt, lapels, collar, buttons
+      if (CMm) grp.add(part("toon-body-m", { Cloth:cloth, Trim:clothDark, Shirt:white, Sash:mat(look.sash || second), Stripe:gold }));
+      else if (CM) grp.add(part("char-torso-m", { Cloth:cloth, Trim:clothDark, Shirt:white }));        // jacket with shirt, lapels, collar, buttons
       else {
         add(grp, new THREE.CylinderGeometry(0.3, 0.35, 0.56, 18), cloth, 0, 0.9, 0);
         const shirt = add(grp, new THREE.PlaneGeometry(0.15, 0.4), white, 0, 1.0, 0.322); shirt.rotation.x = -0.07;
         [-1,1].forEach(sd => { const lp = add(grp, new THREE.BoxGeometry(0.05, 0.34, 0.03), clothDark, sd*0.1, 1.02, 0.315); lp.rotation.z = sd*0.3; });
       }
-      add(grp, new THREE.CylinderGeometry(0.375, 0.375, 0.22, 20), mat(0xffffff, { map:sashTex(look.sash || second) }), 0, 0.69, 0);
-      [0.06, -0.06].forEach((dx, k) => { const tl = add(grp, new THREE.BoxGeometry(0.1, 0.26 - k*0.06, 0.03), mat(look.sash || second), 0.27 + dx, 0.55, 0.24); tl.rotation.z = 0.15*(k ? -1 : 1); });
+      if (!CMm) add(grp, new THREE.CylinderGeometry(0.375, 0.375, 0.22, 20), mat(0xffffff, { map:sashTex(look.sash || second) }), 0, 0.69, 0);
+      if (!CMm) [0.06, -0.06].forEach((dx, k) => { const tl = add(grp, new THREE.BoxGeometry(0.1, 0.26 - k*0.06, 0.03), mat(look.sash || second), 0.27 + dx, 0.55, 0.24); tl.rotation.z = 0.15*(k ? -1 : 1); });
     }
 
     // arms (women's sleeves end in long hanging cloth – the "bask")
@@ -1237,7 +1247,8 @@
     }
     if (acc.includes("vest") && !fem){                             // yelek: embroidered velvet vest, open at the front
       const gap = 0.5, vm = mat(0x2b1d3a, { side:THREE.DoubleSide });
-      add(grp, new THREE.CylinderGeometry(0.318, 0.362, 0.5, 20, 1, true, gap, Math.PI*2 - gap*2), vm, 0, 0.93, 0);
+      const vb = add(grp, new THREE.CylinderGeometry(0.318, 0.362, 0.5, 20, 1, true, gap, Math.PI*2 - gap*2), vm, 0, 0.93, 0);
+      if (CMm) vb.scale.set(1.14, 1, 1.02);                        // the sculpted jacket is broader at the shoulders
       [-1,1].forEach(sd => { for (let k = 0; k < 6; k++) add(grp, new THREE.SphereGeometry(0.022, 6, 5), gold, Math.sin(gap*sd)*0.345, 0.7 + k*0.09, Math.cos(gap)*0.345); });
       [-1,1].forEach(sd => { const em = add(grp, new THREE.TorusGeometry(0.05, 0.012, 5, 12), gold, sd*0.26, 0.85, 0.24); em.rotation.y = sd*0.75; });
     }
@@ -1419,7 +1430,7 @@
   }
   // character pieces made in Blender (head + face, hands, shoes, men's jacket); the simple shapes are used until they arrive
   const charModels = {};
-  Promise.resolve().then(() => loadModels(["char-hand", "char-shoe-m", "char-shoe-f", "char-torso-m", "toon-head-m", "toon-head-f", "toon-body-f", "toon-hair-short", "toon-hair-curly", "toon-hair-swept", "toon-hair-parted", "toon-hair-shoulder", "toon-hair-braids", "toon-hair-long", "toon-hair-bun", "toon-hair-ponytail", "toon-hair-wavy", "toon-cloak"])).then(MD => {
+  Promise.resolve().then(() => loadModels(["char-hand", "char-shoe-m", "char-shoe-f", "char-torso-m", "toon-head-m", "toon-head-f", "toon-body-f", "toon-body-m", "toon-leg-m-top", "toon-leg-m-low", "toon-hair-short", "toon-hair-curly", "toon-hair-swept", "toon-hair-parted", "toon-hair-shoulder", "toon-hair-braids", "toon-hair-long", "toon-hair-bun", "toon-hair-ponytail", "toon-hair-wavy", "toon-cloak"])).then(MD => {
     if (!MD["toon-head-m"]) return;
     Object.assign(charModels, MD);
     try { renderLook(); } catch(_){}
@@ -2294,7 +2305,7 @@
                 window.__lookTest = list => { lookPreview(); if (!prev) return; if (prev.ch) prev.sc.remove(prev.ch.root); if (prev.row) prev.row.forEach(c => prev.sc.remove(c.root));
                   prev.row = list.map((lk, i) => { const c = makeChar(lookToChar(lk), "", false, true); c.tag.visible = false; c.root.position.x = (i - (list.length-1)/2)*1.9; c.root.scale.setScalar(0.95); prev.sc.add(c.root); return c; });
                   prev.ch = null; prev.r.setSize(1000, 330, false); prev.r.domElement.style.cssText = "width:1000px;height:330px;position:fixed;left:0;top:0;z-index:99;background:#3a3a3a";
-                  prev.cam.aspect = 1000/330; prev.cam.fov = 22; prev.cam.updateProjectionMatrix(); prev.cam.position.set(0, 2.6, 7.6); prev.cam.lookAt(0, 1.75, 0); prev.r.render(prev.sc, prev.cam); };
+                  prev.cam.aspect = 1000/330; prev.cam.fov = 22; prev.cam.updateProjectionMatrix(); prev.cam.position.set(0, 1.9, 9.6); prev.cam.lookAt(0, 1.15, 0); prev.r.render(prev.sc, prev.cam); };
                 window.__cardTest = () => { const im = new Image(); im.src = buildCard().toDataURL(); im.id = "cardtest"; im.style.cssText = "position:fixed;inset:0;width:100%;z-index:99;background:#000"; document.body.appendChild(im); }; }
   function separate(chars){
     for (let i=0;i<chars.length;i++){
@@ -2489,6 +2500,93 @@
   });
   showMode();
 
+  // ----- menu music: a light, original tembûr tune in a Kurdish mode over a soft daf and a low drone (made here, no file) -----
+  let musicOn = true;
+  try { musicOn = localStorage.getItem("wsi-music") !== "off"; } catch(_){}
+  let musicBuf = null, musicSrc = null, musicGain = null, musicWanted = false;
+  function buildMusic(c){
+    const sr = 22050, e8 = 60/96/2, bar = e8*8, len = Math.round(bar*8*sr);
+    const L = new Float32Array(len), R = new Float32Array(len);
+    const put = (i, v, pan) => { const k = ((i % len) + len) % len; L[k] += v*(1 - pan*0.6); R[k] += v*(1 + pan*0.6); };
+    let seed = 7; const rnd = () => { seed = (seed*16807) % 2147483647; return seed/2147483647*2 - 1; };
+    // tembûr: plucked string (Karplus-Strong)
+    const pluck = (t0, f, vol, dur) => {
+      const n = Math.max(2, Math.round(sr/f)), b = new Float32Array(n);
+      let last = 0; for (let i=0;i<n;i++){ last = last*0.5 + rnd()*0.5; b[i] = last; }
+      const start = Math.round(t0*sr), N = Math.round((dur + 0.5)*sr);
+      for (let i=0, p=0; i<N; i++){
+        const nx = (p + 1) % n, v = b[p];
+        b[p] = (v + b[nx])*0.4985; p = nx;
+        const env = i < N - sr*0.3 ? 1 : (N - i)/(sr*0.3);
+        put(start + i, v*vol*env, 0.25);
+      }
+    };
+    // daf: deep "dum", dry "tek" and the jingling rings
+    const dum = (t0, vol) => { const s0 = Math.round(t0*sr);
+      for (let i=0;i<sr*0.5;i++){ const t = i/sr, f = 55 + 25*Math.exp(-t*30); put(s0 + i, Math.sin(2*Math.PI*f*t)*Math.exp(-t/0.16)*vol, -0.2); } };
+    const tek = (t0, vol) => { const s0 = Math.round(t0*sr); let prev = 0;
+      for (let i=0;i<sr*0.35;i++){ const t = i/sr, n = rnd(), hp = n - prev; prev = n;
+        put(s0 + i, hp*(Math.exp(-t/0.018)*0.5 + Math.exp(-t/0.12)*0.12*(1 + Math.sin(t*90)))*vol, -0.2); } };
+    const F = { C4:261.63, D4:293.66, Eb4:311.13, F4:349.23, G4:392, A4:440, Bb4:466.16, C5:523.25, D5:587.33 };
+    const tune = [
+      ["A4",1],["Bb4",1],["A4",1],["G4",1],["F4",2],["G4",2],
+      ["A4",2],["G4",1],["F4",1],["Eb4",1],["F4",1],["D4",2],
+      ["D4",1],["F4",1],["G4",1],["A4",1],["Bb4",2],["A4",2],
+      ["G4",1],["A4",1],["G4",1],["F4",1],["G4",4],
+      ["D5",1],["C5",1],["Bb4",1],["A4",1],["Bb4",2],["A4",2],
+      ["G4",1],["A4",1],["Bb4",1],["A4",1],["G4",2],["F4",2],
+      ["F4",1],["G4",1],["A4",1],["G4",1],["F4",1],["Eb4",1],["F4",2],
+      ["Eb4",1],["F4",1],["Eb4",1],["D4",1],["D4",4]
+    ];
+    let t = 0;
+    tune.forEach(([nm, d]) => {
+      const f = F[nm];
+      pluck(t, f, 0.32, d*e8);
+      if (d >= 2) for (let k = 1; k < d*2; k++) pluck(t + k*e8/2, f, 0.13*(1 - k/(d*2)), e8/2);   // soft tremolo on the long notes
+      t += d*e8;
+    });
+    for (let b = 0; b < 8; b++){
+      const b0 = b*bar;
+      dum(b0, 0.5); tek(b0 + 2*e8, 0.35); tek(b0 + 3*e8, 0.18); dum(b0 + 4*e8, 0.38); tek(b0 + 6*e8, 0.3); tek(b0 + 7*e8, 0.16);
+    }
+    // drone on D and A, swelling gently
+    for (let i=0;i<len;i++){ const tt = i/sr, sw = 0.75 + 0.25*Math.sin(2*Math.PI*tt/(bar*4));
+      const v = (Math.sin(2*Math.PI*146.83*tt) + 0.6*Math.sin(2*Math.PI*220*tt) + 0.25*Math.sin(2*Math.PI*293.66*tt))*0.022*sw;
+      L[i] += v; R[i] += v; }
+    let mx = 0; for (let i=0;i<len;i++) mx = Math.max(mx, Math.abs(L[i]), Math.abs(R[i]));
+    const buf = c.createBuffer(2, len, sr), k = 0.9/(mx || 1);
+    const l = buf.getChannelData(0), r = buf.getChannelData(1);
+    for (let i=0;i<len;i++){ l[i] = L[i]*k; r[i] = R[i]*k; }
+    return buf;
+  }
+  function musicStart(){
+    musicWanted = true;
+    if (!musicOn || musicSrc) return;
+    const c = sfxCtx(); if (!c) return;
+    if (!musicBuf){                                   // build it a moment later so the screen changes first
+      if (!musicStart.busy){ musicStart.busy = true;
+        setTimeout(() => { try { musicBuf = buildMusic(c); } catch(_){} musicStart.busy = false; if (musicWanted) musicStart(); }, 120); }
+      return;
+    }
+    try {
+      musicGain = c.createGain(); musicGain.gain.setValueAtTime(0.0001, c.currentTime); musicGain.gain.exponentialRampToValueAtTime(0.16, c.currentTime + 2.5);
+      musicGain.connect(c.destination);
+      musicSrc = c.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.loop = true; musicSrc.connect(musicGain); musicSrc.start();
+    } catch(_){ musicSrc = null; }
+  }
+  function musicStop(keepWanted){
+    if (!keepWanted) musicWanted = false;
+    if (!musicSrc) return;
+    const c = actx, src = musicSrc, g = musicGain; musicSrc = null;
+    try { g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + 0.6); src.stop(c.currentTime + 0.7); } catch(_){}
+  }
+  function musicBtn(){ $("b-music").classList.toggle("off", !musicOn); $("b-music").textContent = musicOn ? "🎵" : "🔇"; }
+  $("b-music").onclick = () => {
+    musicOn = !musicOn; try { localStorage.setItem("wsi-music", musicOn ? "on" : "off"); } catch(_){}
+    musicBtn(); if (musicOn) musicStart(); else musicStop(true);
+  };
+  musicBtn();
+
   function soundBtn(){ $("b-sound").textContent = sfxOn ? "🔊" : "🔇"; }
   $("b-sound").onclick = () => { sfxOn = !sfxOn; try { localStorage.setItem("wsi-sfx", sfxOn ? "on" : "off"); } catch(_){} soundBtn(); if (sfxOn) sfx.click(); };
   soundBtn();
@@ -2500,6 +2598,9 @@
     if (lc && id === "s-start") $("look-slot-start").appendChild(lc);
     if (lc && id === "s-lobby") $("look-slot-mp").appendChild(lc);
     if (id === "s-game") resize3d();
+    const menu = id === "s-start" || id === "s-lobby" || id === "s-end";
+    $("b-music").classList.toggle("show", menu);
+    if (menu) musicStart(); else musicStop();
   }
 
   async function startGame(custom){
