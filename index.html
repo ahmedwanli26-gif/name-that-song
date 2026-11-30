@@ -19,6 +19,9 @@
 <meta property="og:image" content="https://name-that-song-1.onrender.com/preview.jpg">
 <meta property="og:url" content="https://name-that-song-1.onrender.com/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0f1512; --card:#18211c; --line:#2a372f; --text:#f3f1e8; --muted:#a9b3ab;
@@ -26,7 +29,9 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
-    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Tahoma,"Noto Sans Arabic",sans-serif}
+    font-family:"Nunito","Vazirmatn","Segoe UI",system-ui,-apple-system,Roboto,Tahoma,sans-serif}
+  h1,h2,.t-brand,.h-head .nm,.w-q,.w-big,.g-card .tx b,.big{font-family:"Baloo 2","Vazirmatn","Nunito",sans-serif;letter-spacing:.2px}
+  html[dir=rtl] body, html[dir=rtl] h1, html[dir=rtl] .w-q, html[dir=rtl] .g-card .tx b{font-family:"Vazirmatn","Nunito",sans-serif}
   body{display:flex;justify-content:center;overflow-x:hidden}
   .app{width:100%;max-width:520px;min-height:100%;padding:20px 16px 28px;display:flex;flex-direction:column}
   .flagbar{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--green) 66%);margin-bottom:18px}
@@ -1083,12 +1088,14 @@
     return tex;
   }
 
+  // start loading the game fonts now, so name tags and the big board are drawn with them
+  try { ["800 40px Nunito", "700 40px Nunito", "800 44px Vazirmatn", "800 40px 'Baloo 2'"].forEach(f => document.fonts.load(f)); } catch(_){}
   function tagTexture(text, bg, fg){
     const c = document.createElement("canvas"); c.width = 256; c.height = 72;
     const g = c.getContext("2d");
     g.fillStyle = bg; g.strokeStyle = "#5a4a10"; g.lineWidth = 5;
     g.beginPath(); g.roundRect ? g.roundRect(4,4,248,64,10) : g.rect(4,4,248,64); g.fill(); g.stroke();
-    g.fillStyle = fg; g.font = "bold 40px 'Segoe UI',Tahoma,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = fg; g.font = "bold 40px 'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(text, 128, 38, 236);
     return new THREE.CanvasTexture(c);
   }
@@ -1576,13 +1583,47 @@
   }
 
   const modelCache = {};
+  // soft detail textures from Poly Haven (CC0): they add grain and stones under the game's own colours
+  const detailTex = {};
+  function detailMap(name, tile){
+    const key = name + "@" + tile;
+    if (!detailTex[key]){
+      const t = new THREE.TextureLoader().load("textures/" + name + ".jpg?v=2");     // the browser fetches each picture only once
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/tile, 1/tile); t.anisotropy = 4;
+      detailTex[key] = t;
+    }
+    return detailTex[key];
+  }
+  // which village material gets which texture, and how big one tile is (in model units)
+  // [texture, tile size, brightness boost to keep the original colour]
+  const DETAIL = { Wall:["plastered_wall", 1.4, 1.2], Wall2:["plastered_wall", 1.4, 1.2], Roof:["plastered_wall", 2.0, 1.2], Stone:["rustic_stone_wall_02", 1.0, 1.45],
+                   ArchStone:["sandstone_blocks_05", 1.3, 1.4], ArchStone2:["sandstone_blocks_05", 1.3, 1.4], Wood:["weathered_brown_planks", 0.8, 1.42] };
+  // texture coordinates projected from the side each face points to, so tiles keep the same size everywhere
+  function boxUV(geo){
+    const pos = geo.attributes.position, nor = geo.attributes.normal; if (!pos || !nor) return;
+    const uv = new Float32Array(pos.count*2);
+    for (let i = 0; i < pos.count; i++){
+      const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i)), az = Math.abs(nor.getZ(i));
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (ax >= ay && ax >= az){ uv[i*2] = z; uv[i*2+1] = y; } else if (ay >= az){ uv[i*2] = x; uv[i*2+1] = z; } else { uv[i*2] = x; uv[i*2+1] = y; }
+    }
+    geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  }
   function loadModels(names){
     if (!window.THREE || !THREE.GLTFLoader) return Promise.reject(new Error("no loader"));
     const loader = new THREE.GLTFLoader();
     const one = n => modelCache[n] || (modelCache[n] = new Promise(res => loader.load("models/" + n + ".glb", g => {
       if (n.startsWith("village-") || n.startsWith("char-")) g.scene.traverse(o => {
         if (!o.isMesh) return;
-        const conv = m => { const l = new THREE.MeshLambertMaterial({ color:m.color, map:m.map || null, emissive:m.emissive || new THREE.Color(0), side:m.side }); l.name = m.name; return l; };
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        const textured = n.startsWith("village-") && mats.some(m => DETAIL[m.name]);
+        if (textured) boxUV(o.geometry);
+        const conv = m => {
+          const d = textured && DETAIL[m.name];
+          const l = new THREE.MeshLambertMaterial({ color:m.color, map:d ? detailMap(d[0], d[1]) : (m.map || null), emissive:m.emissive || new THREE.Color(0), side:m.side });
+          if (d){ const c = l.color, mx = Math.max(c.r, c.g, c.b, 0.01); c.multiplyScalar(Math.min(d[2], 1/mx)); }   // the detail map darkens a little: brighten back, but never past white
+          l.name = m.name; return l;
+        };
         o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
       });
       res(g.scene);
@@ -1698,7 +1739,7 @@
     }
 
     // green valley floor
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshLambertMaterial({ color:0x4f8c35 }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshLambertMaterial({ color:new THREE.Color(0x4f8c35).multiplyScalar(1.38), map:detailMap("aerial_grass_rock", 1/110) }));
     ground.rotation.x = -Math.PI/2; ground.position.y = -1.4; G.add(ground);
 
     // Zagros mountains: hazy blue far away, green-brown closer, snow on the tallest
@@ -2290,7 +2331,7 @@
     // question in glowing white
     g.direction = lang === "ckb" ? "rtl" : "ltr";
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "800 44px 'Segoe UI',Tahoma,sans-serif";
+    g.font = "800 44px 'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif";
     const qText = (cur && cur.final ? "⚡ " : "") + t(cur && cur.kind === "artist" ? "qArtist" : "q") + (cur && cur.final ? " ⚡" : "");
     g.shadowColor = "rgba(233,185,73,0.9)"; g.shadowBlur = 18; g.fillStyle = "#ffffff"; g.fillText(qText, W/2, 80, W-90);
     g.shadowBlur = 0; g.direction = "ltr";
@@ -2331,7 +2372,7 @@
         g.save(); g.beginPath(); g.arc(bx+62, by+bh/2, 42, 0, 7); g.clip(); g.drawImage(im, bx+20, by+bh/2-42, 84, 84); g.restore();
         tx = bx + 112 + (bwid-122)/2; maxW = bwid - 132;
       }
-      g.fillStyle = "#ffffff"; g.font = `700 ${fs}px 'Segoe UI',Tahoma,sans-serif`;
+      g.fillStyle = "#ffffff"; g.font = `700 ${fs}px 'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif`;
       const words = String(opts[i]).split(/\s+/), lines = []; let line = "";
       for (const w of words){ const test = line ? line+" "+w : w; if (g.measureText(test).width > maxW && line){ lines.push(line); line = w; } else line = test; }
       if (line) lines.push(line);
@@ -3201,7 +3242,7 @@
       g.fillStyle = "#ffffff"; g.strokeStyle = "#e9b949"; g.lineWidth = 6;
       g.beginPath(); g.roundRect ? g.roundRect(8, 8, 304, 84, 40) : g.rect(8, 8, 304, 84); g.fill(); g.stroke();
       g.beginPath(); g.moveTo(140, 90); g.lineTo(160, 114); g.lineTo(178, 90); g.fill();
-      g.fillStyle = "#1a1a1a"; g.font = "800 44px 'Segoe UI','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+      g.fillStyle = "#1a1a1a"; g.font = "800 44px 'Nunito','Vazirmatn','Segoe UI','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
       g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(EMOTE_TXT[e] || e, 160, 52, 290);
       emoteTex[e] = new THREE.CanvasTexture(c);
     }
@@ -3586,7 +3627,7 @@
     // flag stripe + title
     [["#ed2024", 0], ["#ffffff", 1], ["#278e43", 2]].forEach(([col, i]) => { g.fillStyle = col; g.fillRect(W/2 - 180 + i*120, 110, 120, 14); });
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillStyle = "#ffffff"; g.font = "900 78px 'Segoe UI',Tahoma,sans-serif";
+    g.fillStyle = "#ffffff"; g.font = "900 78px 'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif";
     g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 12;
     g.fillText(t("title").replace(/<[^>]+>/g, ""), W/2, 200, W - 120);
     // your character
@@ -3598,14 +3639,14 @@
         g.drawImage(prev.r.domElement, W/2 - 250, 250, 500, 611); }
     } catch(_){}
     // score
-    g.shadowBlur = 14; g.fillStyle = "#ffd23f"; g.font = "900 190px 'Segoe UI',Tahoma,sans-serif";
+    g.shadowBlur = 14; g.fillStyle = "#ffd23f"; g.font = "900 190px 'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif";
     g.fillText(String(o.score ?? (game ? game.score : 0)), W/2, 960);
-    g.shadowBlur = 0; g.fillStyle = "#1a1a1a"; g.font = "800 54px 'Segoe UI','Segoe UI Emoji',Tahoma,sans-serif";
+    g.shadowBlur = 0; g.fillStyle = "#1a1a1a"; g.font = "800 54px 'Nunito','Vazirmatn','Segoe UI','Segoe UI Emoji',Tahoma,sans-serif";
     const medal = ["🥇", "🥈", "🥉"][o.rank - 1] || "🏅";
     g.fillText(`✅ ${o.correct ?? 0}/${o.total ?? 0}    ${medal} #${o.rank ?? "-"}/${o.n ?? "-"}    🔥 ${(game && game.best) || 0}`, W/2, 1085, W - 100);
     const nb = (game && game.newBadges) || [];
     if (nb.length){ g.font = "64px 'Segoe UI Emoji','Apple Color Emoji',sans-serif"; g.fillText(nb.join(" "), W/2, 1175, W - 100); }
-    g.font = "700 40px 'Segoe UI',Tahoma,sans-serif"; g.fillStyle = "#1d2a4a"; g.fillText(location.host, W/2, 1245);
+    g.font = "700 40px 'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif"; g.fillStyle = "#1d2a4a"; g.fillText(location.host, W/2, 1245);
     return c;
   }
   async function shareCard(){
