@@ -88,8 +88,16 @@
   html[dir=rtl] .g-card .go{transform:scaleX(-1)}
   .g-songs{background:linear-gradient(135deg,#1f9d55,#137a40)}
   .g-who{background:linear-gradient(135deg,#6a4fd8,#4a34a8)}
-  .g-konkan{background:linear-gradient(135deg,#2c3a33,#232e29);color:var(--muted)}
-  .g-konkan .soon{font-size:11px;font-weight:800;background:var(--sun);color:#1a1a1a;border-radius:999px;padding:3px 8px;margin-inline-start:auto}
+  /* table games: a grid of small cards */
+  .t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .t-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 10px;border-radius:16px;font-weight:800;font-size:15px;
+    background:linear-gradient(160deg,#24342b,#1b2520);border:1px solid rgba(255,255,255,.07);position:relative}
+  .t-card .ic{font-size:30px;line-height:1}
+  .t-card .soon{font-size:9.5px;font-weight:800;background:var(--sun);color:#1a1a1a;border-radius:999px;padding:2px 7px}
+  .t-card:disabled{opacity:1;color:var(--muted)}
+  .t-card:disabled .ic{filter:grayscale(.3);opacity:.85}
+  .t-card:not(:disabled){background:linear-gradient(160deg,#b2452f,#7c2a1f);color:#fff}
+  .t-card:not(:disabled) .soon{display:none}
   .back-link{width:auto;align-self:flex-start;background:transparent;border:1px solid var(--line);font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;margin-bottom:6px}
   .t-tag{color:var(--muted);margin:0}
   .t-credit{color:var(--muted);font-size:11px;opacity:.6;margin:18px 0 0;max-width:320px}
@@ -290,7 +298,18 @@
     <div class="h-head"><img src="logo.svg" alt=""><div><div class="nm">Dîlan</div><div class="tg" data-t="tagline"></div></div></div>
     <button class="g-card g-songs" id="g-songs"><span class="ic">🎵</span><span class="tx"><b data-t="gSongs"></b><span data-t="gSongsD"></span></span><span class="go">›</span></button>
     <button class="g-card g-who" id="g-who"><span class="ic">👤</span><span class="tx"><b data-t="gWho"></b><span data-t="gWhoD"></span></span><span class="go">›</span></button>
-    <button class="g-card g-konkan" id="g-konkan" disabled><span class="ic">🃏</span><span class="tx"><b data-t="gKonkan"></b><span data-t="gKonkanD"></span></span><span class="soon" data-t="soon"></span></button>
+    <p class="mini-lbl" data-t="tableGames" style="margin-top:20px !important"></p>
+    <div class="t-grid">
+      <button class="t-card" id="t-konkan" disabled><span class="ic">🃏</span><b data-t="tg_konkan"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-trix" disabled><span class="ic">👑</span><b data-t="tg_trix"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-tawle" disabled><span class="ic">🎲</span><b data-t="tg_tawle"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-domino" disabled><span class="ic">🁫</span><b data-t="tg_domino"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-pasra" disabled><span class="ic">🎴</span><b data-t="tg_pasra"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-okey" disabled><span class="ic">🔢</span><b data-t="tg_okey"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-batak" disabled><span class="ic">♠️</span><b data-t="tg_batak"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-g41" disabled><span class="ic">♣️</span><b data-t="tg_g41"></b><span class="soon" data-t="soon"></span></button>
+      <button class="t-card" id="t-dame" disabled><span class="ic">⚫</span><b data-t="tg_dame"></b><span class="soon" data-t="soon"></span></button>
+    </div>
   </section>
 
   <section class="screen" id="s-start">
@@ -565,7 +584,7 @@
       hardInfo:"4 circles · 8 s · 8 s clip, no replay · tricky answers · points ×2",
       tagline:"Kurdish party games", gSongs:"Name That Song!", gSongsD:"Hear a Kurdish song and run to the right answer – alone or with friends",
       gWho:"Who is it?", gWhoD:"Guess the Kurdish singer or legend from clues – 15 questions, 5 minutes",
-      gKonkan:"Konkan", gKonkanD:"The card game – coming soon", soon:"SOON", backGames:"‹ All games", tapStart:"▶ Tap to start", final:"⚡ SPEED ROUND – short clip, fastest wins most! ⚡",
+      tableGames:"🎲 Table games", tg_konkan:"Konkan", tg_trix:"Trix", tg_tawle:"Tawle", tg_domino:"Domino", tg_pasra:"Pasra", tg_okey:"Okey", tg_batak:"Batak · Hokm", tg_g41:"41", tg_dame:"Dame", gKonkan:"Konkan", gKonkanD:"The card game – coming soon", soon:"SOON", backGames:"‹ All games", tapStart:"▶ Tap to start", final:"⚡ SPEED ROUND – short clip, fastest wins most! ⚡",
       gtypeLbl:"Game type", gtClassic:"🎵 Classic", gtElim:"❌ Elimination", gtTeams:"🔴🟢 Teams",
       gtClassicInfo:"Everyone plays every song. Most points wins.", gtElimInfo:"Wrong answer = you're out. Last one standing wins!",
       gtTeamsInfo:"Two teams: 🔴 Sor vs 🟢 Kesk. Team points add up!",
@@ -628,7 +647,7 @@
       hardInfo:"4 xelek · 8 çirke · klîbek 8 çirkeyî · bersivên xapînok · xal ×2",
       tagline:"Lîstikên şahiyê yên kurdî", gSongs:"Navê Stranê!", gSongsD:"Strana kurdî guhdarî bike û bireve ser bersiva rast – bi tenê an bi hevalan re",
       gWho:"Ev kî ye?", gWhoD:"Bi nîşanan stranbêj an efsaneya kurd bibîne – 15 pirs, 5 deqe",
-      gKonkan:"Konkan", gKonkanD:"Lîstika qertan – di demeke nêzîk de", soon:"NÊZÎK", backGames:"‹ Hemû lîstik", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⚡ GERA LEZÊ – klîpa kurt, yê herî bilez herî zêde xal digire! ⚡",
+      tableGames:"🎲 Lîstikên maseyê", tg_konkan:"Konkan", tg_trix:"Trix", tg_tawle:"Tawle", tg_domino:"Domîno", tg_pasra:"Pişti", tg_okey:"Okey", tg_batak:"Batak · Hokm", tg_g41:"41", tg_dame:"Dame", gKonkan:"Konkan", gKonkanD:"Lîstika qertan – di demeke nêzîk de", soon:"NÊZÎK", backGames:"‹ Hemû lîstik", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⚡ GERA LEZÊ – klîpa kurt, yê herî bilez herî zêde xal digire! ⚡",
       gtypeLbl:"Cureyê lîstikê", gtClassic:"🎵 Klasîk", gtElim:"❌ Derxistin", gtTeams:"🔴🟢 Kom",
       gtClassicInfo:"Her kes hemû stranan dilîze. Yê herî zêde xal qezenc dike.", gtElimInfo:"Bersiva şaş = tu derdikevî. Yê dawî yê dimîne qezenc dike!",
       gtTeamsInfo:"Du kom: 🔴 Sor li dijî 🟢 Kesk. Xalên komê tên berhevkirin!",
@@ -691,7 +710,7 @@
       hardInfo:"٤ بازنە · ٨ چرکە · پارچەیەکی ٨ چرکەیی · وەڵامی فێڵاوی · خاڵ ×2",
       tagline:"یارییە ئاهەنگییە کوردییەکان", gSongs:"ناوی گۆرانییەکە!", gSongsD:"گوێ لە گۆرانییەکی کوردی بگرە و ڕابکە بۆ وەڵامی ڕاست – بە تەنیا یان لەگەڵ هاوڕێیان",
       gWho:"ئەمە کێیە؟", gWhoD:"بە نیشانەکان گۆرانیبێژ یان ئەفسانەی کورد بدۆزەوە – ١٥ پرسیار، ٥ خولەک",
-      gKonkan:"کۆنکان", gKonkanD:"یاریی کاغەز – بەم زووانە", soon:"بەم زووانە", backGames:"› هەموو یارییەکان", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⚡ خولی خێرایی – کلیپی کورت، خێراترین زۆرترین خاڵ! ⚡",
+      tableGames:"🎲 یارییەکانی سەر مێز", tg_konkan:"کۆنکان", tg_trix:"تریکس", tg_tawle:"تاوڵە", tg_domino:"دۆمینۆ", tg_pasra:"پاسرە", tg_okey:"ئۆکەی", tg_batak:"باتاک · حوکم", tg_g41:"٤١", tg_dame:"دامە", gKonkan:"کۆنکان", gKonkanD:"یاریی کاغەز – بەم زووانە", soon:"بەم زووانە", backGames:"› هەموو یارییەکان", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⚡ خولی خێرایی – کلیپی کورت، خێراترین زۆرترین خاڵ! ⚡",
       gtypeLbl:"جۆری یاری", gtClassic:"🎵 ئاسایی", gtElim:"❌ دەرکردن", gtTeams:"🔴🟢 تیم",
       gtClassicInfo:"هەموو کەس هەموو گۆرانییەکان دەکات. زۆرترین خاڵ دەیباتەوە.", gtElimInfo:"وەڵامی هەڵە = دەردەچیت. دوایین کەس کە دەمێنێتەوە دەیباتەوە!",
       gtTeamsInfo:"دوو تیم: 🔴 سوور دژی 🟢 سەوز. خاڵەکانی تیم کۆ دەکرێنەوە!",
@@ -745,6 +764,7 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ckb" ? "rtl" : "ltr";
     document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = t(el.dataset.t));
+    try { (window.DILAN ? window.DILAN.langCbs : []).forEach(f => f()); } catch(_){}
     document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
     updateLibUI();
     if ($("levels")) showLevel();
@@ -1493,6 +1513,28 @@
     const pick = a => a[(R()*a.length)|0], g = R() < 0.5 ? "f" : "m", o = pick(OUTFITS.slice(0, BASE_OUTFITS));
     return { g, skin:pick(PLAYER_SKINS), hair:pick(HAIR_COLS.slice(0, BASE_HAIR)), hairStyle:pick(HAIR_STYLES[g]), shirt:o[g][0], accent:o[g][1], sash:o.m[1],
              head: R() < 0.3 ? "none" : pick(HEADS[g].slice(1)), acc:ACCS[g].filter(() => R() < 0.35) };
+  }
+
+  // a little picture of a character's head and shoulders, for avatars at the card tables
+  let portraitR = null; const portraitCache = new Map();
+  function portrait(charLook, key){
+    if (!window.THREE) return "";
+    const k = key + (charModels["toon-head-m"] ? ":3d" : ":s");
+    if (portraitCache.has(k)) return portraitCache.get(k);
+    try {
+      if (!portraitR){
+        const c = document.createElement("canvas"), r = new THREE.WebGLRenderer({ canvas:c, antialias:true, alpha:true, preserveDrawingBuffer:true });
+        r.setPixelRatio(1); r.setSize(160, 160, false);
+        const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 1.0));
+        const d = new THREE.DirectionalLight(0xffffff, 0.55); d.position.set(-3, 5, 6); sc.add(d);
+        const cam = new THREE.PerspectiveCamera(19, 1, 0.1, 50); cam.position.set(0, 1.72, 4.6); cam.lookAt(0, 1.55, 0);
+        portraitR = { r, sc, cam, c };
+      }
+      const ch = makeChar(charLook, "", false, true); ch.tag.visible = false; ch.grp.rotation.y = -0.25; ch.root.scale.setScalar(1);
+      portraitR.sc.add(ch.root); portraitR.r.clear(); portraitR.r.render(portraitR.sc, portraitR.cam);
+      const url = portraitR.c.toDataURL("image/png"); portraitR.sc.remove(ch.root);
+      portraitCache.set(k, url); return url;
+    } catch(_){ return ""; }
   }
 
   function initScene(){
@@ -3877,8 +3919,15 @@
     try { localStorage.setItem("wsi-lang", lang); } catch(_){}
     applyLang();
   });
+  // shared helpers for the table games (konkan.js and the others)
+  window.DILAN = { t, show, sfx, beep, sfxCtx, esc, shuffle, confettiShower, getLang:() => lang, isOwner, portrait,
+    myLook:() => lookToChar(myLook), myLookRaw:() => myLook, randomLook:() => randomLook(Math.random), lookToChar,
+    myName:() => { try { return latinName(localStorage.getItem("wsi-name") || "").trim(); } catch(_){ return ""; } },
+    addCoins(n){ shop.coins += n; saveShop(); try { renderLook(); } catch(_){} }, langCbs:[] };
   applyLang();
 })();
 </script>
+<script src="konkan-rules.js"></script>
+<script src="konkan.js"></script>
 </body>
 </html>

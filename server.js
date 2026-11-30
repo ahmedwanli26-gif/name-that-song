@@ -446,7 +446,7 @@ function readBody(req){
 }
 function json(res, obj, code=200){ res.writeHead(code, { "Content-Type":"application/json", "Cache-Control":"no-store" }); res.end(JSON.stringify(obj)); }
 
-const PRIVATE = new Set(["server.js", "package.json", "render.yaml", ".gitignore"]);
+const PRIVATE = new Set(["server.js", "kk-server.js", "package.json", "render.yaml", ".gitignore"]);
 function serveStatic(req, res){
   let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (rel === "/") rel = "/index.html";
@@ -533,8 +533,10 @@ async function adminApi(req, res, url, ip){
 const seen = new Set();
 // names: Latin letters only (English + Kurdish Latin: ç ê î û ş ...), numbers, spaces and - _ . '
 const cleanName = n => String(n || "").normalize("NFC").replace(/[^\p{Script=Latin}0-9 _.'\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14) || "Player";
+const kkHandle = require("./kk-server.js")({ json, readBody, cleanName, cleanLook });   // online Konkan tables
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
+  if (url.pathname.startsWith("/kk/")) return kkHandle(req, res, url);
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].replace("::ffff:", "").trim();
   if (!seen.has(ip) && seen.size < 500){ seen.add(ip); console.log("  >> A device connected: " + ip + (ip === "127.0.0.1" || ip === "::1" ? " (this laptop)" : "")); }
   if (url.pathname === "/healthz") return json(res, { ok:1, rooms:rooms.size });
