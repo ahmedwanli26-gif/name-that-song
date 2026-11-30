@@ -452,7 +452,7 @@
       modeTitle:"🎵 Song name", modeArtist:"🎤 Singer", modeMixed:"🔀 Mixed", modeLbl:"What to guess", levelLbl:"Level",
       qArtist:"Who sang this song?", hintArtist:"Run to the circle with the right singer!", ctrlTouch:"👆 Drag anywhere on the screen to move", ctrlKeys:"⌨️ Arrow keys / WASD to move, or click where to go",
       rounds:"Songs per game", look:"Your character", outfit:"Outfit", hat:"Headwear", lookStyle:"Style", man:"👨 Man", woman:"👩 Woman", skin:"Skin", accLbl:"Accessories (pick any)", hairLbl:"Hair",
-      playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers",
+      playlist:"Playlist", plAll:"🎶 All songs", plClassic:"📻 Classic songs", plModern:"✨ Modern songs", plFemale:"👩 Female singers", plFolk:"🪕 Folklore songs",
       plMale:"👨 Male singers", plBand:"🎸 Bands", plOnly:"🎤 Only {x}",
       worldLbl:"World", worldOcean:"🌊 Ocean", worldVillage:"🏔️ Mountain village", worldNewroz:"🔥 Newroz night",
       kicked:"The host removed you from the room.", settingsLine:"{m} · {r} songs · {l} · {p}",
@@ -509,7 +509,7 @@
       modeTitle:"🎵 Navê stranê", modeArtist:"🎤 Stranbêj", modeMixed:"🔀 Tevlihev", modeLbl:"Çi bê texmînkirin", levelLbl:"Ast",
       qArtist:"Kê ev stran gotiye?", hintArtist:"Bireve ser xeleka stranbêjê rast!", ctrlTouch:"👆 Li ser ekranê li her derê bikişîne da ku bimeşî", ctrlKeys:"⌨️ Tîr / WASD ji bo meşê, an jî li cihê bitikîne",
       rounds:"Stran di lîstikê de", look:"Karakterê te", outfit:"Kinc", hat:"Kum û laçik", lookStyle:"Şêwe", man:"👨 Mêr", woman:"👩 Jin", skin:"Çerm", accLbl:"Xemil (çend tişt jî)", hairLbl:"Por",
-      playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin",
+      playlist:"Lîsteya stranan", plAll:"🎶 Hemû stran", plClassic:"📻 Stranên klasîk", plModern:"✨ Stranên nûjen", plFemale:"👩 Stranbêjên jin", plFolk:"🪕 Stranên gelêrî",
       plMale:"👨 Stranbêjên mêr", plBand:"🎸 Kom", plOnly:"🎤 Tenê {x}",
       worldLbl:"Cîhan", worldOcean:"🌊 Derya", worldVillage:"🏔️ Gundê çiya", worldNewroz:"🔥 Şeva Newrozê",
       kicked:"Mazûvan tu ji odeyê derxistî.", settingsLine:"{m} · {r} stran · {l} · {p}",
@@ -566,7 +566,7 @@
       modeTitle:"🎵 ناوی گۆرانی", modeArtist:"🎤 گۆرانیبێژ", modeMixed:"🔀 تێکەڵ", modeLbl:"چی بزانرێت", levelLbl:"ئاست",
       qArtist:"کێ ئەم گۆرانییەی گوتووە؟", hintArtist:"ڕابکە بۆ بازنەی گۆرانیبێژە ڕاستەکە!", ctrlTouch:"👆 لە هەر شوێنێکی شاشەکە پەنجە ڕابکێشە بۆ جووڵان", ctrlKeys:"⌨️ تیرەکان / WASD بۆ جووڵان، یان کرتە لە شوێنەکە بکە",
       rounds:"ژمارەی گۆرانی", look:"کارەکتەرەکەت", outfit:"جلوبەرگ", hat:"کڵاو و لەچک", lookStyle:"شێوە", man:"👨 پیاو", woman:"👩 ئافرەت", skin:"پێست", accLbl:"خشڵ (چەند دانەیەک)", hairLbl:"قژ",
-      playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان",
+      playlist:"لیستی گۆرانی", plAll:"🎶 هەموو گۆرانییەکان", plClassic:"📻 گۆرانیی کلاسیک", plModern:"✨ گۆرانیی نوێ", plFemale:"👩 گۆرانیبێژە ئافرەتەکان", plFolk:"🪕 گۆرانیی فۆلکلۆری",
       plMale:"👨 گۆرانیبێژە پیاوەکان", plBand:"🎸 گرووپەکان", plOnly:"🎤 تەنها {x}",
       worldLbl:"جیهان", worldOcean:"🌊 دەریا", worldVillage:"🏔️ گوندی شاخ", worldNewroz:"🔥 شەوی نەورۆز",
       kicked:"خانەخوێ تۆی لە ژوورەکە دەرکرد.", settingsLine:"{m} · {r} گۆرانی · {l} · {p}",
@@ -2445,6 +2445,7 @@
   function plLabel(id){
     if (id === "pick") return t("plPick", { n:(mp && mp.pickCount) || 0 });
     if (id.startsWith("singer:")) return t("plOnly", { x:id.slice(7) });
+    if (id === "custom:Folklore") return t("plFolk");
     if (id.startsWith("custom:")) return "📂 " + id.slice(7);
     return t({ all:"plAll", classic:"plClassic", modern:"plModern", female:"plFemale", male:"plMale", band:"plBand" }[id] || "plAll");
   }
