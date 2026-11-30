@@ -850,7 +850,24 @@
     async e => ((await jsonp("https://itunes.apple.com/search?media=music&entity=song&limit=25&term=" + enc(e.artist + " " + e.title), "callback=")).results || [])
                  .map(x => ({ artist:x.artistName, title:x.trackName, album:x.collectionName, rank:0, src:x.previewUrl, via:"Apple Music" }))
   ];
+  // Deezer clip links stop working ~15 minutes after they are found: about how many seconds has this one left?
+  // (counted from when we found it, so a phone with a wrong clock still works)
+  function linkLeft(song){
+    if (!song || !song.src) return -1;
+    if (!/exp=\d+/.test(song.src) || !song.srcAt) return Infinity;
+    return 13*60 - (Date.now() - song.srcAt)/1000;
+  }
+  // make sure a song's clip link still works for at least `need` seconds, finding a new one if not
+  async function freshPreview(song, need){
+    if (!song || song.synth) return !!song;
+    if (song.src && linkLeft(song) > (need || 60)) return true;
+    if (!song.lookup && !(song.artist && song.title)) return false;
+    song.src = null; song.missing = false;
+    return findPreview(song);
+  }
   async function findPreview(e){
+    if (e.src && linkLeft(e) > 600) return true;         // still good for the whole game
+    if (e.src && e.lookup) e.src = null;                  // old link: look it up again
     if (e.src) return true;
     if (e.missing) return false;
     let best = null, bestScore = 0;
@@ -865,7 +882,7 @@
       }
       if (best && bestScore >= 2.2 && !e.album) break;
     }
-    if (best){ e.src = best.src; e.via = best.via; return true; }
+    if (best){ e.src = best.src; e.via = best.via; e.srcAt = Date.now(); return true; }
     e.missing = true;
     return false;
   }
@@ -935,16 +952,35 @@
     playing = false;
   }
   const SPEED_CLIP = { easy:2, normal:1.5, hard:1 };      // the last song is a speed round with a very short clip
+  let clipTok = 0;
+  function showTapToPlay(){
+    // the phone blocked the sound: show the replay button (even on hard) so one tap starts it
+    if (game && game.cur && game.cur.phase === "choose"){ game.cur.blocked = true; $("b-replay").style.display = ""; }
+    $("reveal").innerHTML = '<div class="song">' + t("tapReplay") + '</div>';
+  }
   function playClip(song, startAt, durOverride){
     stopAudio();
+    const tok = ++clipTok;
+    if (!song.synth && linkLeft(song) < 40 && !song.refreshing){   // the link is about to stop working: get a new one first
+      playing = true; song.refreshing = true;
+      freshPreview(song, 40).then(ok => { song.refreshing = false; if (tok === clipTok && ok) playClip(song, startAt, durOverride); });
+      return;
+    }
     playing = true;
     const dur = durOverride || L.clip;
     if (song.synth){
       synthStop = playSynth(song.synth, dur);
     } else {
-      audio = mp ? mpAudio : new Audio();
+      audio = mpAudio;                                   // one player for every clip: phones allow it once it has been tapped
       audio.src = song.src;
       const a = audio;
+      a.addEventListener("error", async () => {          // the link failed (expired or blocked): find it again once
+        if (tok !== clipTok) return;
+        if (song.retried){ showTapToPlay(); return; }
+        song.retried = true;
+        const ok = await freshPreview(Object.assign(song, { src:null }), 40);
+        if (tok === clipTok && ok) playClip(song, startAt, durOverride);
+      }, {once:true});
       a.addEventListener("loadedmetadata", () => {
         const d = a.duration;
         if (!isFinite(d)) return;
@@ -957,13 +993,14 @@
         a.currentTime = Math.max(0, Math.min(st, d - dur - 0.5));
       }, {once:true});
       a.addEventListener("playing", () => {
-        if (audio !== a) return;
+        if (audio !== a || tok !== clipTok) return;
+        song.retried = false;
         clearTimeout(clipTimeout);
         clipTimeout = setTimeout(stopAudio, dur*1000 + 300);
       }, {once:true});
-      a.play().catch(() => { $("reveal").innerHTML = '<div class="song">' + t("tapReplay") + '</div>'; });
+      a.play().catch(err => { if (tok === clipTok && !(err && err.name === "AbortError")) showTapToPlay(); });
     }
-    clipTimeout = setTimeout(stopAudio, (dur + (song.synth ? 0 : 6))*1000 + 300);
+    clipTimeout = setTimeout(stopAudio, (dur + (song.synth ? 0 : 12))*1000 + 300);
   }
   let sfxOn = true;
   try { sfxOn = localStorage.getItem("wsi-sfx") !== "off"; } catch(_){}
@@ -2732,6 +2769,7 @@
 
   async function startGame(custom){
     if (busy) return;
+    unlockAudio();
     const src = Array.isArray(custom) ? custom : (playlistSongs(library, playlist).length ? playlistSongs(library, playlist) : library);
     if (!src.length || !initScene()) return;
     const withNames = src.filter(s => s.title);
@@ -2790,6 +2828,7 @@
     tapTarget = null;
     if (final){ $("b-replay").style.display = "none"; sfx.final(); setTimeout(() => { if (game.cur && game.cur.song === song) playClip(song, game.cur.startAt, SPEED_CLIP[level]); }, 900); }
     else playClip(song, game.cur.startAt);
+    const next = game.songs[game.i + 1]; if (next) freshPreview(next, 240);
   }
 
   function resolveRound(){
@@ -3631,7 +3670,12 @@
   }
 
   $("b-play").onclick = () => startGame();
-  $("b-replay").onclick = () => { if (game && game.cur && game.cur.phase === "choose" && L.replay) playClip(game.cur.song, game.cur.startAt); };
+  $("b-replay").onclick = () => {
+    if (!(game && game.cur && game.cur.phase === "choose" && (L.replay || game.cur.blocked))) return;
+    unlockAudio();
+    const c = game.cur; playClip(c.song, c.startAt, c.final ? SPEED_CLIP[level] : 0);
+    if (c.blocked && !L.replay){ c.blocked = false; $("b-replay").style.display = "none"; }
+  };
   $("b-next").onclick = () => { stopAudio(); game.i++; game.i < game.songs.length && !game.over ? nextRound() : endGame(); };
   $("b-again").onclick = () => { if (mp){ if (mp.hostId === mp.id) mpPost("/mp/rematch"); } else startGame(pool); };
   $("b-sharecard").onclick = () => shareCard();

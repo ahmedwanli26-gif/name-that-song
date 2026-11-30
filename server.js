@@ -80,10 +80,12 @@ const SOURCES = [
                .map(x => ({ artist:x.artistName, title:x.trackName, album:x.collectionName, rank:0, src:x.previewUrl, via:"Apple Music" }))
 ];
 const previewCache = new Map();   // "artist - title" -> {src, via, at}
+// Deezer clip links stop working ~15 minutes after they are found: how many seconds has this one left?
+function linkLeft(src){ const m = /exp=(\d+)/.exec(src || ""); return m ? +m[1] - Date.now()/1000 : Infinity; }
 async function findPreview(e){
   if (!e.lookup) return e;
   const key = norm(e.artist + " - " + e.title + " | " + (e.album || "")), hit = previewCache.get(key);
-  if (hit && Date.now() - hit.at < 45*60*1000) return { ...e, src:hit.src, via:hit.via, match:hit.match };
+  if (hit && linkLeft(hit.src) > 600 && Date.now() - hit.at < 45*60*1000) return { ...e, src:hit.src, via:hit.via, match:hit.match };
   // look in every source and keep the best version (studio > live, the album you asked for, most popular)
   let best = null, bestScore = 0;
   for (const source of SOURCES){
@@ -336,6 +338,10 @@ async function startGame(room, lv){
 
 function startRound(room){
   const game = room.game, L = LEVELS[game.lv], layout = LAYOUTS[L.pads], song = game.songs[game.i];
+  // long games: get a new link for the next song before its old one stops working
+  const ni = game.i + 1, next = game.songs[ni];
+  if (next && next.lookup && linkLeft(next.src) < 300)
+    findPreview({ ...next, src:undefined }).then(f => { if (f && f.src && room.game === game) game.songs[ni] = f; }).catch(() => {});
   // what to guess this round: the song's name or the singer
   const kind = game.mode === "mixed" ? (Math.random() < 0.5 ? "title" : "artist") : game.mode;
   const answer = kind === "artist" ? song.artist : song.title;
