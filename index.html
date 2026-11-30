@@ -1359,7 +1359,9 @@
     // headwear
     const hw = look.head || (look.hat != null ? "turban" : "none");
     const hwG = new THREE.Group(); head.add(hwG);
-    if (CM){ hwG.scale.setScalar(1.14); hwG.position.y = 0.03; }      // the sculpted hair is fuller, so headwear sits a bit bigger
+    // the sculpted hair is fuller, so headwear sits a bit bigger (the women's new styles have the most volume)
+    const HW_FIT = { braids:1.2, long:1.24, bun:1.2, ponytail:1.2, wavy:1.3 };
+    if (CM){ const k = fem ? (HW_FIT[hs] || 1.14) : 1.14; hwG.scale.setScalar(k); hwG.position.y = fem ? 0.05 : 0.03; }
     if (hw === "jamana" || hw === "jamanaRed"){
       const jm = mat(0xffffff, { map:jamanaTex(hw === "jamanaRed") });
       const top = add(hwG, new THREE.SphereGeometry(0.44, 18, 10, 0, Math.PI*2, 0, Math.PI*0.4), jm, 0, 0.05, -0.02); top.rotation.x = -0.25;
@@ -1381,9 +1383,15 @@
       for (let k=0;k<9;k++){ const a = -0.9 + k*0.225, c = add(hwG, new THREE.CylinderGeometry(0.035, 0.035, 0.01, 8), gold, Math.sin(a)*0.4, 0.17, Math.cos(a)*0.36); c.lookAt(Math.sin(a)*2, 0.17, Math.cos(a)*2); c.rotateX(Math.PI/2); }
       [-1,1].forEach(sd => { const tl = add(hwG, new THREE.PlaneGeometry(0.16, 0.6), wrapM, sd*0.12, -0.1, -0.42); tl.rotation.set(0.25, 0, sd*0.12); tl.material.side = THREE.DoubleSide; });
     } else if (hw === "scarf"){
-      const scarf = add(hwG, new THREE.SphereGeometry(0.47, 18, 12, 0, Math.PI*2, 0, Math.PI*0.55), mat(0xffffff, { map:dressTex(second), side:THREE.DoubleSide }), 0, 0.05, -0.05); scarf.rotation.x = -0.62;
+      // laçik: worn pushed back so the fringe shows; with a bun it rises over the bun like hair gathered underneath
+      const newHair = CM && fem;
+      const scarf = add(hwG, new THREE.SphereGeometry(0.47, 22, 14, 0, Math.PI*2, 0, Math.PI*0.55), mat(0xffffff, { map:dressTex(second), side:THREE.DoubleSide }), 0, newHair ? 0.07 : 0.05, newHair ? -0.09 : -0.05);
+      scarf.rotation.x = newHair ? -0.95 : -0.62;
+      if (newHair && hs === "bun"){ scarf.scale.set(1.06, 1.75, 1.1); scarf.position.y += 0.03; }
       const tail = add(hwG, new THREE.PlaneGeometry(0.6, 0.7), mat(0xffffff, { map:dressTex(second), side:THREE.DoubleSide }), 0, -0.45, -0.33); tail.rotation.x = 0.2;
-      for (let k=0;k<7;k++){ const a = -0.75 + k*0.25, c = add(hwG, new THREE.CylinderGeometry(0.03, 0.03, 0.01, 8), gold, Math.sin(a)*0.44, 0.27, Math.cos(a)*0.37); c.rotation.x = Math.PI/2; c.rotation.z = a; }
+      // gold coins along the scarf's front edge (they move with the scarf)
+      for (let k=0;k<7;k++){ const a = -0.75 + k*0.25, c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 8), gold);
+        c.position.set(Math.sin(a)*0.47, -0.074, Math.cos(a)*0.47); c.lookAt(Math.sin(a)*2, -0.074, Math.cos(a)*2); c.rotateX(Math.PI/2); scarf.add(c); }
     } else if (hw === "flowers"){
       const fc = [0xe8343f, 0xf6c026, 0xffffff, 0xff7aa8];
       for (let k=0;k<10;k++){ const a = k/10*Math.PI*2; add(hwG, new THREE.SphereGeometry(0.065, 8, 6), mat(fc[k%4]), Math.sin(a)*0.37, 0.3 + Math.cos(a)*0.06, Math.cos(a)*0.37 - 0.04); }
@@ -1441,9 +1449,11 @@
         const c = add(head, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), gold, sx*(ex + 0.005), -0.2, ez); c.rotation.z = Math.PI/2; });
     }
     if (acc.includes("forehead")){                                 // coins across the forehead
-      const fr = CM ? 0.465 : 0.425, fy = CM ? 0.3 : 0.21;
+      const fr = CM ? (fem ? 0.56 : 0.465) : 0.425, fy = CM ? (fem ? 0.3 : 0.3) : 0.21;     // a coin headband over the fringe
+      const band = add(head, new THREE.TorusGeometry(fr, 0.012, 5, 40, 2.0), gold, 0, fy + 0.02, -0.03);
+      band.rotation.set(Math.PI/2 - 0.04, 0, Math.PI/2 - 1.0);          // a gold chain arc across the front
       for (let k=0;k<11;k++){ const a = -1.0 + k*0.2,
-        c = add(head, new THREE.CylinderGeometry(0.03, 0.03, 0.01, 8), gold, Math.sin(a)*fr, fy - Math.abs(a)*0.03, Math.cos(a)*(fr - 0.035)); c.lookAt(Math.sin(a)*2, fy, Math.cos(a)*2); c.rotateX(Math.PI/2); }
+        c = add(head, new THREE.CylinderGeometry(0.032, 0.032, 0.01, 10), gold, Math.sin(a)*fr, fy - Math.abs(a)*0.02, Math.cos(a)*fr - 0.03); c.lookAt(Math.sin(a)*2, fy, Math.cos(a)*2); c.rotateX(Math.PI/2); }
     }
 
     const sh = new THREE.Mesh(new THREE.CircleGeometry(0.45,16), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.14}));
@@ -2474,6 +2484,29 @@
     if (c.marker){ const k = 1 + Math.sin(now*4)*0.08; c.marker.ring.scale.set(k, k, 1); c.marker.arrow.position.y = 3.2 + c.y + Math.sin(now*3)*0.08; c.marker.arrow.rotation.y = now*1.5; }
     c.grp.rotation.y = c.face;
     if (c.frozen) return;
+    if (c.govend){
+      // govend: the six-count step (right, left behind, right, kick left, back, kick right),
+      // a bounce on every beat, arms out joined with the next dancer and the shoulder shimmy
+      turnTo(c, 0, dt); c.grp.rotation.y = c.face;
+      const beat = now*1.7, b = ((beat % 6) + 6) % 6, i = Math.floor(b), f = b - i, lift = Math.sin(Math.PI*f);
+      const L0 = c.legs[0], L1 = c.legs[1], K = c.knees || [{ rotation:{} }, { rotation:{} }];
+      L0.rotation.set(0, 0, 0); L1.rotation.set(0, 0, 0); K[0].rotation.x = K[1].rotation.x = 0.05;
+      if (i === 0 || i === 2){ L1.rotation.x = -0.22*lift; K[1].rotation.x = 0.55*lift; L1.rotation.z = 0.12*lift; }   // right foot steps out to the side
+      else if (i === 1){ L0.rotation.x = 0.28*lift; K[0].rotation.x = 0.45*lift; L0.rotation.z = -0.18*lift; }     // left foot crosses behind
+      else if (i === 3){ L0.rotation.x = -0.55*lift; K[0].rotation.x = 0.1; }                                        // left kick forward
+      else if (i === 4){ L0.rotation.x = -0.15*lift; K[0].rotation.x = 0.4*lift; }                                  // left foot back down
+      else { L1.rotation.x = -0.5*lift; K[1].rotation.x = 0.1; }                                                    // right kick forward
+      c.grp.position.x = 0.08*Math.sin(Math.PI*2*b/6);
+      c.grp.position.y = 0.045*Math.abs(Math.sin(Math.PI*beat));
+      const shimmy = Math.sin(now*2*Math.PI*6.5)*0.09;                                                              // the quick shoulder shake
+      c.arms[0].rotation.x = c.arms[1].rotation.x = 0.08;
+      c.arms[0].rotation.z = -1.0 + shimmy; c.arms[1].rotation.z = 1.0 - shimmy;
+      c.arms[0].position.y = c.arms[1].position.y = 1.12 + Math.abs(shimmy)*0.25;
+      c.grp.rotation.z = 0.035*Math.sin(Math.PI*2*b/6);
+      c.head.rotation.x = 0.06*Math.sin(Math.PI*beat); c.head.rotation.z = -0.04*Math.sin(Math.PI*2*b/6);
+      if (c.hanky){ c.arms[1].rotation.z = 2.5 + Math.sin(now*7)*0.25; c.hanky.rotation.z = now*6; }             // the leader twirls the handkerchief
+      return;
+    }
     if (c.happy > 0){
       // winners celebrate: face the crowd and hop with both arms up, each at their own beat
       c.happy -= dt;
@@ -2501,13 +2534,13 @@
     c.arms[0].rotation.z = -0.15; c.arms[1].rotation.z = 0.15; c.arms[0].rotation.x = -sw; c.arms[1].rotation.x = sw;
     c.grp.position.y = c.y + (c.walk ? Math.abs(Math.sin(c.walk))*0.06 : Math.sin(now*2 + c.x)*0.015);
   }
-  if (isOwner){ window.__danceTest = () => { if (scene3d) scene3d.chars.forEach(c => c.happy = 20); };   // laptop-only test helpers
+  if (isOwner){ window.__scene = () => scene3d; window.__danceTest = () => { if (scene3d) scene3d.chars.forEach(c => c.happy = 20); };   // laptop-only test helpers
                 window.__endTest = () => { if (game){ scene3d.bots.forEach((b,i) => b.score = 900 - i*80); game.score = scene3d.player.score = 1240; game.best = 6; endGame(); } };
                 window.__emoteTest = e => showEmote(scene3d && scene3d.player, e);
-                window.__lookTest = list => { lookPreview(); if (!prev) return; if (prev.ch) prev.sc.remove(prev.ch.root); if (prev.row) prev.row.forEach(c => prev.sc.remove(c.root));
+                window.__lookTest = (list, close) => { lookPreview(); if (!prev) return; if (prev.ch) prev.sc.remove(prev.ch.root); if (prev.row) prev.row.forEach(c => prev.sc.remove(c.root));
                   prev.row = list.map((lk, i) => { const c = makeChar(lookToChar(lk), "", false, true); c.tag.visible = false; c.root.position.x = (i - (list.length-1)/2)*1.9; c.root.scale.setScalar(0.95); prev.sc.add(c.root); return c; });
                   prev.ch = null; prev.r.setSize(1000, 330, false); prev.r.domElement.style.cssText = "width:1000px;height:330px;position:fixed;left:0;top:0;z-index:99;background:#3a3a3a";
-                  prev.cam.aspect = 1000/330; prev.cam.fov = 22; prev.cam.updateProjectionMatrix(); prev.cam.position.set(0, 1.9, 9.6); prev.cam.lookAt(0, 1.15, 0); prev.r.render(prev.sc, prev.cam); };
+                  prev.cam.aspect = 1000/330; prev.cam.fov = 22; prev.cam.updateProjectionMatrix(); if (close === 2){ prev.cam.position.set(0, 1.5, 6.4); prev.cam.lookAt(0, 1.0, 0); } else if (close){ prev.cam.position.set(0, 1.75, 5.2); prev.cam.lookAt(0, 1.45, 0); } else { prev.cam.position.set(0, 1.9, 9.6); prev.cam.lookAt(0, 1.15, 0); } prev.r.render(prev.sc, prev.cam); };
                 window.__cardTest = () => { const im = new Image(); im.src = buildCard().toDataURL(); im.id = "cardtest"; im.style.cssText = "position:fixed;inset:0;width:100%;z-index:99;background:#000"; document.body.appendChild(im); }; }
   function separate(chars){
     for (let i=0;i<chars.length;i++){
@@ -3688,7 +3721,7 @@
           requestAnimationFrame(loop);
           if (!cv.offsetParent || !pod.chars.length) return;
           const now = performance.now(), dt = Math.min(0.05, (now - pod.last)/1000); pod.last = now;
-          pod.chars.forEach(c => { c.happy = 99; animateChar(c, dt, now/1000); c.root.position.set(0, 0, 0); });
+          pod.chars.forEach(c => { c.govend = true; animateChar(c, dt, now/1000); c.root.position.set(0, 0, 0); });
           pod.r.render(pod.sc, pod.cam);
         };
         loop();
@@ -3700,6 +3733,10 @@
       const e = top[rank]; if (!e || !e.look) return;
       const c = makeChar(e.look, e.name, !!e.me, true);
       c.face = 0; c.x = 0; c.z = 0; c.root.scale.setScalar(1.1);
+      if (!c.hanky){                                   // everyone on the podium dances with a red handkerchief, twirling it up high
+        const hk = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshLambertMaterial({ color:0xe2342d, side:THREE.DoubleSide }));
+        hk.position.set(0.05, -0.62, 0.05); hk.rotation.y = 0.4; c.arms[1].add(hk); c.hanky = hk;
+      }
       pod.spots[slot].add(c.root); pod.chars.push(c);
     });
   }
