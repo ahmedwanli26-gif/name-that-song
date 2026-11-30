@@ -1,20 +1,21 @@
 <!doctype html>
-<html lang="ckb" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Name That Song! – Kurdish music party game</title>
-<meta name="description" content="The Kurdish music party game: hear a song, run to the right answer! Play alone or with friends and family.">
+<title>Dîlan – Kurdish party games</title>
+<meta name="description" content="Kurdish party games: name the Kurdish song, guess the Kurdish legend, and more. Play alone or with friends.">
 <meta name="theme-color" content="#0f1512">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Name That Song">
+<meta name="apple-mobile-web-app-title" content="Dîlan">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Name That Song! – Kurdish music party game">
-<meta property="og:description" content="Hear a Kurdish song and run to the right answer. Play with friends using a room code!">
+<meta property="og:title" content="Dîlan – Kurdish party games">
+<meta property="og:description" content="Name the Kurdish song, guess the Kurdish legend, and more. Play alone or with friends.">
 <meta property="og:image" content="https://name-that-song-1.onrender.com/preview.jpg">
 <meta property="og:url" content="https://name-that-song-1.onrender.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -61,6 +62,30 @@
   .t-notes span:nth-child(5){left:50%;top:150px;animation-delay:2.6s}
   @keyframes floatUp{0%{transform:translateY(40px) rotate(-10deg);opacity:0}30%{opacity:1}100%{transform:translateY(-70px) rotate(12deg);opacity:0}}
   .t-name{font-size:46px !important;margin:6px 0 0 !important;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+  .t-logo{width:190px;height:190px;filter:drop-shadow(0 0 40px rgba(246,192,38,.35));animation:tBob 3.2s ease-in-out infinite}
+  .t-logo .dl-sun{transform-origin:100px 100px;animation:spin 24s linear infinite}
+  @keyframes tBob{50%{transform:translateY(-6px) rotate(-3deg)}}
+  .t-brand{font-size:64px;font-weight:900;margin:4px 0 0;letter-spacing:1px;line-height:1;
+    background:linear-gradient(180deg,#ffe27a,#f6b40e 60%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+  /* games home */
+  .h-head{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+  .h-head img{width:58px;height:58px}
+  .h-head .nm{font-size:34px;font-weight:900;line-height:1;background:linear-gradient(180deg,#ffe27a,#f6b40e 60%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .h-head .tg{color:var(--muted);font-size:14px;margin-top:3px}
+  .g-card{display:flex;align-items:center;gap:14px;text-align:start;padding:18px 16px;border-radius:20px;margin-top:12px;
+    border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 22px rgba(0,0,0,.25);font-weight:400;transition:transform .15s}
+  .g-card:not(:disabled):active{transform:scale(.98)}
+  .g-card .ic{flex:none;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;background:rgba(0,0,0,.22)}
+  .g-card .tx b{display:block;font-size:20px;font-weight:800}
+  .g-card .tx span{display:block;font-size:14px;opacity:.85;margin-top:3px;line-height:1.35}
+  .g-card .go{margin-inline-start:auto;font-size:22px;opacity:.8}
+  html[dir=rtl] .g-card .go{transform:scaleX(-1)}
+  .g-songs{background:linear-gradient(135deg,#1f9d55,#137a40)}
+  .g-who{background:linear-gradient(135deg,#6a4fd8,#4a34a8)}
+  .g-konkan{background:linear-gradient(135deg,#2c3a33,#232e29);color:var(--muted)}
+  .g-konkan .soon{font-size:11px;font-weight:800;background:var(--sun);color:#1a1a1a;border-radius:999px;padding:3px 8px;margin-inline-start:auto}
+  .back-link{width:auto;align-self:flex-start;background:transparent;border:1px solid var(--line);font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;margin-bottom:6px}
   .t-tag{color:var(--muted);margin:0}
   .t-credit{color:var(--muted);font-size:11px;opacity:.6;margin:18px 0 0;max-width:320px}
   .t-flag{height:6px;width:180px;border-radius:3px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--green) 66%)}
@@ -79,7 +104,44 @@
   #b-music{position:fixed;top:12px;right:12px;z-index:50;width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;
     background:rgba(24,33,28,.85);border:1px solid var(--line);color:var(--text);display:none}
   #b-music.show{display:block}
+  html[dir=rtl] #b-music{right:auto;left:12px}
   #b-music.off{opacity:.55}
+  /* "Who is it?" quiz: its own calm screen, no 3D, no music */
+  #s-who .w-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  #s-who .w-top .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+  #s-who .w-top .grow{flex:1}
+  #s-who .w-x{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;background:var(--card);border:1px solid var(--line);flex:none}
+  #w-time.low{color:#ff7b6b;border-color:#7a2a22}
+  .w-prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:16px}
+  .w-prog i{display:block;height:100%;background:linear-gradient(90deg,#7a5cff,#b59bff);transition:width .4s}
+  .w-q{font-size:24px;font-weight:800;margin:0 0 4px}
+  .w-sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .w-clues{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .w-clue{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.4;animation:wIn .35s ease}
+  .w-clue b{flex:none;width:26px;height:26px;border-radius:50%;background:#e9b949;color:#1a1408;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
+  .w-clue.old{opacity:.7}
+  @keyframes wIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  #w-more{background:transparent;border:1px dashed #6f6a4a;color:#e9d48a;font-size:15px;padding:11px;margin-bottom:14px}
+  .w-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .w-opts button{background:#1e2a33;border:2px solid #2f4252;font-size:16px;padding:16px 10px;min-height:64px}
+  .w-opts button:not(:disabled):hover{border-color:#7a5cff}
+  .w-opts button.right{background:#1d5b37;border-color:#3ddc84}
+  .w-opts button.wrong{background:#5b1d1d;border-color:#ff6b6b}
+  .w-opts button:disabled{cursor:default}
+  .w-opts button.dim{opacity:.45}
+  .w-reveal{margin-top:16px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 14px;animation:wIn .35s ease}
+  .w-reveal img,.w-reveal .w-noimg{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:4px solid #e9b949;display:block;margin:0 auto 10px}
+  .w-reveal .w-noimg{display:flex;align-items:center;justify-content:center;font-size:60px;background:#222c33}
+  .w-reveal .nm{font-size:24px;font-weight:800;color:#ffd76a}
+  .w-reveal .res{font-size:18px;font-weight:700;margin:6px 0 2px}
+  .w-reveal .cr{font-size:11px;color:var(--muted);opacity:.7;margin-top:6px}
+  .w-reveal .btn{margin-top:14px}
+  .w-big{font-size:56px;font-weight:900;color:var(--sun);text-align:center;margin:10px 0 0}
+  .w-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .w-list div{display:flex;gap:10px;align-items:center;font-size:15px}
+  .w-list img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 25%;flex:none}
+  .w-list .ph{width:34px;height:34px;border-radius:50%;background:#222c33;display:flex;align-items:center;justify-content:center;flex:none}
+  @media (min-width:700px){ #s-who .w-opts button{font-size:18px} .w-clue{font-size:18px} }
   .mini-lbl{color:var(--muted) !important;font-size:13px !important;margin:12px 0 6px !important}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
   .swatch{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.15);flex:none}
@@ -200,21 +262,34 @@
   <section class="screen on" id="s-title">
     <div class="title-wrap">
       <div class="t-notes"><span>♪</span><span>♫</span><span>♪</span><span>♫</span><span>♪</span></div>
-      <div class="t-record"><div></div></div>
-      <h1 class="t-name" data-t="title"></h1>
+      <svg class="t-logo" role="img" aria-label="Dîlan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="tlWood" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#9a6332"/><stop offset="1" stop-color="#5e3818"/></radialGradient>
+<radialGradient id="tlSkin" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#fbf1dc"/><stop offset="1" stop-color="#e3c99b"/></radialGradient></defs>
+<circle cx="100" cy="100" r="97" fill="url(#tlWood)"/><circle cx="100" cy="100" r="79" fill="url(#tlSkin)" stroke="#3d240e" stroke-width="4"/>
+<g fill="#f2c94c" stroke="#9c7313" stroke-width="1.1"><circle cx="111.41" cy="12.74" r="4.3"/><circle cx="120.92" cy="14.52" r="4.3"/><circle cx="153.51" cy="30.14" r="4.3"/><circle cx="160.85" cy="36.43" r="4.3"/><circle cx="181.27" cy="66.25" r="4.3"/><circle cx="184.48" cy="75.38" r="4.3"/><circle cx="187.26" cy="111.41" r="4.3"/><circle cx="185.48" cy="120.92" r="4.3"/><circle cx="169.86" cy="153.51" r="4.3"/><circle cx="163.57" cy="160.85" r="4.3"/><circle cx="133.75" cy="181.27" r="4.3"/><circle cx="124.62" cy="184.48" r="4.3"/><circle cx="88.59" cy="187.26" r="4.3"/><circle cx="79.08" cy="185.48" r="4.3"/><circle cx="46.49" cy="169.86" r="4.3"/><circle cx="39.15" cy="163.57" r="4.3"/><circle cx="18.73" cy="133.75" r="4.3"/><circle cx="15.52" cy="124.62" r="4.3"/><circle cx="12.74" cy="88.59" r="4.3"/><circle cx="14.52" cy="79.08" r="4.3"/><circle cx="30.14" cy="46.49" r="4.3"/><circle cx="36.43" cy="39.15" r="4.3"/><circle cx="66.25" cy="18.73" r="4.3"/><circle cx="75.38" cy="15.52" r="4.3"/></g>
+<circle cx="100" cy="100" r="60" fill="none" stroke="#b07a3a" stroke-width="1.6" opacity=".55"/>
+<g class="dl-sun"><path d="M98.21 76.07L100 52L101.79 76.07ZM105.34 76.6L114.15 54.13L108.77 77.66ZM112 79.22L127.04 60.34L114.96 81.24ZM117.59 83.68L137.53 70.07L119.83 86.48ZM121.62 89.59L144.68 82.46L122.93 92.93ZM123.73 96.42L147.87 96.41L124 100ZM123.73 103.58L146.8 110.68L122.93 107.07ZM121.62 110.41L141.57 124L119.83 113.52ZM117.59 116.32L132.65 135.19L114.96 118.76ZM112 120.78L120.83 143.25L108.77 122.34ZM105.34 123.4L107.15 147.46L101.79 123.93ZM98.21 123.93L92.85 147.46L94.66 123.4ZM91.23 122.34L79.17 143.25L88 120.78ZM85.04 118.76L67.35 135.19L82.41 116.32ZM80.17 113.52L58.43 124L78.38 110.41ZM77.07 107.07L53.2 110.68L76.27 103.58ZM76 100L52.13 96.41L76.27 96.42ZM77.07 92.93L55.32 82.46L78.38 89.59ZM80.17 86.48L62.47 70.07L82.41 83.68ZM85.04 81.24L72.96 60.34L88 79.22ZM91.23 77.66L85.85 54.13L94.66 76.6Z" fill="none" stroke="#d39a1c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="100" cy="100" r="20" fill="#f3b61f"/></g></svg>
+      <h1 class="t-brand">Dîlan</h1>
       <p class="t-tag" data-t="tagline"></p>
-      <div class="t-flag"></div>
+
       <button class="btn primary t-go" id="b-title" data-t="tapStart"></button>
       <p class="t-credit">3D models: Quaternius, Kenney &amp; others (CC0) · Drum by jeremy (CC-BY) · via Poly Pizza</p>
     </div>
   </section>
 
-  <section class="screen" id="s-start">
+  <section class="screen" id="s-home">
     <div class="langs" id="langs">
       <button data-lang="ckb">کوردی (سۆرانی)</button>
       <button data-lang="kmr">Kurmancî</button>
       <button data-lang="en">English</button>
     </div>
+    <div class="h-head"><img src="logo.svg" alt=""><div><div class="nm">Dîlan</div><div class="tg" data-t="tagline"></div></div></div>
+    <button class="g-card g-songs" id="g-songs"><span class="ic">🎵</span><span class="tx"><b data-t="gSongs"></b><span data-t="gSongsD"></span></span><span class="go">›</span></button>
+    <button class="g-card g-who" id="g-who"><span class="ic">👤</span><span class="tx"><b data-t="gWho"></b><span data-t="gWhoD"></span></span><span class="go">›</span></button>
+    <button class="g-card g-konkan" id="g-konkan" disabled><span class="ic">🃏</span><span class="tx"><b data-t="gKonkan"></b><span data-t="gKonkanD"></span></span><span class="soon" data-t="soon"></span></button>
+  </section>
+
+  <section class="screen" id="s-start">
+    <button class="back-link" id="b-games" data-t="backGames"></button>
     <h1 data-t="title"></h1>
     <p class="sub" data-t="sub"></p>
     <div class="card owner-only">
@@ -375,6 +450,36 @@
   </section>
 
   <!-- END -->
+  <section class="screen" id="s-who">
+    <div id="w-play">
+      <div class="w-top">
+        <button class="w-x" id="w-quit" aria-label="Back">✕</button>
+        <span class="pill" id="w-count">1/15</span>
+        <span class="grow"></span>
+        <span class="pill" id="w-score">0</span>
+        <span class="pill" id="w-time">⏱ 5:00</span>
+      </div>
+      <div class="w-prog"><i id="w-bar" style="width:0"></i></div>
+      <p class="w-q" data-t="whoQ"></p>
+      <p class="w-sub" id="w-worth"></p>
+      <div class="w-clues" id="w-clues"></div>
+      <button id="w-more"></button>
+      <div class="w-opts" id="w-opts"></div>
+      <div id="w-reveal"></div>
+    </div>
+    <div id="w-end" style="display:none">
+      <div class="flagbar"></div>
+      <p class="w-q" style="text-align:center" data-t="whoTitle"></p>
+      <p class="w-big" id="w-final">0</p>
+      <p class="w-sub" style="text-align:center" id="w-endlbl"></p>
+      <div class="card"><div class="w-list" id="w-list"></div></div>
+      <div class="stack">
+        <button class="btn primary" id="w-again" data-t="whoAgain"></button>
+        <button class="btn ghost" id="w-back" data-t="whoBack"></button>
+      </div>
+    </div>
+  </section>
+
   <section class="screen" id="s-end">
     <h1 data-t="done"></h1>
     <canvas id="podium" width="320" height="240"></canvas>
@@ -403,6 +508,7 @@
 <script src="songlist.js"></script>
 <script src="singers.js"></script>
 <script src="playlists.js"></script>
+<script src="people.js"></script>
 <script>
 (() => {
   const ROUNDS = 10;          // songs per game
@@ -438,6 +544,10 @@
       noSongs:"No songs loaded yet",
       libHelp:'Tap <b>Add songs</b> and pick audio files named like <code>Singer - Song.mp3</code>. Or try the demo first.',
       libCount:"{n} songs · {m} singers",
+      whoBtn:"👤 Who is it? – Kurdish legends quiz", whoTitle:"👤 Who is it?", whoQ:"Who is it?",
+      whoWorth:"Clue {n} of {m} · worth {p} points", whoMore:"💡 Show another clue (fewer points)", whoNoMore:"No more clues",
+      whoRight:"✅ Right! +{p}", whoWrong:"❌ Not quite", whoTimeUp:"⏱ Time's up!", whoNext:"Next ▶", whoResults:"See results",
+      whoEnd:"{c} of {n} right · best {b}", whoAgain:"Play again", whoBack:"Back to menu", whoPhoto:"Photo",
       libMore:"Add more any time. Games use up to {r} random songs.",
       play:"Play", add:"Add songs", demo:"Try the demo (made-up tunes)",
       loadedJs:"Loaded songs from songs.js",
@@ -448,7 +558,9 @@
       easy:"Easy", normal:"Normal", hard:"Hard",
       easyInfo:"2 circles · 14 s · long clip", normalInfo:"3 circles · 11 s · 12 s clip from a random spot · points ×1.5",
       hardInfo:"4 circles · 8 s · 8 s clip, no replay · tricky answers · points ×2",
-      tagline:"The Kurdish music party game", tapStart:"▶ Tap to start", final:"⚡ SPEED ROUND – short clip, fastest wins most! ⚡",
+      tagline:"Kurdish party games", gSongs:"Name That Song!", gSongsD:"Hear a Kurdish song and run to the right answer – alone or with friends",
+      gWho:"Who is it?", gWhoD:"Guess the Kurdish singer or legend from clues – 15 questions, 5 minutes",
+      gKonkan:"Konkan", gKonkanD:"The card game – coming soon", soon:"SOON", backGames:"‹ All games", tapStart:"▶ Tap to start", final:"⚡ SPEED ROUND – short clip, fastest wins most! ⚡",
       gtypeLbl:"Game type", gtClassic:"🎵 Classic", gtElim:"❌ Elimination", gtTeams:"🔴🟢 Teams",
       gtClassicInfo:"Everyone plays every song. Most points wins.", gtElimInfo:"Wrong answer = you're out. Last one standing wins!",
       gtTeamsInfo:"Two teams: 🔴 Sor vs 🟢 Kesk. Team points add up!",
@@ -495,6 +607,10 @@
       noSongs:"Hîn tu stran nehatine barkirin",
       libHelp:'Li <b>Stranan zêde bike</b> bitikîne û pelên dengî yên bi navê wek <code>Stranbêj - Stran.mp3</code> hilbijêre. An jî pêşî demoyê biceribîne.',
       libCount:"{n} stran · {m} stranbêj",
+      whoBtn:"👤 Ev kî ye? – pêşbirka efsaneyên kurd", whoTitle:"👤 Ev kî ye?", whoQ:"Ev kî ye?",
+      whoWorth:"Nîşan {n} ji {m} · {p} xal", whoMore:"💡 Nîşaneke din nîşan bide (xalên kêmtir)", whoNoMore:"Nîşanên din tune ne",
+      whoRight:"✅ Rast e! +{p}", whoWrong:"❌ Ne rast e", whoTimeUp:"⏱ Dem qediya!", whoNext:"Yê din ▶", whoResults:"Encam",
+      whoEnd:"{c} ji {n} rast · baştirîn {b}", whoAgain:"Dîsa bilîze", whoBack:"Vegere menûyê", whoPhoto:"Wêne",
       libMore:"Kengê bixwazî dikarî zêdetir lê zêde bikî. Her lîstik heta {r} stranan bi kar tîne.",
       play:"Dest pê bike", add:"Stranan zêde bike", demo:"Demoyê biceribîne (awazên çêkirî)",
       loadedJs:"Stran ji songs.js hatin barkirin",
@@ -505,7 +621,9 @@
       easy:"Hêsan", normal:"Normal", hard:"Dijwar",
       easyInfo:"2 xelek · 14 çirke · klîbek dirêj", normalInfo:"3 xelek · 11 çirke · klîbek 12 çirkeyî ji cihekî tesadufî · xal ×1.5",
       hardInfo:"4 xelek · 8 çirke · klîbek 8 çirkeyî · bersivên xapînok · xal ×2",
-      tagline:"Lîstika partiyê ya muzîka kurdî", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⚡ GERA LEZÊ – klîpa kurt, yê herî bilez herî zêde xal digire! ⚡",
+      tagline:"Lîstikên şahiyê yên kurdî", gSongs:"Navê Stranê!", gSongsD:"Strana kurdî guhdarî bike û bireve ser bersiva rast – bi tenê an bi hevalan re",
+      gWho:"Ev kî ye?", gWhoD:"Bi nîşanan stranbêj an efsaneya kurd bibîne – 15 pirs, 5 deqe",
+      gKonkan:"Konkan", gKonkanD:"Lîstika qertan – di demeke nêzîk de", soon:"NÊZÎK", backGames:"‹ Hemû lîstik", tapStart:"▶ Ji bo destpêkê bitikîne", final:"⚡ GERA LEZÊ – klîpa kurt, yê herî bilez herî zêde xal digire! ⚡",
       gtypeLbl:"Cureyê lîstikê", gtClassic:"🎵 Klasîk", gtElim:"❌ Derxistin", gtTeams:"🔴🟢 Kom",
       gtClassicInfo:"Her kes hemû stranan dilîze. Yê herî zêde xal qezenc dike.", gtElimInfo:"Bersiva şaş = tu derdikevî. Yê dawî yê dimîne qezenc dike!",
       gtTeamsInfo:"Du kom: 🔴 Sor li dijî 🟢 Kesk. Xalên komê tên berhevkirin!",
@@ -552,6 +670,10 @@
       noSongs:"هێشتا هیچ گۆرانییەک بار نەکراوە",
       libHelp:'کرتە لە <b>گۆرانی زیاد بکە</b> بکە و فایلە دەنگییەکان هەڵبژێرە کە ناویان وەک <code dir="ltr">Singer - Song.mp3</code> بێت. یان سەرەتا دیمۆکە تاقی بکەرەوە.',
       libCount:"{n} گۆرانی · {m} گۆرانیبێژ",
+      whoBtn:"👤 ئەمە کێیە؟ – پێشبڕکێی ئەفسانەکانی کورد", whoTitle:"👤 ئەمە کێیە؟", whoQ:"ئەمە کێیە؟",
+      whoWorth:"نیشانەی {n} لە {m} · {p} خاڵ", whoMore:"💡 نیشانەیەکی تر پیشان بدە (خاڵی کەمتر)", whoNoMore:"نیشانەی تر نییە",
+      whoRight:"✅ ڕاستە! +{p}", whoWrong:"❌ هەڵەیە", whoTimeUp:"⏱ کات تەواو بوو!", whoNext:"دواتر ◀", whoResults:"ئەنجام",
+      whoEnd:"{c} لە {n} ڕاست · باشترین {b}", whoAgain:"دووبارە یاری بکە", whoBack:"گەڕانەوە بۆ لیست", whoPhoto:"وێنە",
       libMore:"هەر کاتێک ویستت دەتوانیت زیاتر زیاد بکەیت. هەر یارییەک تا {r} گۆرانی بەکاردەهێنێت.",
       play:"دەست پێبکە", add:"گۆرانی زیاد بکە", demo:"دیمۆ تاقی بکەرەوە (ئاوازی دروستکراو)",
       loadedJs:"گۆرانییەکان لە songs.js بارکران",
@@ -562,7 +684,9 @@
       easy:"ئاسان", normal:"ئاسایی", hard:"قورس",
       easyInfo:"٢ بازنە · ١٤ چرکە · پارچەیەکی درێژ", normalInfo:"٣ بازنە · ١١ چرکە · پارچەیەکی ١٢ چرکەیی لە شوێنێکی هەڕەمەکی · خاڵ ×1.5",
       hardInfo:"٤ بازنە · ٨ چرکە · پارچەیەکی ٨ چرکەیی · وەڵامی فێڵاوی · خاڵ ×2",
-      tagline:"یاری ئاهەنگی مۆسیقای کوردی", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⚡ خولی خێرایی – کلیپی کورت، خێراترین زۆرترین خاڵ! ⚡",
+      tagline:"یارییە ئاهەنگییە کوردییەکان", gSongs:"ناوی گۆرانییەکە!", gSongsD:"گوێ لە گۆرانییەکی کوردی بگرە و ڕابکە بۆ وەڵامی ڕاست – بە تەنیا یان لەگەڵ هاوڕێیان",
+      gWho:"ئەمە کێیە؟", gWhoD:"بە نیشانەکان گۆرانیبێژ یان ئەفسانەی کورد بدۆزەوە – ١٥ پرسیار، ٥ خولەک",
+      gKonkan:"کۆنکان", gKonkanD:"یاریی کاغەز – بەم زووانە", soon:"بەم زووانە", backGames:"› هەموو یارییەکان", tapStart:"▶ بۆ دەستپێکردن کرتە بکە", final:"⚡ خولی خێرایی – کلیپی کورت، خێراترین زۆرترین خاڵ! ⚡",
       gtypeLbl:"جۆری یاری", gtClassic:"🎵 ئاسایی", gtElim:"❌ دەرکردن", gtTeams:"🔴🟢 تیم",
       gtClassicInfo:"هەموو کەس هەموو گۆرانییەکان دەکات. زۆرترین خاڵ دەیباتەوە.", gtElimInfo:"وەڵامی هەڵە = دەردەچیت. دوایین کەس کە دەمێنێتەوە دەیباتەوە!",
       gtTeamsInfo:"دوو تیم: 🔴 سوور دژی 🟢 سەوز. خاڵەکانی تیم کۆ دەکرێنەوە!",
@@ -604,7 +728,7 @@
       shareBtn:"📤 خاڵەکانت هاوبەش بکە", shareText:"من لە ناوی گۆرانییەکە {s} خاڵم هێنا! 🎶 دەتوانیت لێم بدەیت؟", shareSaved:"وێنەکە پاشەکەوت کرا – لە هەر شوێنێک دایبنێ!", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
     }
   };
-  let lang = "ckb";
+  let lang = "en";
   try { const s = localStorage.getItem("wsi-lang"); if (T[s]) lang = s; } catch(_){}
   function t(key, v={}){ return (T[lang][key] ?? T.en[key]).replace(/\{(\w)\}/g, (_,k) => v[k] ?? ""); }
   let lastNote = null;
@@ -2590,7 +2714,10 @@
   function soundBtn(){ $("b-sound").textContent = sfxOn ? "🔊" : "🔇"; }
   $("b-sound").onclick = () => { sfxOn = !sfxOn; try { localStorage.setItem("wsi-sfx", sfxOn ? "on" : "off"); } catch(_){} soundBtn(); if (sfxOn) sfx.click(); };
   soundBtn();
-  $("b-title").onclick = () => { sfxCtx(); sfx.start(); show("s-start"); };
+  $("b-title").onclick = () => { sfxCtx(); sfx.start(); show("s-home"); };
+  $("g-songs").onclick = () => { try { sfx.click(); } catch(_){} show("s-start"); window.scrollTo(0, 0); };
+  $("g-who").onclick = () => { sfxCtx(); whoStart(); };
+  $("b-games").onclick = () => { show("s-home"); window.scrollTo(0, 0); };
 
   function show(id){
     document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id===id));
@@ -2598,7 +2725,7 @@
     if (lc && id === "s-start") $("look-slot-start").appendChild(lc);
     if (lc && id === "s-lobby") $("look-slot-mp").appendChild(lc);
     if (id === "s-game") resize3d();
-    const menu = id === "s-start" || id === "s-lobby" || id === "s-end";
+    const menu = id === "s-home" || id === "s-start" || id === "s-lobby" || id === "s-end";
     $("b-music").classList.toggle("show", menu);
     if (menu) musicStart(); else musicStop();
   }
@@ -3519,6 +3646,101 @@
     $("e-wait").style.display = mp && !host && !mp.tv ? "" : "none";
   }
   $("b-home").onclick = () => { stopAudio(); if (mp) mpLeave(); show("s-start"); };
+  // =====================================================================
+  //  "WHO IS IT?" – a calm solo quiz on its own screen: clues, 4 names, one 5-minute clock
+  // =====================================================================
+  const WHO_Q = 15, WHO_SECONDS = 300, WHO_PTS = [300, 200, 100];
+  let wq = null;
+  const whoPeople = () => window.PEOPLE || [];
+  const whoClues = p => { const c = (p && p.clues) || {}; return c[lang] || c.en || []; };
+  function whoStart(){
+    const all = whoPeople(); if (all.length < 4) return;
+    const qs = shuffle(all.slice()).slice(0, Math.min(WHO_Q, all.length)).map(p => {
+      const same = shuffle(all.filter(x => x.id !== p.id && x.group === p.group)), other = shuffle(all.filter(x => x.id !== p.id && x.group !== p.group));
+      return { p, opts:shuffle([p, ...same.concat(other).slice(0, 3)]) };
+    });
+    wq = { qs, i:0, score:0, right:0, left:WHO_SECONDS, log:[], timer:null, last:performance.now() };
+    $("w-play").style.display = ""; $("w-end").style.display = "none";
+    show("s-who"); window.scrollTo(0, 0);
+    whoQuestion();
+    clearInterval(wq.timer); wq.timer = setInterval(whoTick, 250);
+  }
+  function whoTick(){
+    if (!wq) return;
+    const now = performance.now(), dt = (now - wq.last)/1000; wq.last = now;
+    if (!document.querySelector("#s-who.on")){ clearInterval(wq.timer); return; }
+    if (!wq.answered) wq.left = Math.max(0, wq.left - dt);         // the clock waits while you look at the answer
+    const s = Math.ceil(wq.left), el = $("w-time");
+    el.textContent = `⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2, "0")}`;
+    el.classList.toggle("low", s <= 30);
+    if (wq.left <= 0 && !wq.answered){ whoAnswer(null); }
+  }
+  function whoQuestion(){
+    const q = wq.qs[wq.i];
+    wq.shown = 1; wq.answered = false;
+    $("w-count").textContent = `${wq.i + 1}/${wq.qs.length}`;
+    $("w-score").textContent = `⭐ ${wq.score}`;
+    $("w-bar").style.width = (wq.i / wq.qs.length * 100) + "%";
+    $("w-reveal").innerHTML = "";
+    $("w-opts").innerHTML = "";
+    q.opts.forEach(p => {
+      const b = document.createElement("button"); b.textContent = p.name; b.dataset.id = p.id;
+      b.onclick = () => whoAnswer(p.id); $("w-opts").appendChild(b);
+    });
+    whoClueView();
+  }
+  function whoClueView(){
+    const q = wq.qs[wq.i], clues = whoClues(q.p);
+    $("w-clues").innerHTML = clues.slice(0, wq.shown).map((c, k) => `<div class="w-clue${k < wq.shown - 1 ? " old" : ""}"><b>${k + 1}</b><span>${esc(c)}</span></div>`).join("");
+    $("w-worth").textContent = t("whoWorth", { n:wq.shown, m:clues.length, p:WHO_PTS[wq.shown - 1] || 100 });
+    const more = $("w-more"), can = wq.shown < clues.length && !wq.answered;
+    more.style.display = wq.answered ? "none" : ""; more.disabled = !can; more.textContent = t(can ? "whoMore" : "whoNoMore");
+  }
+  $("w-more").onclick = () => { if (!wq || wq.answered) return; wq.shown++; try { sfx.click(); } catch(_){} whoClueView(); };
+  function whoAnswer(id){
+    if (!wq || wq.answered) return;
+    wq.answered = true;
+    const q = wq.qs[wq.i], ok = id === q.p.id, pts = ok ? (WHO_PTS[wq.shown - 1] || 100) : 0, timeUp = id === null;
+    wq.score += pts; if (ok) wq.right++;
+    wq.log.push({ p:q.p, ok });
+    document.querySelectorAll("#w-opts button").forEach(b => {
+      b.disabled = true;
+      if (b.dataset.id === q.p.id) b.classList.add("right");
+      else if (b.dataset.id === id) b.classList.add("wrong");
+      else b.classList.add("dim");
+    });
+    $("w-more").style.display = "none";
+    $("w-score").textContent = `⭐ ${wq.score}`;
+    try { beep(ok); } catch(_){}
+    const last = timeUp || wq.i + 1 >= wq.qs.length;
+    const pic = q.p.photo ? `<img src="${esc(q.p.photo)}" alt="">` : `<div class="w-noimg">👤</div>`;
+    $("w-reveal").innerHTML = `<div class="w-reveal">${pic}<div class="nm">${esc(q.p.name)}</div>
+      <div class="res">${timeUp ? t("whoTimeUp") : ok ? t("whoRight", { p:pts }) : t("whoWrong")}</div>
+      ${q.p.credit ? `<div class="cr">📷 ${t("whoPhoto")}: ${esc(q.p.credit)}</div>` : ""}
+      <button class="btn primary" id="w-next">${t(last ? "whoResults" : "whoNext")}</button></div>`;
+    // show every clue once it's answered, so you learn something either way
+    wq.shown = whoClues(q.p).length; $("w-clues").innerHTML = whoClues(q.p).map((c, k) => `<div class="w-clue"><b>${k + 1}</b><span>${esc(c)}</span></div>`).join("");
+    $("w-next").onclick = () => { if (last) whoEnd(); else { wq.i++; whoQuestion(); window.scrollTo({ top:0, behavior:"smooth" }); } };
+    setTimeout(() => { const r = $("w-reveal"); if (r && r.scrollIntoView) r.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, 60);
+  }
+  function whoEnd(){
+    clearInterval(wq.timer);
+    $("w-bar").style.width = "100%";
+    let best = 0; try { best = +localStorage.getItem("wsi-who-best") || 0; } catch(_){}
+    if (wq.score > best){ best = wq.score; try { localStorage.setItem("wsi-who-best", best); } catch(_){} }
+    const coins = Math.floor(wq.score / 50); if (coins){ shop.coins += coins; saveShop(); }
+    $("w-final").textContent = wq.score;
+    $("w-endlbl").textContent = t("whoEnd", { c:wq.right, n:wq.log.length, b:best }) + (coins ? "  ·  🪙 +" + coins : "");
+    $("w-list").innerHTML = wq.log.map(x => `<div>${x.p.photo ? `<img src="${esc(x.p.photo)}" alt="">` : `<span class="ph">👤</span>`}<span>${x.ok ? "✅" : "❌"}</span><span>${esc(x.p.name)}</span></div>`).join("");
+    $("w-play").style.display = "none"; $("w-end").style.display = "";
+    window.scrollTo(0, 0);
+    try { sfx.fanfare(); } catch(_){}
+    if (wq.right === wq.log.length && wq.log.length >= 5) setTimeout(confettiShower, 200);
+  }
+  $("w-again").onclick = () => whoStart();
+  $("w-back").onclick = () => { show("s-home"); };
+  $("w-quit").onclick = () => { if (wq) clearInterval(wq.timer); show("s-home"); };
+
   function showLevel(){
     document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("on", b.dataset.level === level));
     $("level-info").textContent = t(level + "Info");
