@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Name That Song</title>
+<title>Name That Song! – Kurdish music party game</title>
+<meta name="description" content="The Kurdish music party game: hear a song, run to the right answer! Play alone or with friends and family.">
+<meta name="theme-color" content="#0f1512">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Name That Song">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Name That Song! – Kurdish music party game">
+<meta property="og:description" content="Hear a Kurdish song and run to the right answer. Play with friends using a room code!">
+<meta property="og:image" content="https://name-that-song-1.onrender.com/preview.jpg">
+<meta property="og:url" content="https://name-that-song-1.onrender.com/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --bg:#0f1512; --card:#18211c; --line:#2a372f; --text:#f3f1e8; --muted:#a9b3ab;
@@ -101,7 +115,10 @@
   #s-game{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,520px);
     padding:0;background:#3fd0e8;overflow:hidden}
   #s-game.on{display:block}
+  /* laptops, tablets on their side and TVs: use the whole screen (up to 16:9) */
+  @media (min-aspect-ratio: 1/1){ #s-game{width:min(100vw, 178vh)} .hud, .bottom{max-width:620px;margin:0 auto} }
   #three{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #s-game::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 58%, rgba(10,14,20,.32) 100%)}
   .hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 0;pointer-events:none;z-index:2}
   .hud-row{display:flex;justify-content:space-between;gap:8px}
   .chip{background:rgba(10,30,45,.55);backdrop-filter:blur(4px);border-radius:999px;padding:6px 12px;font-size:14px;
@@ -141,6 +158,8 @@
     border-radius:8px;padding:1px 4px;white-space:nowrap;line-height:1.2}
   .badge-count{font-size:13px;color:var(--muted);font-weight:600}
   .levels button.on[data-gt]{background:#c8323a;border-color:#c8323a;color:#fff}
+  .confetti-bit{position:fixed;top:-20px;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:40;animation:fall linear forwards}
+  @keyframes fall{to{transform:translate3d(var(--dx),105vh,0) rotate(var(--rot));opacity:.9}}
   .e-team{text-align:center;font-size:20px;font-weight:900;color:var(--sun);margin:4px 0}
   .e-badges{text-align:center;margin:8px 0 2px;font-weight:700;color:var(--sun)}
   .toast{position:fixed;top:-80px;left:50%;transform:translateX(-50%);z-index:50;background:linear-gradient(90deg,#e9b949,#ffe08a);color:#1a1a1a;
@@ -198,22 +217,26 @@
       <p id="lib-info"></p>
     </div>
     <div class="stack">
+      <p class="mini-lbl" data-t="levelLbl"></p>
       <div class="levels" id="levels">
         <button data-level="easy" data-t="easy"></button>
         <button data-level="normal" data-t="normal"></button>
         <button data-level="hard" data-t="hard"></button>
       </div>
       <p class="level-info" id="level-info"></p>
-      <div class="levels modes" id="modes" style="margin-top:8px">
+      <p class="mini-lbl" data-t="modeLbl"></p>
+      <div class="levels modes" id="modes">
         <button data-mode="title" data-t="modeTitle"></button>
         <button data-mode="artist" data-t="modeArtist"></button>
         <button data-mode="mixed" data-t="modeMixed"></button>
       </div>
-      <div class="levels gtypes" id="gtypes" style="margin-top:8px">
+      <p class="mini-lbl" data-t="gtypeLbl"></p>
+      <div class="levels gtypes" id="gtypes">
         <button data-gt="classic" data-t="gtClassic"></button>
         <button data-gt="elim" data-t="gtElim"></button>
       </div>
       <p class="level-info" id="gtype-info"></p>
+      <p class="mini-lbl" data-t="playlist"></p>
       <select class="pl-select" id="playlist" aria-label="Playlist"></select>
       <button class="btn primary" id="b-play" data-t="play" disabled></button>
       <label class="btn owner-only" for="f-songs" data-t="add"></label>
@@ -221,10 +244,6 @@
       <button class="btn ghost owner-only" id="b-demo" data-t="demo"></button>
       <button class="btn" id="b-mp" data-t="mpBtn" style="background:#2c4d7a"></button>
       <p class="credit" id="mp-hint" data-t="mpNeedServer" style="text-align:center"></p>
-      <div class="card" id="badges-card" style="margin-top:14px">
-        <h3><span data-t="badgesTitle"></span> <span id="badge-count" class="badge-count"></span></h3>
-        <div class="badges" id="badges"></div>
-      </div>
       <div id="look-slot-start">
         <div class="card" id="look-card">
           <h3><span data-t="look"></span> <span class="coin-count" id="coin-count"></span></h3>
@@ -239,6 +258,10 @@
           <div class="swatches" id="look-hc" style="margin-top:8px"></div>
           <p class="mini-lbl" data-t="skin"></p><div class="swatches" id="look-s"></div>
         </div>
+      </div>
+      <div class="card" id="badges-card" style="margin-top:14px">
+        <h3><span data-t="badgesTitle"></span> <span id="badge-count" class="badge-count"></span></h3>
+        <div class="badges" id="badges"></div>
       </div>
     </div>
     <div class="status" id="start-status"></div>
@@ -1424,13 +1447,13 @@
   function stoneTexture(light){
     const N = 512, c = document.createElement("canvas"); c.width = c.height = N;
     const g = c.getContext("2d"), R = rng(21);
-    g.fillStyle = light ? "#6e6048" : "#2a2420"; g.fillRect(0,0,N,N);                 // grout
+    g.fillStyle = light ? "#5a4a34" : "#2a2420"; g.fillRect(0,0,N,N);                 // grout
     // irregular flagstones in staggered rows
     for (let y = 0; y < N; y += 46){
       let x = -R()*40;
       while (x < N){
         const w = 40 + R()*50, h = 40 + R()*6, sh = 70 + R()*40;
-        g.fillStyle = light ? `rgb(${sh+80},${sh+62},${sh+34})` : `rgb(${sh+34},${sh+16},${sh-4})`;
+        g.fillStyle = light ? `rgb(${sh+74},${sh+52},${sh+22})` : `rgb(${sh+34},${sh+16},${sh-4})`;
         g.beginPath(); g.roundRect ? g.roundRect(x+3, y+3, w-6, h-6, 8) : g.rect(x+3, y+3, w-6, h-6); g.fill();
         // worn spots
         for (let k=0;k<6;k++){ g.fillStyle = `rgba(0,0,0,${0.05+R()*0.08})`; g.beginPath(); g.arc(x+R()*w, y+R()*h, 2+R()*7, 0, 7); g.fill(); }
@@ -1472,8 +1495,8 @@
     scene.background = new THREE.Color(0x8ec3ea);
     scene.fog = new THREE.Fog(0xa9cbe8, 220, 900);
     S.water.visible = false;
-    S.hemi.color.setHex(0xe6f3ff); S.hemi.groundColor.setHex(0x7d8a52); S.hemi.intensity = 1.0;
-    S.sun.color.setHex(0xfff2dc); S.sun.intensity = 0.95; S.sun.position.set(-25, 40, 18);
+    S.hemi.color.setHex(0xdcecff); S.hemi.groundColor.setHex(0x6b7346); S.hemi.intensity = 0.8;
+    S.sun.color.setHex(0xffe6c2); S.sun.intensity = 1.18; S.sun.position.set(-25, 40, 18);
 
     // clear blue sky
     {
@@ -1503,7 +1526,7 @@
     }
 
     // green valley floor
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshLambertMaterial({ color:0x6f9a48 }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshLambertMaterial({ color:0x4f8c35 }));
     ground.rotation.x = -Math.PI/2; ground.position.y = -1.4; G.add(ground);
 
     // Zagros mountains: hazy blue far away, green-brown closer, snow on the tallest
@@ -1536,8 +1559,8 @@
       const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors:true, flatShading:true }));
       m.position.z = cz; G.add(m);
     };
-    range(-260, 1300, 150, 150, 22, 140, 101, 0.5, 0x5f7f4e, 0x8a8790);    // the big snowy Zagros range
-    range(-150, 800, 70, 110, 10, 26, 102, 9, 0x5a8a3e, 0x6f8650);         // green hills in front of it
+    range(-260, 1300, 150, 150, 22, 140, 101, 0.5, 0x4f7a3f, 0x857f88);    // the big snowy Zagros range
+    range(-150, 800, 70, 110, 10, 26, 102, 9, 0x478a32, 0x5f7f45);         // green hills in front of it
 
     // the village: stone houses stepped up the hillside behind the square (like Hewraman)
     const hR = rng(55);
@@ -1583,7 +1606,7 @@
     }
 
     // sandstone square
-    S.plat.material = [ new THREE.MeshLambertMaterial({ color:0xa58e6c }), new THREE.MeshLambertMaterial({ map:stoneTexture(true) }), new THREE.MeshLambertMaterial({ color:0x8a7558 }) ];
+    S.plat.material = [ new THREE.MeshLambertMaterial({ color:0x9a7d55 }), new THREE.MeshLambertMaterial({ map:stoneTexture(true) }), new THREE.MeshLambertMaterial({ color:0x7d6446 }) ];
     S.plat.scale.set(1.5, 1, 1.5); S.rim.scale.set(1.5, 1, 1.5);
     S.rim.material = new THREE.MeshLambertMaterial({ color:0x7a654a });
 
@@ -2239,17 +2262,21 @@
     c.grp.rotation.y = c.face;
     if (c.frozen) return;
     if (c.happy > 0){
-      // winners dance govend together (the same step as the Newroz dancers): face the crowd, everyone in step
+      // winners celebrate: face the crowd and hop with both arms up, each at their own beat
       c.happy -= dt;
       turnTo(c, 0, dt); c.grp.rotation.y = c.face;
-      const step = Math.sin(now*4);
-      c.legs[0].rotation.x = step*0.45; c.legs[1].rotation.x = -step*0.45;
-      c.knees[0].rotation.x = Math.max(0, step)*0.35; c.knees[1].rotation.x = Math.max(0, -step)*0.35;
-      c.grp.position.y = Math.abs(step)*0.12;
-      c.grp.position.x = Math.sin(now*1.3)*0.3;                     // the line drifts side to side together
+      const ph = (c.x*1.7 + c.z*0.9), t = now*5.2 + ph;
+      const hop = Math.max(0, Math.sin(t));                          // in the air for half the beat, then a short rest on the ground
+      const land = Math.max(0, -Math.sin(t));
+      c.grp.position.x = 0;
+      c.grp.position.y = hop*hop*0.42;
+      c.legs[0].rotation.x = c.legs[1].rotation.x = -hop*0.25;      // legs tuck a little at the top
+      if (c.knees){ c.knees[0].rotation.x = c.knees[1].rotation.x = hop*0.5 + land*0.25; }
       c.arms[0].rotation.x = c.arms[1].rotation.x = 0;
-      c.arms[0].rotation.z = -1.1; c.arms[1].rotation.z = 1.1;      // arms out, hands joined with the next dancer
-      if (c.hanky){ c.arms[1].rotation.z = 2.6 + Math.sin(now*7)*0.3; c.hanky.rotation.z = now*6; }
+      const up = 2.55 + hop*0.25;                                    // arms raised in a V, pumping with each hop
+      c.arms[0].rotation.z = -up; c.arms[1].rotation.z = up;
+      c.head.rotation.x = -hop*0.12;
+      if (c.hanky){ c.hanky.rotation.z = now*6; }
       return;
     }
     c.grp.position.x = 0; c.grp.rotation.z = 0; c.grp.rotation.x = 0; c.head.rotation.z = 0; c.head.rotation.x = 0;
@@ -3243,7 +3270,19 @@
     if (stats.right >= 100) award("right100");
   }
   // at the end of every game
+  // a shower of Kurdistan-coloured confetti on the end screen when you win
+  function confettiShower(){
+    const cols = ["#ed2024", "#ffffff", "#278e43", "#febd11"];
+    for (let i = 0; i < 70; i++){
+      const d = document.createElement("div"); d.className = "confetti-bit";
+      d.style.left = Math.random()*100 + "vw"; d.style.background = cols[i % 4];
+      d.style.setProperty("--dx", (Math.random()*120 - 60) + "px"); d.style.setProperty("--rot", (Math.random()*900 - 450) + "deg");
+      d.style.animationDuration = (2.2 + Math.random()*1.8) + "s"; d.style.animationDelay = (Math.random()*0.8) + "s";
+      document.body.appendChild(d); setTimeout(() => d.remove(), 5200);
+    }
+  }
   function onGameEnd(o){
+    if (o.rank === 1 && o.n > 1) setTimeout(confettiShower, 250);
     stats.games++; saveStats();
     if (o.total && o.correct >= o.total) award("perfect");
     if (o.rank === 1 && o.n > 1){ award("winner"); if (o.level === "hard") award("hard"); }

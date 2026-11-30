@@ -1,0 +1,14 @@
+{
+  "name": "Name That Song! – Kurdish music party game",
+  "short_name": "Name That Song",
+  "description": "Hear a Kurdish song and run to the right answer. Play alone or with friends.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1512",
+  "theme_color": "#0f1512",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
