@@ -129,6 +129,13 @@
   .w-prog i{display:block;height:100%;background:linear-gradient(90deg,#7a5cff,#b59bff);transition:width .4s}
   .w-q{font-size:24px;font-weight:800;margin:0 0 4px}
   .w-sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .w-cats{display:flex;flex-direction:column;gap:10px}
+  .w-cats button{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1e2a33;border:2px solid #2f4252;padding:18px 16px;font-size:18px;text-align:start}
+  .w-cats button:hover{border-color:#7a5cff}
+  .w-cats button small{color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+  .w-cats button.all{background:linear-gradient(135deg,#3b2a7a,#1e2a33);border-color:#7a5cff}
+  .w-photo{display:block;width:min(240px,70vw);aspect-ratio:1;border-radius:22px;object-fit:cover;object-position:50% 22%;border:4px solid #e9b949;margin:4px auto 14px;animation:wIn .35s ease}
+  .w-opts button .yr{display:block;font-size:13px;font-weight:600;opacity:.8;margin-top:3px}
   .w-clues{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
   .w-clue{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.4;animation:wIn .35s ease}
   .w-clue b{flex:none;width:26px;height:26px;border-radius:50%;background:#e9b949;color:#1a1408;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
@@ -475,6 +482,12 @@
 
   <!-- END -->
   <section class="screen" id="s-who">
+    <div id="w-pickbox" style="display:none">
+      <div class="w-top"><button class="w-x" id="w-pquit" aria-label="Back">✕</button><span class="grow"></span></div>
+      <p class="w-q" data-t="whoTitle"></p>
+      <p class="w-sub" data-t="whoPick"></p>
+      <div class="w-cats" id="w-cats"></div>
+    </div>
     <div id="w-play">
       <div class="w-top">
         <button class="w-x" id="w-quit" aria-label="Back">✕</button>
@@ -484,7 +497,7 @@
         <span class="pill" id="w-time">⏱ 5:00</span>
       </div>
       <div class="w-prog"><i id="w-bar" style="width:0"></i></div>
-      <p class="w-q" data-t="whoQ"></p>
+      <p class="w-q" id="w-qtext"></p>
       <p class="w-sub" id="w-worth"></p>
       <div class="w-clues" id="w-clues"></div>
       <button id="w-more"></button>
@@ -572,6 +585,9 @@
       whoWorth:"Clue {n} of {m} · worth {p} points", whoMore:"💡 Show another clue (fewer points)", whoNoMore:"No more clues",
       whoRight:"✅ Right! +{p}", whoWrong:"❌ Not quite", whoTimeUp:"⏱ Time's up!", whoNext:"Next ▶", whoResults:"See results",
       whoEnd:"{c} of {n} right · best {b}", whoAgain:"Play again", whoBack:"Back to menu", whoPhoto:"Photo",
+      whoPick:"Pick a topic", whoN:"{n} people", whoCat_all:"🎲 Mixed – everything", whoCat_music:"🎵 Music", whoCat_words:"✒️ Poets & writers", whoCat_history:"🏛️ History & leaders", whoCat_tales:"📜 Folk tales & film",
+      whoPhotoQ:"Who is in this photo?", whoFirst:"Who was born first?", whoOdd:"Only one of these is {c}. Which one?", whoFlat:"One guess · worth {p} points",
+      whoIs_music:"a singer or musician", whoIs_words:"a poet or writer", whoIs_history:"a leader or figure from history", whoIs_tales:"from a folk tale or a film",
       libMore:"Add more any time. Games use up to {r} random songs.",
       play:"Play", add:"Add songs", demo:"Try the demo (made-up tunes)",
       loadedJs:"Loaded songs from songs.js",
@@ -635,6 +651,9 @@
       whoWorth:"Nîşan {n} ji {m} · {p} xal", whoMore:"💡 Nîşaneke din nîşan bide (xalên kêmtir)", whoNoMore:"Nîşanên din tune ne",
       whoRight:"✅ Rast e! +{p}", whoWrong:"❌ Ne rast e", whoTimeUp:"⏱ Dem qediya!", whoNext:"Yê din ▶", whoResults:"Encam",
       whoEnd:"{c} ji {n} rast · baştirîn {b}", whoAgain:"Dîsa bilîze", whoBack:"Vegere menûyê", whoPhoto:"Wêne",
+      whoPick:"Mijarekê hilbijêre", whoN:"{n} kes", whoCat_all:"🎲 Tevlihev – her tişt", whoCat_music:"🎵 Muzîk", whoCat_words:"✒️ Helbestvan û nivîskar", whoCat_history:"🏛️ Dîrok û serok", whoCat_tales:"📜 Çîrokên gelêrî û fîlm",
+      whoPhotoQ:"Ev wêne yê kê ye?", whoFirst:"Kî berê ji dayik bû?", whoOdd:"Tenê yek ji van {c}. Kîjan?", whoFlat:"Yek texmîn · {p} xal",
+      whoIs_music:"stranbêj an muzîkjen e", whoIs_words:"helbestvan an nivîskar e", whoIs_history:"serok an kesayeteke dîrokî ye", whoIs_tales:"ji çîrokeke gelêrî an fîlmekê ye",
       libMore:"Kengê bixwazî dikarî zêdetir lê zêde bikî. Her lîstik heta {r} stranan bi kar tîne.",
       play:"Dest pê bike", add:"Stranan zêde bike", demo:"Demoyê biceribîne (awazên çêkirî)",
       loadedJs:"Stran ji songs.js hatin barkirin",
@@ -698,6 +717,9 @@
       whoWorth:"نیشانەی {n} لە {m} · {p} خاڵ", whoMore:"💡 نیشانەیەکی تر پیشان بدە (خاڵی کەمتر)", whoNoMore:"نیشانەی تر نییە",
       whoRight:"✅ ڕاستە! +{p}", whoWrong:"❌ هەڵەیە", whoTimeUp:"⏱ کات تەواو بوو!", whoNext:"دواتر ◀", whoResults:"ئەنجام",
       whoEnd:"{c} لە {n} ڕاست · باشترین {b}", whoAgain:"دووبارە یاری بکە", whoBack:"گەڕانەوە بۆ لیست", whoPhoto:"وێنە",
+      whoPick:"بابەتێک هەڵبژێرە", whoN:"{n} کەس", whoCat_all:"🎲 تێکەڵ – هەموو شتێک", whoCat_music:"🎵 مۆسیقا", whoCat_words:"✒️ شاعیر و نووسەر", whoCat_history:"🏛️ مێژوو و سەرکردە", whoCat_tales:"📜 چیرۆکی فۆلکلۆری و فیلم",
+      whoPhotoQ:"ئەم وێنەیە هی کێیە؟", whoFirst:"کێ زووتر لەدایک بووە؟", whoOdd:"تەنها یەکێک لەمانە {c}. کامەیان؟", whoFlat:"یەک هەوڵ · {p} خاڵ",
+      whoIs_music:"گۆرانیبێژ یان مۆسیقاژەنە", whoIs_words:"شاعیر یان نووسەرە", whoIs_history:"سەرکردە یان کەسایەتییەکی مێژووییە", whoIs_tales:"لە چیرۆکێکی فۆلکلۆری یان فیلمێکەوەیە",
       libMore:"هەر کاتێک ویستت دەتوانیت زیاتر زیاد بکەیت. هەر یارییەک تا {r} گۆرانی بەکاردەهێنێت.",
       play:"دەست پێبکە", add:"گۆرانی زیاد بکە", demo:"دیمۆ تاقی بکەرەوە (ئاوازی دروستکراو)",
       loadedJs:"گۆرانییەکان لە songs.js بارکران",
@@ -2869,7 +2891,7 @@
   soundBtn();
   $("b-title").onclick = () => { sfxCtx(); sfx.start(); show("s-home"); };
   $("g-songs").onclick = () => { try { sfx.click(); } catch(_){} show("s-start"); window.scrollTo(0, 0); };
-  $("g-who").onclick = () => { sfxCtx(); whoStart(); };
+  $("g-who").onclick = () => { sfxCtx(); whoPick(); };
   $("b-games").onclick = () => { show("s-home"); window.scrollTo(0, 0); };
 
   function show(id){
@@ -3813,17 +3835,74 @@
   // =====================================================================
   //  "WHO IS IT?" – a calm solo quiz on its own screen: clues, 4 names, one 5-minute clock
   // =====================================================================
-  const WHO_Q = 15, WHO_SECONDS = 300, WHO_PTS = [300, 200, 100];
+  const WHO_Q = 15, WHO_SECONDS = 300, WHO_PTS = [300, 200, 100], WHO_FLAT = 200;
   let wq = null;
   const whoPeople = () => window.PEOPLE || [];
   const whoClues = p => { const c = (p && p.clues) || {}; return c[lang] || c.en || []; };
-  function whoStart(){
-    const all = whoPeople(); if (all.length < 4) return;
-    const qs = shuffle(all.slice()).slice(0, Math.min(WHO_Q, all.length)).map(p => {
-      const same = shuffle(all.filter(x => x.id !== p.id && x.group === p.group)), other = shuffle(all.filter(x => x.id !== p.id && x.group !== p.group));
-      return { p, opts:shuffle([p, ...same.concat(other).slice(0, 3)]) };
+  const WHO_CATS = ["music", "words", "history", "tales"];
+  // topic picker shown before each game
+  function whoPick(){
+    const all = whoPeople();
+    $("w-cats").innerHTML = ["all"].concat(WHO_CATS).map(c => {
+      const n = c === "all" ? all.length : all.filter(p => p.cat === c).length;
+      return `<button data-c="${c}" class="${c === "all" ? "all" : ""}"><span>${esc(t("whoCat_" + c))}</span><small>${esc(t("whoN", { n }))}</small></button>`;
+    }).join("");
+    $("w-cats").querySelectorAll("button").forEach(b => b.onclick = () => { try { sfx.click(); } catch(_){} whoStart(b.dataset.c); });
+    $("w-pickbox").style.display = ""; $("w-play").style.display = "none"; $("w-end").style.display = "none";
+    if (wq) clearInterval(wq.timer);
+    show("s-who"); window.scrollTo(0, 0);
+  }
+  $("w-pquit").onclick = () => show("s-home");
+  // other kinds of question, mixed in between the clue questions
+  // each game: about 1 in 3 questions is a special one, at most 2 of each kind
+  function whoMakeQ(p, all, pool, used){
+    const r = Math.random(), kind = r < 0.12 ? "photo" : r < 0.24 ? "first" : r < 0.36 ? "odd" : null;
+    if (!kind || (used[kind] || 0) >= 2) return null;
+    const q = whoMakeKind(kind, p, all, pool);
+    if (q) used[kind] = (used[kind] || 0) + 1;
+    return q;
+  }
+  function whoMakeKind(kind, p, all, pool){
+    if (kind === "photo") return p.photo ? { kind:"photo", p, opts:null } : null;
+    if (kind === "first" && p.y){
+      // "who was born first?" – p is the oldest; the others are at least 10 years younger and 10 years apart
+      const others = [];
+      for (const o of shuffle((pool.filter(x => x.y).length >= 8 ? pool : all).filter(x => x.y && x.id !== p.id))){
+        if (o.y >= p.y + 10 && others.every(k => Math.abs(k.y - o.y) >= 10)) others.push(o);
+        if (others.length === 3) break;
+      }
+      if (others.length === 3) return { kind:"first", p, opts:shuffle([p, ...others]) };
+    }
+    if (kind === "odd"){
+      // "only one of these is a singer…" – p is the one; the other three come from one other topic
+      const cats = shuffle(WHO_CATS.filter(c => c !== p.cat && all.filter(x => x.cat === c).length >= 3));
+      if (cats.length) return { kind:"odd", p, opts:shuffle([p, ...shuffle(all.filter(x => x.cat === cats[0])).slice(0, 3)]) };
+    }
+    return null;
+  }
+  function whoStart(cat){
+    if (cat === undefined) return whoPick();
+    const everyone = whoPeople(), all = cat && cat !== "all" ? everyone.filter(p => p.cat === cat) : everyone;
+    if (all.length < 4) return;
+    $("w-pickbox").style.display = "none";
+    // people you haven't had yet come first; once everyone has been asked, the list starts over
+    let seen = []; try { seen = JSON.parse(localStorage.getItem("wsi-who-seen") || "[]"); } catch(_){}
+    let fresh = shuffle(all.filter(p => !seen.includes(p.id)));
+    if (fresh.length < WHO_Q){                 // top up from the people asked longest ago, never from the last game
+      const ids = new Set(fresh.map(p => p.id)), recent = new Set(seen.slice(-WHO_Q)), rest = all.filter(p => !ids.has(p.id));
+      fresh = fresh.concat(shuffle(rest.filter(p => !recent.has(p.id))), shuffle(rest.filter(p => recent.has(p.id))));
+      const inTopic = new Set(all.map(p => p.id)); seen = seen.filter(id => !inTopic.has(id));   // start this topic over, keep the others
+    }
+    const pick = fresh.slice(0, Math.min(WHO_Q, all.length));
+    seen = seen.concat(pick.map(p => p.id)); try { localStorage.setItem("wsi-who-seen", JSON.stringify(seen)); } catch(_){}
+    const used = {};
+    const qs = pick.map((p, k) => {
+      const special = k > 0 && whoMakeQ(p, everyone, all, used);     // the first question is always a clue question
+      if (special){ if (!special.opts){ const sm = shuffle(all.filter(x => x.id !== p.id && x.cat === p.cat)), ot = shuffle(everyone.filter(x => x.id !== p.id && x.cat !== p.cat)); special.opts = shuffle([p, ...sm.concat(ot).slice(0, 3)]); } return special; }
+      const same = shuffle(all.filter(x => x.id !== p.id && x.cat === p.cat)), other = shuffle(everyone.filter(x => x.id !== p.id && x.cat !== p.cat));
+      return { kind:"clues", p, opts:shuffle([p, ...same.concat(other).slice(0, 3)]) };
     });
-    wq = { qs, i:0, score:0, right:0, left:WHO_SECONDS, log:[], timer:null, last:performance.now() };
+    wq = { cat, qs, i:0, score:0, right:0, left:WHO_SECONDS, log:[], timer:null, last:performance.now() };
     $("w-play").style.display = ""; $("w-end").style.display = "none";
     show("s-who"); window.scrollTo(0, 0);
     whoQuestion();
@@ -3847,6 +3926,7 @@
     $("w-bar").style.width = (wq.i / wq.qs.length * 100) + "%";
     $("w-reveal").innerHTML = "";
     $("w-opts").innerHTML = "";
+    $("w-qtext").textContent = q.kind === "photo" ? t("whoPhotoQ") : q.kind === "first" ? t("whoFirst") : q.kind === "odd" ? t("whoOdd", { c:t("whoIs_" + q.p.cat) }) : t("whoQ");
     q.opts.forEach(p => {
       const b = document.createElement("button"); b.textContent = p.name; b.dataset.id = p.id;
       b.onclick = () => whoAnswer(p.id); $("w-opts").appendChild(b);
@@ -3855,6 +3935,12 @@
   }
   function whoClueView(){
     const q = wq.qs[wq.i], clues = whoClues(q.p);
+    if (q.kind !== "clues"){
+      $("w-clues").innerHTML = q.kind === "photo" ? `<img class="w-photo" src="${esc(q.p.photo)}" alt="">` : "";
+      $("w-worth").textContent = t("whoFlat", { p:WHO_FLAT });
+      $("w-more").style.display = "none";
+      return;
+    }
     $("w-clues").innerHTML = clues.slice(0, wq.shown).map((c, k) => `<div class="w-clue${k < wq.shown - 1 ? " old" : ""}"><b>${k + 1}</b><span>${esc(c)}</span></div>`).join("");
     $("w-worth").textContent = t("whoWorth", { n:wq.shown, m:clues.length, p:WHO_PTS[wq.shown - 1] || 100 });
     const more = $("w-more"), can = wq.shown < clues.length && !wq.answered;
@@ -3864,11 +3950,14 @@
   function whoAnswer(id){
     if (!wq || wq.answered) return;
     wq.answered = true;
-    const q = wq.qs[wq.i], ok = id === q.p.id, pts = ok ? (WHO_PTS[wq.shown - 1] || 100) : 0, timeUp = id === null;
+    const q = wq.qs[wq.i], ok = id === q.p.id, pts = !ok ? 0 : q.kind === "clues" ? (WHO_PTS[wq.shown - 1] || 100) : WHO_FLAT, timeUp = id === null;
     wq.score += pts; if (ok) wq.right++;
     wq.log.push({ p:q.p, ok });
     document.querySelectorAll("#w-opts button").forEach(b => {
       b.disabled = true;
+      const o = q.opts.find(x => x.id === b.dataset.id);
+      if (q.kind === "first" && o && o.y){ const y = document.createElement("span"); y.className = "yr"; y.textContent = "★ " + o.y; b.appendChild(y); }
+      if (q.kind === "odd" && o){ const y = document.createElement("span"); y.className = "yr"; y.textContent = t("whoCat_" + o.cat); b.appendChild(y); }
       if (b.dataset.id === q.p.id) b.classList.add("right");
       else if (b.dataset.id === id) b.classList.add("wrong");
       else b.classList.add("dim");
@@ -3901,7 +3990,7 @@
     try { sfx.fanfare(); } catch(_){}
     if (wq.right === wq.log.length && wq.log.length >= 5) setTimeout(confettiShower, 200);
   }
-  $("w-again").onclick = () => whoStart();
+  $("w-again").onclick = () => whoStart(wq && wq.cat || "all");
   $("w-back").onclick = () => { show("s-home"); };
   $("w-quit").onclick = () => { if (wq) clearInterval(wq.timer); show("s-home"); };
 
