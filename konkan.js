@@ -895,7 +895,11 @@
   .kk-duel #kk-game .kk-felt{padding-left:12px;padding-right:12px}
   /* phone held sideways: table on the left, buttons on the right, one long row of cards along the bottom (like the big card apps) */
   @media (orientation:landscape) and (max-height:620px){
-    #kk-game{display:grid !important;grid-template-columns:96px minmax(0,1fr) 150px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "left felt right" "hand hand hand";gap:4px 6px;padding:4px 6px 0;overflow:hidden}
+    /* the start button stays in view at the bottom of the start screen (sideways phones are short) */
+    #kk-start{position:sticky;bottom:8px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+    /* only while the table is actually showing – it must never cover the start screen */
+    #kk-game:not([style*="none"]){display:grid !important}
+    #kk-game{grid-template-columns:96px minmax(0,1fr) 150px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "left felt right" "hand hand hand";gap:4px 6px;padding:4px 6px 0;overflow:hidden}
     #kk-game>*{max-width:none}
     #kk-game .kk-top{grid-area:top}
     #kk-game .kk-felt{grid-area:felt;padding:54px 60px 6px;border-width:4px;border-radius:22px;min-height:0;overflow:hidden}
