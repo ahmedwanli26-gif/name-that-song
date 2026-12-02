@@ -10,7 +10,7 @@
     en:{ title:"Konkan", rounds:"Rounds", start:"Deal the cards", how:"How to play", back:"‹ All games",
       howText:"Make <b>sets</b> (3–4 cards of the same number, different suits) and <b>runs</b> (3+ cards in a row, same suit). Jokers can be any card.<br>On your turn: <b>draw</b> a card (from the pile or the top of the discards), lay down melds, then <b>discard</b> one card.<br>Your <b>first lay-down must be worth 51 points</b> or more. After that you can add cards to any meld on the table.<br>Empty your hand to win the round. Everyone else scores the cards left in their hand – or 100 if they never opened. <b>Lowest total wins.</b>",
       you:"You", yourTurn:"Your turn – draw a card", yourPlay:"Lay down melds, add to the table, then discard one card", waitTurn:"{n} is playing…",
-      draw:"Pile", discardPile:"Discards", lay:"Lay down", discard:"Discard", sort:"Sort", undo:"Put back", konkanBtn:"Konkan!", throwBtn:"Throw", canKonkan:"You can finish – press Konkan!", tipDbl:"Tip: double-tap a card to throw it", sortedBy:"Sorted: {s}", sGroups:"sets & runs", sSuit:"suit", sRank:"number", open:"Open ({p})", cancel:"Cancel",
+      draw:"Pile", discardPile:"Discards", lay:"Lay down", discard:"Discard", sort:"Sort", undo:"Put back", konkanBtn:"Konkan!", throwBtn:"Throw", layAll:"Lay down · {p}", meldBtn:"Drop a meld", tipGroup:"Tap a coloured card to pick its whole set – or press Lay down to put them all on the table", canKonkan:"You can finish – press Konkan!", tipDbl:"Tip: double-tap a card to throw it", sortedBy:"Sorted: {s}", sGroups:"sets & runs", sSuit:"suit", sRank:"number", open:"Open ({p})", cancel:"Cancel",
       needOpen:"Your first lay-down must be 51+ points (now {p})", notMeld:"Those cards don't make a set or a run", pickOne:"Pick one card to discard",
       mustUse:"You took that card from the discards – use it in a meld first", opened:"opened", cards:"{n} cards", tapMeld:"Tap a meld on the table to add the selected card(s)",
       cantAdd:"That doesn't fit that meld", roundWin:"{n} wins the round!", youWinRound:"You win the round! 🎉", nextRound:"Next round", score:"Score",
@@ -21,7 +21,7 @@
       r_classicNote:"2 jokers (15 in hand). The winner scores −30. Take from the discards = lay a set or run that turn. Lay your whole hand at once = ✋ Hand: everyone's points ×2. In the last round, a 10-card run + 4-card set (or 11 + 3) laid at once = 🃏 Konkan – you win the whole game!",
       mustLay:"You took from the discards – lay down a set or run this turn", kHand:"✋ Hand! Everyone's points are doubled", kConcan:"🃏 KONKAN! {n} wins the whole game!", kConcanMe:"🃏 KONKAN! You win the whole game!", kConcanEarly:"🃏 Konkan! Counts as a Hand – points doubled", stockEmpty:"The pile ran out – the discards were shuffled back in", round:"Round {r}/{n}", coins:"🪙 +{n} coins",
       took:"{n} took the {c}", laid:"{n} laid down {k} meld(s)", opensWith:"{n} opened with {p} points", went:"{n} went out!",
-      modeLbl:"How to play", solo:"👤 Every player alone", team:"🤝 Partners (2 vs 2)", teamNote:"You play with the player opposite you. When one of you goes out, you both score 0.",
+      modeLbl:"How to play", duel:"⚔️ 1 vs 1", duelNote:"Just you and one other player – quick games, your turn comes round fast.", sumLbl:"Sum", dropHere:"Drop here", radio:"Radio", solo:"👤 4 players, each alone", team:"🤝 Partners (2 vs 2)", teamNote:"You play with the player opposite you. When one of you goes out, you both score 0.",
       online:"🌐 Play online", vsBots:"🤖 Play against bots", quick:"⚡ Quick play", create:"➕ New table", joinBtn:"Join", codePh:"Code", namePh:"Your name",
       needName:"Type your name first", noroom:"No table with that code", full:"That table is full", lobby:"Table {c}", share:"Send this code to your friends: {c}",
       emptySeat:"empty – a bot will sit here", startNow:"Start the game", waitHost:"Waiting for the host to start…", startsIn:"Starts in {n}s – bots fill empty seats",
@@ -31,7 +31,7 @@
     kmr:{ title:"Konkan", rounds:"Ger", start:"Qertan belav bike", how:"Çawa tê lîstin", back:"‹ Hemû lîstik",
       howText:"<b>Kom</b> (3–4 qertên heman hejmarê, rengên cuda) û <b>rêz</b> (3+ qertên li pey hev, heman reng) çêke. Joker dikare her qert be.<br>Di dora xwe de: qertekê <b>bikişîne</b> (ji desteyê an ya herî jor a qertên avêtî), kom û rêzan deyne, paşê qertekê <b>bavêje</b>.<br><b>Danîna te ya yekem divê herî kêm 51 xal be.</b> Paşê tu dikarî qertan li her kom û rêzê li ser maseyê zêde bikî.<br>Destê xwe vala bike û gerê bibe. Yên din xalên qertên di destê xwe de dinivîsin – an 100 heke venekiribin. <b>Kêmtirîn kom qezenc dike.</b>",
       you:"Tu", yourTurn:"Dora te ye – qertekê bikişîne", yourPlay:"Kom û rêzan deyne, li maseyê zêde bike, paşê qertekê bavêje", waitTurn:"{n} dilîze…",
-      draw:"Deste", discardPile:"Avêtî", lay:"Deyne", discard:"Bavêje", sort:"Rêz bike", undo:"Vegerîne", konkanBtn:"Konkan!", throwBtn:"Bavêje", canKonkan:"Tu dikarî biqedînî – Konkan! bitikîne", tipDbl:"Şîret: du caran li kartekê bixe da ku bavêjî", sortedBy:"Rêz: {s}", sGroups:"kom û rêzik", sSuit:"cure", sRank:"hejmar", open:"Veke ({p})", cancel:"Betal",
+      draw:"Deste", discardPile:"Avêtî", lay:"Deyne", discard:"Bavêje", sort:"Rêz bike", undo:"Vegerîne", konkanBtn:"Konkan!", throwBtn:"Bavêje", layAll:"Deyne · {p}", meldBtn:"Komê deyne", tipGroup:"Li qerteke rengîn bixe da ku hemû koma wê bê hilbijartin – an Deyne bixe da ku hemûyan deynî", canKonkan:"Tu dikarî biqedînî – Konkan! bitikîne", tipDbl:"Şîret: du caran li kartekê bixe da ku bavêjî", sortedBy:"Rêz: {s}", sGroups:"kom û rêzik", sSuit:"cure", sRank:"hejmar", open:"Veke ({p})", cancel:"Betal",
       needOpen:"Danîna yekem divê 51+ xal be (niha {p})", notMeld:"Ev qert ne kom in ne jî rêz", pickOne:"Qertekê ji bo avêtinê hilbijêre",
       mustUse:"Te ev qert ji avêtiyan girt – pêşî wê di komekê de bikar bîne", opened:"vekir", cards:"{n} qert", tapMeld:"Li komeke li ser maseyê bitikîne da ku qertên hilbijartî lê zêde bikî",
       cantAdd:"Ev li wê komê nayê", roundWin:"{n} ger qezenc kir!", youWinRound:"Te ger qezenc kir! 🎉", nextRound:"Gera din", score:"Xal",
@@ -42,7 +42,7 @@
       r_classicNote:"2 joker (15 di dest de). Yê ku biqedîne −30 digire. Ji avêtiyan girtin = di wê dorê de kom an rêzekê deyne. Hemû destê xwe bi carekê deyne = ✋ Dest: xalên her kesî ×2. Di gera dawî de rêzeke 10 qertî + komeke 4 qertî (an 11 + 3) bi carekê = 🃏 Konkan – tu tevahiya lîstikê qezenc dikî!",
       mustLay:"Te ji avêtiyan girt – di vê dorê de kom an rêzekê deyne", kHand:"✋ Dest! Xalên her kesî du qat in", kConcan:"🃏 KONKAN! {n} tevahiya lîstikê qezenc dike!", kConcanMe:"🃏 KONKAN! Tu tevahiya lîstikê qezenc dikî!", kConcanEarly:"🃏 Konkan! Wek Dest tê hesibandin – xal du qat", stockEmpty:"Deste qediya – qertên avêtî dîsa hatin tevlihevkirin", round:"Ger {r}/{n}", coins:"🪙 +{n} pere",
       took:"{n} {c} girt", laid:"{n} {k} kom danî", opensWith:"{n} bi {p} xalan vekir", went:"{n} destê xwe vala kir!",
-      modeLbl:"Çawa bilîzî", solo:"👤 Her kes bi tenê", team:"🤝 Hevpar (2 li hember 2)", teamNote:"Tu bi lîstikvanê hemberî xwe re dilîzî. Dema yek ji we destê xwe vala bike, her du jî 0 xal digirin.",
+      modeLbl:"Çawa bilîzî", duel:"⚔️ 1 li hember 1", duelNote:"Tenê tu û lîstikvanekî din – lîstikên bilez, dora te zû tê.", sumLbl:"Giştî", dropHere:"Li vir berde", radio:"Radyo", solo:"👤 4 lîstikvan, her yek bi tenê", team:"🤝 Hevpar (2 li hember 2)", teamNote:"Tu bi lîstikvanê hemberî xwe re dilîzî. Dema yek ji we destê xwe vala bike, her du jî 0 xal digirin.",
       online:"🌐 Serhêl bilîze", vsBots:"🤖 Li dijî botan", quick:"⚡ Lîstika bilez", create:"➕ Maseya nû", joinBtn:"Tevlî bibe", codePh:"Kod", namePh:"Navê te",
       needName:"Pêşî navê xwe binivîse", noroom:"Maseyek bi vî kodî tune", full:"Ew mase tije ye", lobby:"Mase {c}", share:"Vî kodî ji hevalên xwe re bişîne: {c}",
       emptySeat:"vala – bot dê li vir rûne", startNow:"Lîstikê dest pê bike", waitHost:"Li benda xwediyê maseyê…", startsIn:"Di {n} çirkeyan de dest pê dike – bot cihên vala tijî dikin",
@@ -52,7 +52,7 @@
     ckb:{ title:"کۆنکان", rounds:"گەڕ", start:"کاغەزەکان دابەش بکە", how:"چۆن یاری دەکرێت", back:"› هەموو یارییەکان",
       howText:"<b>کۆمەڵ</b> (٣–٤ کاغەزی هەمان ژمارە، جۆری جیاواز) و <b>زنجیرە</b> (٣+ کاغەزی بەدوای یەکدا، هەمان جۆر) دروست بکە. جۆکەر دەتوانێت هەر کاغەزێک بێت.<br>لە نۆرەی خۆتدا: کاغەزێک <b>هەڵبگرە</b> (لە دەستە یان سەرەوەی فڕێدراوەکان)، کۆمەڵ و زنجیرە دابنێ، پاشان کاغەزێک <b>فڕێ بدە</b>.<br><b>یەکەم دانانت دەبێت لانیکەم ٥١ خاڵ بێت.</b> دواتر دەتوانیت کاغەز بخەیتە سەر هەر کۆمەڵێکی سەر مێز.<br>دەستت بەتاڵ بکە و گەڕەکە بیبەرەوە. ئەوانی تر خاڵی کاغەزەکانی دەستیان دەنووسن – یان ١٠٠ ئەگەر نەیانکردبێتەوە. <b>کەمترین کۆ دەیباتەوە.</b>",
       you:"تۆ", yourTurn:"نۆرەی تۆیە – کاغەزێک هەڵبگرە", yourPlay:"کۆمەڵ دابنێ، بخەرە سەر مێز، پاشان کاغەزێک فڕێ بدە", waitTurn:"{n} یاری دەکات…",
-      draw:"دەستە", discardPile:"فڕێدراو", lay:"دابنێ", discard:"فڕێی بدە", sort:"ڕێکی بخە", undo:"بیگەڕێنەوە", konkanBtn:"کۆنکان!", throwBtn:"فڕێی بدە", canKonkan:"دەتوانیت تەواوی بکەیت – کۆنکان! دابگرە", tipDbl:"ئامۆژگاری: دوو جار لە کارتێک بدە بۆ فڕێدانی", sortedBy:"ڕیزکردن: {s}", sGroups:"کۆمەڵ و زنجیرە", sSuit:"جۆر", sRank:"ژمارە", open:"بیکەرەوە ({p})", cancel:"پاشگەزبوونەوە",
+      draw:"دەستە", discardPile:"فڕێدراو", lay:"دابنێ", discard:"فڕێی بدە", sort:"ڕێکی بخە", undo:"بیگەڕێنەوە", konkanBtn:"کۆنکان!", layAll:"دابنێ · {p}", meldBtn:"کۆمەڵ دابنێ", tipGroup:"لە کاغەزێکی ڕەنگاوڕەنگ بدە بۆ هەڵبژاردنی هەموو کۆمەڵەکەی – یان دابنێ دابگرە بۆ دانانی هەموویان", throwBtn:"فڕێی بدە", canKonkan:"دەتوانیت تەواوی بکەیت – کۆنکان! دابگرە", tipDbl:"ئامۆژگاری: دوو جار لە کارتێک بدە بۆ فڕێدانی", sortedBy:"ڕیزکردن: {s}", sGroups:"کۆمەڵ و زنجیرە", sSuit:"جۆر", sRank:"ژمارە", open:"بیکەرەوە ({p})", cancel:"پاشگەزبوونەوە",
       needOpen:"یەکەم دانان دەبێت ٥١+ خاڵ بێت (ئێستا {p})", notMeld:"ئەم کاغەزانە نە کۆمەڵن نە زنجیرە", pickOne:"یەک کاغەز بۆ فڕێدان هەڵبژێرە",
       mustUse:"ئەم کاغەزەت لە فڕێدراوەکان هەڵگرت – سەرەتا لە کۆمەڵێکدا بەکاری بهێنە", opened:"کردیەوە", cards:"{n} کاغەز", tapMeld:"کرتە لە کۆمەڵێکی سەر مێز بکە بۆ زیادکردنی کاغەزە هەڵبژێردراوەکان",
       cantAdd:"ئەمە لەگەڵ ئەو کۆمەڵە ناگونجێت", roundWin:"{n} گەڕەکەی بردەوە!", youWinRound:"تۆ گەڕەکەت بردەوە! 🎉", nextRound:"گەڕی دواتر", score:"خاڵ",
@@ -63,7 +63,7 @@
       r_classicNote:"٢ جۆکەر (١٥ لە دەستدا). براوە −٣٠ وەردەگرێت. هەڵگرتن لە فڕێدراوەکان = لەو نۆرەیەدا کۆمەڵ یان زنجیرەیەک دابنێ. هەموو دەستت بە یەکجار دابنێ = ✋ دەست: خاڵی هەمووان ×٢. لە دوایین گەڕدا زنجیرەیەکی ١٠ کاغەزی + کۆمەڵێکی ٤ کاغەزی (یان ١١ + ٣) بە یەکجار = 🃏 کۆنکان – هەموو یارییەکە دەبەیتەوە!",
       mustLay:"لە فڕێدراوەکان هەڵتگرت – لەم نۆرەیەدا کۆمەڵ یان زنجیرەیەک دابنێ", kHand:"✋ دەست! خاڵی هەمووان دوو هێندە دەبێت", kConcan:"🃏 کۆنکان! {n} هەموو یارییەکە دەباتەوە!", kConcanMe:"🃏 کۆنکان! تۆ هەموو یارییەکە دەبەیتەوە!", kConcanEarly:"🃏 کۆنکان! وەک دەست حیساب دەکرێت – خاڵ دوو هێندە", stockEmpty:"دەستە تەواو بوو – فڕێدراوەکان دووبارە تێکەڵ کران", round:"گەڕ {r}/{n}", coins:"🪙 +{n} پارە",
       took:"{n} {c}ی هەڵگرت", laid:"{n} {k} کۆمەڵی دانا", opensWith:"{n} بە {p} خاڵ کردیەوە", went:"{n} دەستی بەتاڵ کرد!",
-      modeLbl:"چۆن یاری بکەیت", solo:"👤 هەر کەس بە تەنیا", team:"🤝 هاوبەش (٢ بەرامبەر ٢)", teamNote:"تۆ لەگەڵ یاریزانی بەرامبەرت یاری دەکەیت. کاتێک یەکێکتان دەستی بەتاڵ کرد، هەردووکتان ٠ خاڵ وەردەگرن.",
+      modeLbl:"چۆن یاری بکەیت", duel:"⚔️ ١ بەرامبەر ١", duelNote:"تەنها تۆ و یاریزانێکی تر – یاریی خێرا، نۆرەت زوو دێتەوە.", sumLbl:"کۆ", dropHere:"لێرە دایبنێ", radio:"ڕادیۆ", solo:"👤 ٤ یاریزان، هەر یەک بە تەنیا", team:"🤝 هاوبەش (٢ بەرامبەر ٢)", teamNote:"تۆ لەگەڵ یاریزانی بەرامبەرت یاری دەکەیت. کاتێک یەکێکتان دەستی بەتاڵ کرد، هەردووکتان ٠ خاڵ وەردەگرن.",
       online:"🌐 یاریی ئۆنلاین", vsBots:"🤖 دژی بۆتەکان", quick:"⚡ یاریی خێرا", create:"➕ مێزی نوێ", joinBtn:"بەشداربە", codePh:"کۆد", namePh:"ناوت",
       needName:"سەرەتا ناوت بنووسە", noroom:"مێزێک بەم کۆدە نییە", full:"ئەو مێزە پڕە", lobby:"مێز {c}", share:"ئەم کۆدە بۆ هاوڕێکانت بنێرە: {c}",
       emptySeat:"بەتاڵ – بۆتێک لێرە دادەنیشێت", startNow:"یارییەکە دەست پێبکە", waitHost:"چاوەڕێی خاوەنی مێز…", startsIn:"لە {n} چرکەدا دەست پێدەکات – بۆتەکان شوێنە بەتاڵەکان پڕ دەکەنەوە",
@@ -81,19 +81,19 @@
 
   // ---------------- game state ----------------
   const BOTS = ["Zana", "Narin", "Kawa", "Roj", "Dilan", "Ronya", "Ari", "Berfîn"];
-  let G = null, nRounds = 3, kkMode = "solo", kkRules = "ours";
+  let G = null, nRounds = 3, kkMode = "duel", kkRules = "ours";
   try { kkRules = localStorage.getItem("wsi-konkan-rules") === "classic" ? "classic" : "ours"; } catch(_){}
   const RS = () => KR.rulesOf(G && G.rulesName);
   const classic = () => !!(G && G.rulesName === "classic");
   const freshTurn = () => { G.tl = { openedNow:false, added:false, melds:[] }; };
   const ON = { id:null, code:null, es:null, v:null, order:[], skew:0, awarded:false, sortBy:"groups", botLooks:{} };   // online table state
-  try { nRounds = +localStorage.getItem("wsi-konkan-rounds") || 3; kkMode = localStorage.getItem("wsi-konkan-mode") === "team" ? "team" : "solo"; } catch(_){}
+  try { nRounds = +localStorage.getItem("wsi-konkan-rounds") || 3; const m = localStorage.getItem("wsi-konkan-mode"); kkMode = ["duel", "solo", "team"].includes(m) ? m : "duel"; } catch(_){}
   const teamOf = i => i % 2;                 // partners sit opposite: you + top, right + left
   function newGame(){
-    const names = D.shuffle(BOTS.slice()).slice(0, 3);
+    const NP = kkMode === "duel" ? 2 : 4, names = D.shuffle(BOTS.slice()).slice(0, NP - 1);
     G = { players:[{ name:tt("you"), me:true, look:D.myLook(), key:"me:" + JSON.stringify(D.myLookRaw()) }, ...names.map(n => ({ name:n, look:D.randomLook(), key:"bot:" + n + Math.random() }))]
             .map(p => Object.assign(p, { total:0, hand:[], opened:false, lvl:p.me ? (D.level ? D.level() : 1) : (D.botLevel ? D.botLevel(p.name) : 5) })),
-          round:0, rounds:nRounds, teams:kkMode === "team", rulesName:kkRules, dealer:Math.floor(Math.random()*4), melds:[], stock:[], pile:[], turn:0, phase:"draw", sel:new Set(), pending:[], mustUse:null, sortBy:"groups", log:"", busy:false, over:false };
+          round:0, rounds:nRounds, teams:kkMode === "team", rulesName:kkRules, dealer:Math.floor(Math.random()*NP), melds:[], stock:[], pile:[], turn:0, phase:"draw", sel:new Set(), pending:[], mustUse:null, sortBy:"groups", log:"", busy:false, over:false };
     newRound();
   }
   function newRound(){
@@ -101,7 +101,7 @@
     const deck = newDeck(); G.stock = deck; G.pile = [];
     G.players.forEach(p => { p.hand = []; p.opened = false; });
     for (let k = 0; k < 14; k++) G.players.forEach(p => p.hand.push(G.stock.pop()));
-    G.dealer = (G.dealer + 1) % 4; G.turn = G.dealer;
+    G.dealer = (G.dealer + 1) % G.players.length; G.turn = G.dealer;
     G.players[G.turn].hand.push(G.stock.pop());          // the first player starts with 15 and only discards
     G.phase = "play"; G.firstTurn = true; G.turnStart = performance.now(); freshTurn();
     sortHand(G.players[0]);
@@ -131,6 +131,26 @@
     const bm = bestMelds(hand, true), used = new Set(bm.melds.flat().map(c => c.id)), left = hand.filter(c => !used.has(c.id));
     if (left.length !== 1 || (G.mustUse && !used.has(G.mustUse.id)) || (!me().opened && bm.value < 51)) return null;
     return { melds:bm.melds, last:left[0] };
+  }
+  // the sets and runs the coloured tags show, as you could lay them right now
+  function groupOf(id){ const g = handGroups(me().hand).find(m => m.some(c => c.id === id)); return g && analyse(g) ? g : null; }
+  function layAllPlan(){
+    if (!G || G.turn !== 0 || G.phase !== "play" || G.roundOver) return null;
+    const groups = handGroups(me().hand).filter(g => analyse(g));
+    if (!groups.length) return null;
+    const value = groups.reduce((t, g) => t + analyse(g).value, 0), pv = G.pending.reduce((t, m) => t + m.value, 0);
+    if (!me().opened && value + pv < 51) return { groups, value, short:true };
+    return { groups, value };
+  }
+  async function layAll(){
+    const plan = layAllPlan(); if (!plan || plan.short) return;
+    if (G.online){
+      for (const g of plan.groups) await send({ a:"lay", cards:g.map(c => c.id) });
+      if (!ON.v || !ON.v.players[ON.v.me].opened) await send({ a:"open" });
+      G.sel.clear(); return;
+    }
+    for (const g of plan.groups){ G.sel = new Set(g.map(c => c.id)); onLay(); if (!G || G.roundOver) return; }
+    if (G && !G.roundOver && !me().opened && G.pending.length) onOpen();
   }
   async function doKonkan(){
     const plan = finishPlan(); if (!plan) return;
@@ -177,11 +197,13 @@
   function onLay(){
     if (!G || G.turn !== 0 || G.phase !== "play") return;
     const cards = selCards(), a = analyse(cards);
-    if (G.online){ if (!a){ toast(tt("notMeld")); D.beep(false); return; } send({ a:"lay", cards:cards.map(c => c.id) }); G.sel.clear(); return; }
+    if (G.online){ if (!a){ toast(tt("notMeld")); D.beep(false); return; }
+      const opensNow = !me().opened && pendingValue() + a.value >= 51;
+      send({ a:"lay", cards:cards.map(c => c.id) }).then(() => { if (opensNow){ send({ a:"open" }); D.beep(true); } }); G.sel.clear(); return; }
     if (!a){ toast(tt("notMeld")); D.beep(false); return; }
     removeFromHand(me(), cards); G.sel.clear();
     if (me().opened){ G.melds.push({ id:Math.random(), owner:0, type:a.type, cards:a.cards, value:a.value }); G.tl.melds.push(a.cards); if (G.mustUse && (cards.includes(G.mustUse) || classic())) G.mustUse = null; D.sfx.click(); if (checkOut(0)) return; }
-    else { G.pending.push({ type:a.type, cards:a.cards, value:a.value }); }
+    else { G.pending.push({ type:a.type, cards:a.cards, value:a.value }); D.sfx.click(); if (pendingValue() >= 51){ onOpen(); return; } }
     render();
   }
   function pendingValue(){ return G.pending.reduce((s, m) => s + m.value, 0); }
@@ -214,7 +236,7 @@
     nextTurn();
   }
   function nextTurn(){
-    G.turn = (G.turn + 1) % 4; G.phase = "draw"; G.lastDrawn = null; G.turnStart = performance.now(); G.nudged = false; freshTurn(); render();
+    G.turn = (G.turn + 1) % G.players.length; G.phase = "draw"; G.lastDrawn = null; G.turnStart = performance.now(); G.nudged = false; freshTurn(); render();
     if (G.turn === 0) msg(tt("yourTurn")); else botTurn();
   }
 
@@ -365,6 +387,7 @@
     if (kind === "concan") return `<div class="kk-kind gold">${last ? tt("kConcan", { n:D.esc(name) }) : tt("kConcanEarly")}</div>`;
     return "";
   }
+  const seenCards = new Set(), freshAt = new Map();
   // ---------------- drawing the table ----------------
   function cardHTML(c, extra = ""){
     if (c.j) return `<div class="kk-card joker ${extra}" data-id="${c.id}"><span>🃏</span><i>JOKER</i></div>`;
@@ -376,6 +399,7 @@
   function note(t){ toast(t); }
   // seats: you at the bottom, then counter-clockwise: right, top, left
   const SEAT_POS = ["me", "right", "top", "left"];
+  const seatPos = i => G && G.players.length === 2 ? (i ? "top" : "me") : SEAT_POS[i];
   function fanHTML(n){
     const k = Math.min(n, 9); let h = "";
     for (let j = 0; j < k; j++) h += `<i style="transform:rotate(${k > 1 ? -38 + j*76/(k - 1) : 0}deg)"></i>`;
@@ -383,7 +407,7 @@
   }
   function seatHTML(p, i){
     const pic = D.portrait(p.look, p.key);
-    return `<div class="kk-seat ${SEAT_POS[i]} ${G.turn === i && !G.roundOver ? "on" : ""} ${G.teams ? (teamOf(i) === 0 ? "us" : "them") : ""}" data-seat="${i}">
+    return `<div class="kk-seat ${seatPos(i)} ${G.turn === i && !G.roundOver ? "on" : ""} ${G.teams ? (teamOf(i) === 0 ? "us" : "them") : ""}" data-seat="${i}">
       ${p.me ? "" : `<div class="kk-fan">${fanHTML(p.hand.length)}</div>`}
       <div class="kk-ring"><div class="kk-av">${pic ? `<img src="${pic}" alt="">` : "👤"}</div>${p.lvl ? `<b class="kk-lv">${p.lvl}</b>` : ""}</div>
       <div class="kk-nm">${D.esc(p.name)}${G.teams && i === 2 ? ` <small>🤝</small>` : ""}</div>
@@ -391,7 +415,85 @@
       <div class="kk-bubble${G.bub && G.bub[i] && G.bub[i].until > performance.now() ? " on" : ""}" id="kk-bub-${i}">${G.bub && G.bub[i] ? D.esc(G.bub[i].text) : ""}</div>
     </div>`;
   }
+  let lastDeal = "";
+  // cards flying from the deck to every player when a round starts
+  function dealFx(){
+    const from = $("kk-stock"); if (!from || !document.querySelector("#s-konkan.on")) return;
+    const a = from.getBoundingClientRect(), targets = [...document.querySelectorAll("#kk-seats .kk-seat .kk-ring"), $("kk-hand")];
+    targets.forEach((t, k) => { const b = t.getBoundingClientRect();
+      for (let j = 0; j < 5; j++){
+        const c = document.createElement("div"); c.className = "kk-card back kk-fly"; document.body.appendChild(c);
+        c.style.left = (a.left + a.width/2 - 18) + "px"; c.style.top = (a.top + a.height/2 - 25) + "px";
+        const dx = b.left + b.width/2 - (a.left + a.width/2), dy = b.top + b.height/2 - (a.top + a.height/2);
+        const an = c.animate([{ transform:"translate(0,0) rotate(0deg)", opacity:1 }, { transform:`translate(${dx}px,${dy}px) rotate(${(j - 2)*14}deg) scale(.8)`, opacity:.15 }],
+          { duration:420, delay:(j*targets.length + k)*45, easing:"cubic-bezier(.3,.7,.4,1)", fill:"both" });
+        an.onfinish = () => c.remove(); setTimeout(() => c.remove(), 3000);
+      } });
+    try { D.sfx.click(); } catch(_){}
+  }
+  // ---------- smooth motion ----------
+  const EASE = "cubic-bezier(.22,.9,.3,1.04)";
+  const reduceMotion = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(_){ return false; } })();
+  function seatRect(i){
+    const el = i === 0 ? document.querySelector("#kk-myseat .kk-ring") : document.querySelector(`#kk-seats .kk-seat[data-seat="${i}"] .kk-ring`);
+    return el ? el.getBoundingClientRect() : null;
+  }
+  function snapCards(){
+    const m = new Map();
+    if (!document.querySelector("#s-konkan.on") || $("kk-game").style.display === "none") return null;
+    document.querySelectorAll("#kk-game .kk-card[data-id]").forEach(el => { const r = el.getBoundingClientRect(); if (r.width) m.set(el.dataset.id, r); });
+    const top = G && G.pile[G.pile.length - 1];
+    return { m, turn:G ? G.turn : -1, stock:G ? G.stock.length : 0, top:top ? String(top.id) : null, pileRect:$("kk-pile").getBoundingClientRect(), stockRect:$("kk-stock").getBoundingClientRect(), round:G && G.round };
+  }
+  function glide(el, from, ms, delay){
+    const to = el.getBoundingClientRect(); if (!to.width || !from) return;
+    const dx = from.left - to.left, dy = from.top - to.top, sc = from.width/to.width;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(sc - 1) < 0.02) return;
+    const end = getComputedStyle(el).transform, endT = end && end !== "none" ? end : "translate(0,0)";
+    el.animate([{ transform:`translate(${dx}px,${dy}px) scale(${sc})`, zIndex:2000 }, { transform:endT, zIndex:2000 }],
+      { duration:ms || 340, delay:delay || 0, easing:EASE, fill:"backwards" });
+  }
+  // a card back (or face) flying between two spots, for things you can't see, like an opponent drawing from the deck
+  function flyGhost(from, to, html, ms){
+    if (!from || !to) return;
+    const w = document.createElement("div"); w.innerHTML = html; const c = w.firstElementChild; if (!c) return;
+    c.classList.add("kk-fly"); document.body.appendChild(c);
+    c.style.left = (from.left + from.width/2 - 18) + "px"; c.style.top = (from.top + from.height/2 - 25) + "px";
+    const dx = to.left + to.width/2 - (from.left + from.width/2), dy = to.top + to.height/2 - (from.top + from.height/2);
+    const an = c.animate([{ transform:"translate(0,0) scale(1)", opacity:1 }, { transform:`translate(${dx}px,${dy}px) scale(.75)`, opacity:.2 }], { duration:ms || 380, easing:EASE, fill:"both" });
+    an.onfinish = () => c.remove(); setTimeout(() => c.remove(), 2000);
+  }
+  function flipCards(S){
+    if (!S || reduceMotion || !G || S.round !== G.round) return;
+    const dealing = performance.now() - (G.dealT || 0) < 900;
+    const top = G.pile[G.pile.length - 1], topId = top ? String(top.id) : null;
+    let k = 0;
+    // let cards fly in and out of the meld corners without being cut off at their edges
+    const clip = [...document.querySelectorAll("#kk-game .kk-zone, #kk-game #kk-table")]; clip.forEach(z => z.style.overflow = "visible");
+    clearTimeout(flipCards.t); flipCards.t = setTimeout(() => clip.forEach(z => z.style.overflow = ""), 800);
+    document.querySelectorAll("#kk-game .kk-card[data-id]").forEach(el => {
+      const id = el.dataset.id, was = S.m.get(id);
+      if (was){ glide(el, was, 340); return; }
+      if (dealing) return;
+      // a card nobody could see before: where did it come from?
+      const inHand = !!el.closest("#kk-hand"), inPile = !!el.closest("#kk-pile"), zone = el.closest(".kk-zone");
+      if (inHand && String(G.lastDrawn) === id) return glide(el, S.stockRect, 420);
+      if (inPile && id === topId && S.turn !== 0) return glide(el, seatRect(S.turn), 420);
+      if (zone){ const m = G.melds.find(x => x.cards.some(c => String(c.id) === id)); if (m && m.owner !== 0) glide(el, seatRect(m.owner), 420, (k++)*40); }
+    });
+    // someone else drew: a card back flies from the deck (or the top discard) to their seat
+    const who = G.turn;
+    if (who !== 0 && S.turn === who){
+      if (G.stock.length === S.stock - 1) flyGhost(S.stockRect, seatRect(who), `<div class="kk-card back"></div>`);
+      else if (S.top && S.top !== topId && !document.querySelector(`#kk-game .kk-card[data-id="${S.top}"]`)) flyGhost(S.pileRect, seatRect(who), `<div class="kk-card back"></div>`);
+    }
+  }
   function render(){
+    const S = G ? snapCards() : null;
+    renderNow();
+    try { flipCards(S); } catch(_){}
+  }
+  function renderNow(){
     if (!G) return;
     const P = G.players;
     $("kk-round").textContent = tt("round", { r:G.round, n:G.rounds });
@@ -399,10 +501,20 @@
     if (G.teams){ const tot = t => P.filter((_, i) => teamOf(i) === t).reduce((s, p) => s + p.total, 0);
       tsc.style.display = ""; tsc.innerHTML = `<span class="us">${tt("usTeam")} ${tot(0)}</span> · <span class="them">${tt("themTeam")} ${tot(1)}</span>`; }
     else tsc.style.display = "none";
-    $("kk-seats").innerHTML = [1, 2, 3].map(i => seatHTML(P[i], i)).join("");
+    $("kk-seats").innerHTML = P.slice(1).map((p, k) => seatHTML(p, k + 1)).join("");
+    $("s-konkan").classList.toggle("kk-duel", P.length === 2);
     $("kk-myseat").innerHTML = seatHTML(P[0], 0);
     // melds on the table
-    $("kk-table").innerHTML = G.melds.length ? G.melds.map(m => `<div class="kk-meld" data-m="${m.id}"><small>${D.esc(P[m.owner].name)}</small><div>${m.cards.map(c => cardHTML(c, "mini")).join("")}</div></div>`).join("") : "";
+    const now = performance.now();
+    if (!G.melds.length) seenCards.clear();
+    G.melds.forEach(m => m.cards.forEach(c => { if (!seenCards.has(c.id)){ if (seenCards.size || G.melds.length > 1) freshAt.set(c.id, now); seenCards.add(c.id); } }));
+    let anyFresh = false;
+    ["top", "left", "right", "me"].forEach(pos => {
+      const z = $("kk-z-" + pos); if (!z) return;
+      z.innerHTML = G.melds.filter(m => seatPos(m.owner) === pos).map(m => `<div class="kk-meld" data-m="${m.id}">${m.cards.map(c => {
+        const f = now - (freshAt.get(c.id) || -1e9) < 1800; if (f) anyFresh = true; return cardHTML(c, "mini" + (f ? " fresh" : "")); }).join("")}</div>`).join("");
+    });
+    if (anyFresh){ clearTimeout(render.ft); render.ft = setTimeout(render, 1900); }
     document.querySelectorAll("#kk-table .kk-meld").forEach(el => el.onclick = () => { const m = G.melds.find(x => String(x.id) === el.dataset.m); if (m) onMeldTap(m); });
     // piles
     const top = G.pile[G.pile.length - 1];
@@ -411,6 +523,9 @@
     const myTurn = G.turn === 0 && !G.roundOver;
     $("kk-stock").classList.toggle("glow", myTurn && G.phase === "draw");
     $("kk-pile").classList.toggle("glow", myTurn && G.phase === "draw" && !!top);
+    $("kk-arrow").dataset.dir = G.roundOver ? "" : seatPos(G.turn);
+    const dk = (G.online ? ON.code : "solo") + ":" + G.round + ":" + (G.dealer ?? "");
+    if (dk !== lastDeal && !G.roundOver){ lastDeal = dk; G.dealT = performance.now(); setTimeout(dealFx, 30); }
     // pending (opening) melds
     const pv = G.pending.reduce((s, m) => s + m.value, 0);
     $("kk-pending").innerHTML = G.pending.length ? `<div class="kk-pend">${G.pending.map(m => `<div class="kk-meld">${m.cards.map(c => cardHTML(c, "mini")).join("")}</div>`).join("")}</div>
@@ -422,9 +537,12 @@
     // the big button does what makes sense right now: lay the picked cards, throw the picked card, or finish (Konkan!)
     const sel = selCards(), play = myTurn && G.phase === "play", fin = play && finishPlan();
     let label = tt("konkanBtn"), act = null, cls = "";
-    if (play && sel.length >= 3 && analyse(sel)){ label = tt("lay"); act = onLay; cls = "go"; }
-    else if (play && sel.length === 1 && !G.mustUse){ label = tt("throwBtn") + " " + cardName(sel[0]); act = onDiscard; cls = "go"; }
+    if (play && sel.length === 1 && !G.mustUse){ label = tt("throwBtn") + " " + cardName(sel[0]); act = onDiscard; cls = "go"; }
     else if (fin){ act = doKonkan; cls = "hot"; }
+    const pvS = G.pending.reduce((s2, m) => s2 + m.value, 0), aS = sel.length >= 3 ? analyse(sel) : null, sv = aS ? aS.value : 0;
+    const sumEl = $("kk-sum"); sumEl.textContent = me().opened ? String(sv) : (pvS + sv) + "/51";
+    sumEl.className = (me().opened ? aS : pvS + sv >= 51) ? "ok" : sel.length >= 3 && !aS ? "bad" : "";
+    const meldB = $("kk-b-meld"), canMeld = play && !!aS; meldB.disabled = !canMeld; meldB.classList.toggle("go", canMeld);
     const mb = $("kk-b-main"); mb.textContent = label; mb.className = "kk-main " + cls; mb.disabled = !act; mb.onclick = act;
     $("kk-msg").textContent = G.turn === 0 ? (G.phase === "draw" ? tt("yourTurn") : fin ? tt("canKonkan") : G.mustUse ? tt(classic() ? "mustLay" : "mustUse") : G.round === 1 && !G.sel.size && me().hand.length >= 14 ? tt("tipDbl") : tt("yourPlay")) : tt("waitTurn", { n:P[G.turn].name });
     $("kk-msg").classList.toggle("hot", !!fin);
@@ -432,36 +550,99 @@
   // the hand: one overlapping fan; tap a card to pick it, drag it sideways to move it
   const TAGS = ["#e53935", "#43a047", "#1e88e5", "#8e24aa", "#fb8c00", "#00897b"];
   let HL = null;                                  // where each hand card sits, for dragging
+  // cards you've moved by hand keep their own spot (as a share of the hand area, so it works on any screen size)
+  const soloPos = new Map();
+  const handPos = () => G && G.online ? (ON.pos = ON.pos || new Map()) : soloPos;
   function renderHand(){
     const hand = me().hand, box = $("kk-hand"), W = Math.max(280, box.clientWidth || 340), n = hand.length;
     // card size: as big as the width allows, but the hand never takes more than about a third of the screen height
     const H = window.innerHeight || 800, cap = W > 600 ? 92 : 72;
-    const one = Math.min(cap, (H*0.22 - 20)/1.4), oneFits = n <= 8 || (n - 1)*one*0.6 + one <= W - 8;
+    const land = W > H*1.25 && H < 620;
+    const one = Math.min(cap, (H*(land ? 0.3 : 0.22) - 20)/1.4), oneFits = land || n <= 8 || (n - 1)*one*0.6 + one <= W - 8;
     const perRow = oneFits ? Math.max(1, n) : Math.ceil(n/2), rows = oneFits ? 1 : 2;
     const cw = Math.max(44, rows === 1 ? Math.min(one, (W - 8)/Math.max(4.2, 1 + (n - 1)*0.6)) : Math.min(cap, (H*0.34 - 20)/(1.4*1.62), (W - 8)/Math.max(4.2, perRow*0.62))), ch = Math.round(cw*1.4);
     const step = perRow > 1 ? Math.min(cw*0.86, (W - cw - 6)/(perRow - 1)) : 0, gap = Math.round(ch*0.62), top0 = 16;
     const rowLen = r => r === 0 ? Math.min(perRow, n) : n - perRow;
     const start = r => (W - (cw + step*(rowLen(r) - 1)))/2;
     HL = { perRow, rows, step, gap, top0, start, rowLen, n };
-    box.style.height = (top0 + ch + (rows - 1)*gap + 4) + "px";
+    const boxH = top0 + ch + (rows - 1)*gap + 4;
+    box.style.height = boxH + "px";
     box.style.setProperty("--cw", cw + "px"); box.style.setProperty("--ch", ch + "px");
+    const dealing = performance.now() - (G.dealT || 0) < 700;
     const tag = {}; handGroups(hand).forEach((m, k) => m.forEach(c => tag[c.id] = TAGS[k % TAGS.length]));
-    box.innerHTML = hand.map((c, i) => { const r = i < perRow ? 0 : 1, col = r ? i - perRow : i;
+    // where each card goes: your own spot if you've moved cards around, otherwise neat rows
+    const P = handPos(), maxX = Math.max(1, W - cw), maxY = Math.max(1, boxH - top0 - ch);
+    if (P.size && !hand.some(c => P.has(c.id))) P.clear();               // a new deal: start neat again
+    const spot = new Map();
+    hand.forEach((c, i) => { const r = i < perRow ? 0 : 1, col = r ? i - perRow : i; spot.set(c.id, { x:start(r) + col*step, y:top0 + r*gap }); });
+    if (P.size){
+      // free mode: saved cards keep their place; a new card goes after the last card of the top row (or the bottom row if that's full)
+      hand.forEach(c => { const p = P.get(c.id); if (p) spot.set(c.id, { x:p.fx*maxX, y:top0 + p.fy*maxY }); });
+      hand.forEach(c => { if (P.has(c.id)) return;
+        const placed = hand.filter(o => P.has(o.id)).map(o => spot.get(o.id));
+        let best = null;
+        for (const ry of [0, 1]){ const y = top0 + ry*Math.min(gap, maxY), row = placed.filter(p => Math.abs(p.y - y) < ch*0.4);
+          const x = row.length ? Math.max(...row.map(p => p.x)) + step : 0; if (x <= maxX){ best = { x, y }; break; } }
+        if (!best) best = { x:maxX, y:top0 };
+        spot.set(c.id, best); P.set(c.id, { fx:best.x/maxX, fy:(best.y - top0)/maxY }); });
+    }
+    HL.free = { P, maxX, maxY, top0, cw, ch };
+    const zOf = c => { const p = spot.get(c.id); return Math.round((p.y - top0)/Math.max(1, ch*0.4))*200 + Math.round(p.x/4) + 1; };
+    box.innerHTML = hand.map((c, i) => { const p = spot.get(c.id);
       return cardHTML(c, "hc " + (G.sel.has(c.id) ? "sel " : "") + (c.id === G.lastDrawn ? "new" : ""))
-        .replace('class="kk-card', `style="left:${start(r) + col*step}px;top:${top0 + r*gap}px;z-index:${i + 1}" class="kk-card`)
+        .replace('class="kk-card', `style="left:${p.x}px;top:${p.y}px;z-index:${zOf(c)}${dealing ? `;animation-delay:${300 + i*35}ms` : ""}" class="kk-card${dealing ? " dealt" : ""}`)
         .replace(/<\/div>$/, (tag[c.id] ? `<s class="tag" style="--tc:${tag[c.id]}"></s>` : "") + "</div>"); }).join("");
     box.querySelectorAll(".kk-card").forEach(el => el.addEventListener("pointerdown", e => startDrag(e, el)));
   }
   let drag = null;
+  // what's under the finger while dragging a card
+  function dropTarget(ev, el){
+    const els = document.elementsFromPoint(ev.clientX, ev.clientY).filter(x => x !== el && !el.contains(x));
+    for (const x of els){
+      if (x.closest("#kk-pile")) return { kind:"pile", el:$("kk-pile") };
+      const m = x.closest("#kk-table .kk-meld[data-m]"); if (m) return { kind:"meld", id:m.dataset.m, el:m };
+      if (x.closest("#kk-hand")) return null;
+      if (x.closest(".kk-felt")) return { kind:"table", el:null };
+    }
+    return null;
+  }
   let lastTap = { id:null, at:0 };
+  // where every hand card should be if the dragged card is let go at (x, y):
+  // over empty space it just stays there; over another card it takes that place and the cards after it slide along
+  function handSlots(dragId, base, x, y){
+    const F = HL.free, st = Math.min(HL.step || F.cw*0.6, F.cw*0.62), rowGap = Math.min(HL.gap || F.ch*0.62, F.maxY);
+    const rowYs = F.maxY >= F.ch*0.45 ? [F.top0, F.top0 + rowGap] : [F.top0];
+    const rowOf = yy => rowYs.reduce((b, ry, i) => Math.abs(yy - ry) < Math.abs(yy - rowYs[b]) ? i : b, 0);
+    const out = new Map(); base.forEach((p, k) => { if (k !== dragId) out.set(k, { x:p.x, y:p.y }); });
+    const r = rowOf(y), row = [...out.entries()].filter(([, p]) => rowOf(p.y) === r).sort((a, b) => a[1].x - b[1].x);
+    if (!row.some(([, p]) => Math.abs(p.x - x) < F.cw*0.55)){ out.set(dragId, { x, y }); return out; }
+    const i = row.filter(([, p]) => p.x < x).length, ry = rowYs[r];
+    const list = row.slice(0, i).concat([[dragId, { x:i < row.length ? Math.max(row[i][1].x, i ? row[i - 1][1].x + st : 0) : x, y:ry }]], row.slice(i));
+    for (let j = i + 1; j < list.length; j++){ const p = list[j][1]; if (p.x < list[j - 1][1].x + st) p.x = list[j - 1][1].x + st; }
+    const last = list[list.length - 1][1].x;
+    if (last > F.maxX){                                    // too long for the space: spread the row out evenly
+      const n = list.length, sp = Math.min(st, F.maxX/Math.max(1, n - 1)), start = Math.max(0, Math.min(list[0][1].x, F.maxX - sp*(n - 1)));
+      list.forEach(([, p], k) => p.x = start + k*sp);
+    }
+    list.forEach(([k, p]) => out.set(k, { x:p.x, y:k === dragId ? ry : p.y }));
+    return out;
+  }
   function startDrag(e, el){
     e.preventDefault();
     const id = +el.dataset.id, x0 = e.clientX, y0 = e.clientY, left0 = parseFloat(el.style.left), top0 = parseFloat(el.style.top);
     drag = { id, el, x0, left0, moved:false };
+    const base = new Map(); document.querySelectorAll("#kk-hand .kk-card[data-id]").forEach(c => base.set(+c.dataset.id, { x:parseFloat(c.style.left), y:parseFloat(c.style.top) }));
+    const preview = slots => document.querySelectorAll("#kk-hand .kk-card[data-id]").forEach(c => { const k = +c.dataset.id; if (k === id) return;
+      const p = slots ? slots.get(k) : base.get(k); if (p){ c.style.left = p.x + "px"; c.style.top = p.y + "px"; } });
     el.setPointerCapture && el.setPointerCapture(e.pointerId);
     const move = ev => {
       const dx = ev.clientX - x0, dy = ev.clientY - y0; if (Math.abs(dx) > 6 || Math.abs(dy) > 10) drag.moved = true;
-      if (drag.moved){ el.style.left = (left0 + dx) + "px"; el.style.top = (top0 + dy) + "px"; el.style.zIndex = 99; el.classList.add("drag"); }
+      if (drag.moved){ el.style.left = (left0 + dx) + "px"; el.style.top = (top0 + dy) + "px"; el.style.zIndex = 999; el.classList.add("drag");
+        const vx = ev.clientX - (drag.lx ?? ev.clientX); drag.lx = ev.clientX; drag.tilt = Math.max(-12, Math.min(12, (drag.tilt || 0)*0.7 + vx*0.6)); el.style.setProperty("--tilt", drag.tilt.toFixed(1) + "deg");
+        const tg = dropTarget(ev, el); document.querySelectorAll(".kk-drop").forEach(x => x.classList.remove("kk-drop")); if (tg && tg.el) tg.el.classList.add("kk-drop");
+        // over the hand: the other cards make room
+        const hb = $("kk-hand").getBoundingClientRect(), inHand = ev.clientY > hb.top - 10 && ev.clientY < hb.bottom + 10;
+        preview(inHand && HL && HL.free ? handSlots(id, base, Math.max(0, Math.min(HL.free.maxX, left0 + dx)), Math.max(HL.free.top0, Math.min(HL.free.top0 + HL.free.maxY, top0 + dy))) : null); }
     };
     const up = ev => {
       el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
@@ -469,15 +650,29 @@
       if (!d.moved){
         const now = performance.now(), dbl = lastTap.id === id && now - lastTap.at < 350; lastTap = { id, at:now };
         if (dbl && G.turn === 0 && G.phase === "play" && !G.mustUse){ G.sel = new Set([id]); onDiscard(); return; }
-        if (G.sel.has(id)) G.sel.delete(id); else G.sel.add(id); D.sfx.click(); render(); return;
+        if (G.sel.has(id)) G.sel.delete(id); else G.sel.add(id);
+        D.sfx.click(); render(); return;
       }
-      // drop: work out which row and which place the card landed on
-      const hand = me().hand, from = hand.findIndex(c => c.id === id), L = HL;
-      const x = left0 + (ev.clientX - x0), y = top0 + (ev.clientY - y0);
-      const r = L.rows > 1 && y > L.top0 + L.gap/2 ? 1 : 0;
-      const col = L.step ? Math.round((x - L.start(r))/L.step) : 0;
-      const to = Math.max(0, Math.min(hand.length - 1, r*L.perRow + Math.max(0, Math.min(L.rowLen(r) - (r ? 0 : 1), col))));
-      const [c] = hand.splice(from, 1); hand.splice(to, 0, c);
+      document.querySelectorAll(".kk-drop").forEach(x => x.classList.remove("kk-drop"));
+      const tg = dropTarget(ev, el), play = G.turn === 0 && G.phase === "play" && !G.roundOver;
+      if (tg && tg.kind === "pile"){
+        if (play && !G.mustUse){ G.sel = new Set([id]); onDiscard(); return; }
+        toast(tt(G.turn !== 0 ? "waitTurn" : G.phase === "draw" ? "yourTurn" : classic() ? "mustLay" : "mustUse", { n:G.players[G.turn].name })); render(); return;
+      }
+      if (tg && tg.kind === "meld"){
+        const m = G.melds.find(x => String(x.id) === tg.id);
+        if (m && play){ if (!G.sel.has(id)) G.sel = new Set([id]); onMeldTap(m); render(); return; }
+      }
+      if (tg && tg.kind === "table" && play){
+        if (!G.sel.has(id)) G.sel.add(id);
+        if (G.sel.size >= 3){ onLay(); render(); return; }
+      }
+      // dropped in the hand: on empty space it stays where you let go; on a card it slots in and the others move along
+      const F = HL.free, P = F.P, hand = me().hand;
+      const nx = Math.max(0, Math.min(F.maxX, left0 + (ev.clientX - x0))), ny = Math.max(F.top0, Math.min(F.top0 + F.maxY, top0 + (ev.clientY - y0)));
+      handSlots(id, base, nx, ny).forEach((p, k) => P.set(k, { fx:p.x/F.maxX, fy:(p.y - F.top0)/F.maxY }));
+      // keep the hand list in the same left-to-right order as the cards on screen
+      hand.sort((a, b) => { const pa = P.get(a.id) || { fx:0, fy:0 }, pb = P.get(b.id) || { fx:0, fy:0 }; return Math.round(pa.fy*2) - Math.round(pb.fy*2) || pa.fx - pb.fx; });
       if (G.online) ON.order = hand.map(x => x.id); render();
     };
     el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
@@ -502,7 +697,16 @@
   .kk-seat.them .kk-ring{background:rgba(255,107,107,.55)}
   .us{color:#7dffaa} .them{color:#ff9a9a}
   .kk-teams{display:flex;gap:18px;font-size:18px}
-  .kk-seat.on .kk-ring{background:conic-gradient(var(--sun) calc(var(--p)*1%), rgba(255,255,255,.15) 0)}
+  .kk-seat.on .kk-ring{background:conic-gradient(var(--sun) calc(var(--p)*1%), rgba(255,255,255,.15) 0);animation:kkTurn 1.6s ease-in-out infinite}
+  @keyframes kkTurn{0%,100%{box-shadow:0 0 0 0 rgba(246,192,38,.0)}50%{box-shadow:0 0 16px 3px rgba(246,192,38,.55)}}
+  .kk-seat{transition:transform .3s}
+  .kk-seat.on{transform:scale(1.06)}
+  .kk-seat.top.on{transform:translateX(-50%) scale(1.06)}
+  .kk-main,.kk-emo-btn,.kk-x,#kk-stock,#kk-pile{transition:transform .12s ease,background .25s,box-shadow .25s,opacity .25s}
+  .kk-main:not(:disabled):active,.kk-emo-btn:active,.kk-x:active{transform:scale(.94)}
+  #kk-stock:active,#kk-pile:active{transform:scale(.96)}
+  .kk-tip{transition:background .3s,color .3s}
+  .kk-meld{transition:outline-color .15s,box-shadow .15s}
   .kk-av{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#2a3f35;display:flex;align-items:center;justify-content:center;font-size:24px}
   .kk-av img{width:100%;height:100%;object-fit:cover}
   .kk-nm{font-weight:800;font-size:13px;margin-top:3px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -579,6 +783,44 @@
   .kk-lb-seat{padding:10px 4px;border-bottom:1px solid var(--line);font-size:16px}
   .kk-lb-seat:last-child{border-bottom:0}
   .kk-lb-seat span{color:var(--muted);font-size:14px}
+  /* ---- v2: zones for each player's melds, compact strips, glow for new cards ---- */
+  #kk-game #kk-table{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:"top top" "left right" "mid mid" "me me";gap:6px;align-items:center;overflow:hidden}
+  .kk-duel #kk-game #kk-table{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"top" "mid" "me"}
+  #kk-game .kk-mid{justify-self:center}
+  #kk-z-top{grid-area:top}#kk-z-left{grid-area:left}#kk-z-right{grid-area:right}#kk-z-me{grid-area:me}
+  #kk-game .kk-mid{grid-area:mid}
+  .kk-zone{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;justify-content:center;min-height:0;max-height:100%;overflow:auto;scrollbar-width:none}
+  .kk-zone::-webkit-scrollbar{display:none}
+  #kk-z-left{justify-content:flex-start}#kk-z-right{justify-content:flex-end}
+  .kk-duel #kk-z-top{justify-content:flex-start}.kk-duel #kk-z-me{justify-content:flex-end}
+  #kk-game .kk-zone .kk-meld{background:transparent;padding:0;display:flex;border-radius:5px}
+  #kk-game .kk-zone .kk-meld.kk-drop,#kk-pile.kk-drop .kk-card{outline:3px solid #ffe066;outline-offset:2px;box-shadow:0 0 14px rgba(255,224,102,.8)}
+  #kk-game .kk-zone .kk-card.mini{width:24px;height:34px;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  #kk-game .kk-zone .kk-card.mini+.kk-card.mini{margin-inline-start:-6px}
+  #kk-game .kk-zone .kk-card.mini span{font-size:11px;left:2px;top:1px}
+  #kk-game .kk-zone .kk-card.mini b{font-size:9px;top:13px;left:2px}
+  #kk-game .kk-zone .kk-card.mini em{display:none}
+  #kk-game .kk-zone .kk-card.mini.joker span{font-size:12px;left:4px;top:6px}
+  #kk-game .kk-zone .kk-card.mini.joker i{display:none}
+  .kk-card.fresh{background:#fff3a6 !important;box-shadow:0 0 0 2px #ffd400,0 0 10px rgba(255,212,0,.8) !important}
+  .kk-tray{position:relative}
+  .kk-arrow{position:absolute;font-style:normal;color:#fff;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .2s}
+  .kk-arrow[data-dir=me]{opacity:1;bottom:-20px;left:50%;transform:translateX(-50%)}.kk-arrow[data-dir=me]::before{content:"▼"}
+  .kk-arrow[data-dir=top]{opacity:1;top:-20px;left:50%;transform:translateX(-50%)}.kk-arrow[data-dir=top]::before{content:"▲"}
+  .kk-arrow[data-dir=left]{opacity:1;left:-18px;top:50%;transform:translateY(-50%)}.kk-arrow[data-dir=left]::before{content:"◀"}
+  .kk-arrow[data-dir=right]{opacity:1;right:-18px;top:50%;transform:translateY(-50%)}.kk-arrow[data-dir=right]::before{content:"▶"}
+  .kk-meldcol{display:flex;flex-direction:column;gap:4px;flex:none}
+  .kk-sumbox{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;background:#141211;border:1px solid #3a3533;border-radius:8px;padding:3px 8px;min-width:96px}
+  .kk-meldbtn{height:30px;padding:0 10px;border-radius:8px;border:0;font-weight:800;font-size:13.5px;white-space:nowrap;color:#d8c48a;background:linear-gradient(#6f5718,#5a4612);opacity:.75}
+  .kk-meldbtn.go{opacity:1;color:#2a1c00;background:linear-gradient(#e7b93a,#c98d10);box-shadow:0 0 12px rgba(231,185,58,.45)}
+  .kk-sumbox small{font-size:11px;color:#aaa}
+  .kk-sumbox b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+  .kk-sumbox b.ok{color:#7dffaa}.kk-sumbox b.bad{color:#ff8a7a}
+  .kk-fly{position:fixed;z-index:50;width:36px;height:50px;pointer-events:none}
+  #kk-hand .kk-card.dealt{animation:kkDeal .35s both}
+  @keyframes kkDeal{from{opacity:0;transform:translateY(-60px) scale(.6)}to{opacity:1}}
+  .kk-x.kk-radio{margin-inline-start:6px}
+  .kk-m3 button{padding:10px 6px !important;font-size:13.5px !important}
   /* ---- full-screen table ---- */
   #kk-game{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 0%,#2b2725,#171514 70%);flex-direction:column;gap:6px;
     padding:8px 8px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
@@ -616,9 +858,13 @@
   #kk-hand .kk-card.hc em{font-size:calc(var(--cw)*.6);bottom:2px;right:5px}
   #kk-hand .kk-card.hc.joker span{font-size:calc(var(--cw)*.5);left:calc(var(--cw)*.22);top:calc(var(--cw)*.2)}
   #kk-hand .kk-card.hc.joker i{font-size:calc(var(--cw)*.15)}
-  #kk-hand .kk-card.hc.sel{transform:translateY(-16px)}
+  #kk-hand .kk-card.hc{transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,filter .2s,left .24s cubic-bezier(.22,.9,.3,1),top .24s cubic-bezier(.22,.9,.3,1)}
+  #kk-hand .kk-card.hc.drag{transition:box-shadow .15s !important}
+  #kk-hand .kk-card.hc.sel{transform:translateY(-18px);box-shadow:0 0 0 3px var(--sun),0 10px 16px rgba(0,0,0,.45)}
+  @media (hover:hover){ #kk-hand .kk-card.hc:not(.sel):not(.drag):hover{transform:translateY(-6px)} }
+  #kk-hand .kk-card.hc:active{filter:brightness(.97)}
   #kk-hand .kk-card.hc.new{outline:3px solid #3ddc84;outline-offset:-3px}
-  #kk-hand .kk-card.hc.drag{transform:scale(1.08);box-shadow:0 10px 20px rgba(0,0,0,.5)}
+  #kk-hand .kk-card.hc.drag{transition:box-shadow .15s;transform:scale(1.1) rotate(var(--tilt,0deg));box-shadow:0 16px 28px rgba(0,0,0,.55);cursor:grabbing}
   .kk-card .tag{position:absolute;top:-1px;left:-1px;width:0;height:0;border-top:calc(var(--cw)*.26) solid var(--tc);border-right:calc(var(--cw)*.26) solid transparent;border-top-left-radius:9px;text-decoration:none}
   /* bottom bar: me, chat, sort, the big button */
   .kk-bottom{display:flex;align-items:center;gap:8px;background:#1f1c1b;border-radius:22px 22px 14px 14px;padding:8px 10px;flex:none}
@@ -636,7 +882,31 @@
   #kk-toast{bottom:auto;top:22%}
   @media (max-width:480px){ #kk-game .kk-felt{padding:94px 64px 10px} .kk-seat{width:64px} .kk-seat .kk-ring{width:46px;height:46px} .kk-seat.left{left:2px} .kk-seat.right{right:2px} .kk-nm{font-size:11px;max-width:64px} }
   @media (min-width:700px){ .kk-card{width:52px;height:74px} .kk-card em{font-size:28px} #kk-game .kk-felt{padding:110px 110px 14px} }
-  @media (max-height:700px){ #kk-game .kk-felt{padding-top:84px} .kk-main{height:48px;font-size:18px} }`;
+  @media (max-height:700px){ #kk-game .kk-felt{padding-top:84px} .kk-main{height:48px;font-size:18px} }
+  .kk-duel #kk-game .kk-felt{padding-left:12px;padding-right:12px}
+  /* phone held sideways: table on the left, buttons on the right, one long row of cards along the bottom (like the big card apps) */
+  @media (orientation:landscape) and (max-height:620px){
+    #kk-game{display:grid !important;grid-template-columns:1fr 150px;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "felt side" "hand hand";gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+    #kk-game>*{max-width:none}
+    #kk-game .kk-top{grid-area:top}
+    #kk-game .kk-felt{grid-area:felt;padding:58px 64px 6px;border-width:4px;border-radius:22px}
+    #kk-game #kk-table{grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"top top top" "left mid right" "me me me"}
+    .kk-duel #kk-game #kk-table{grid-template-columns:1fr auto 1fr;grid-template-areas:"top top top" ". mid ." "me me me"}
+    .kk-duel #kk-game .kk-felt{padding:58px 10px 6px}
+    #kk-game #kk-hand{grid-area:hand}
+    #kk-game .kk-bottom{grid-area:side;flex-direction:column;justify-content:center;border-radius:14px;padding:6px;gap:6px}
+    #kk-game .kk-bottom .kk-main{flex:none;width:100%;height:46px;font-size:17px}
+    #kk-game .kk-bottom .kk-meldcol{width:100%}
+    #kk-game .kk-bottom .kk-sumbox{width:100%}
+    #kk-game .kk-bottom .kk-meldbtn{width:100%;height:34px}
+    #kk-game .kk-top .kk-x{width:32px;height:32px;font-size:14px}
+    #kk-game .kk-top .kk-pill{padding:3px 10px;font-size:12px}
+    #kk-game .kk-seat .kk-ring{width:40px;height:40px}
+    #kk-game .kk-seat.top{top:4px}
+    #kk-game #kk-myseat .kk-ring{width:42px;height:42px}
+    #kk-game .kk-tip{font-size:12px;padding:5px 10px}
+    .kk-deck,.kk-deck .kk-card,.kk-tray #kk-pile .kk-card{width:40px;height:56px}
+  }`;
   document.head.appendChild(css);
   const sec = document.createElement("section");
   sec.className = "screen"; sec.id = "s-konkan";
@@ -646,7 +916,7 @@
       <h1 style="margin:6px 0">🃏 <span id="kk-title"></span></h1>
       <div class="card"><p class="kk-how" id="kk-how"></p></div>
       <p class="mini-lbl" id="kk-mlbl"></p>
-      <div class="rounds kk-modes" id="kk-modes"><button data-m="solo"></button><button data-m="team"></button></div>
+      <div class="rounds kk-modes kk-m3" id="kk-modes"><button data-m="duel"></button><button data-m="solo"></button><button data-m="team"></button></div>
       <p class="level-info" id="kk-mnote"></p>
       <p class="mini-lbl" id="kk-rulelbl"></p>
       <div class="rounds kk-modes" id="kk-rulesel"><button data-r="ours"></button><button data-r="classic"></button></div>
@@ -671,12 +941,15 @@
       <button class="btn ghost" id="kk-lb-leave" style="margin-top:8px"></button>
     </div>
     <div id="kk-game" style="display:none">
-      <div class="kk-top"><button class="kk-x" id="kk-quit" aria-label="Back">✕</button><span class="kk-pill" id="kk-round"></span><span class="grow"></span><span class="kk-pill" id="kk-teamscore" style="display:none"></span></div>
+      <div class="kk-top"><button class="kk-x" id="kk-quit" aria-label="Back">✕</button><span class="kk-pill" id="kk-round"></span><span class="grow"></span><span class="kk-pill" id="kk-teamscore" style="display:none"></span><button class="kk-x kk-radio" id="kk-radio-btn" aria-label="Radio">📻</button></div>
       <div class="kk-felt">
         <div id="kk-seats"></div>
-        <div id="kk-table"></div>
+        <div id="kk-table">
+          <div class="kk-zone" id="kk-z-top"></div><div class="kk-zone" id="kk-z-left"></div>
+          <div class="kk-mid"><div class="kk-tray"><div id="kk-stock"></div><div id="kk-pile"></div><i class="kk-arrow" id="kk-arrow"></i></div><div id="kk-msg" class="kk-tip"></div></div>
+          <div class="kk-zone" id="kk-z-right"></div><div class="kk-zone" id="kk-z-me"></div>
+        </div>
         <div id="kk-pending"></div>
-        <div class="kk-mid"><div class="kk-tray"><div id="kk-stock"></div><div id="kk-pile"></div></div><div id="kk-msg" class="kk-tip"></div></div>
       </div>
       <div id="kk-hand"></div>
       <div class="kk-bottom">
@@ -684,6 +957,7 @@
         <button class="kk-emo-btn" id="kk-emo-btn" aria-label="Emotes">💬</button>
         <button class="kk-emo-btn" id="kk-b-sort" aria-label="Sort">⇅</button>
         <button class="kk-emo-btn" id="kk-b-undo" style="display:none" aria-label="Put back">↩</button>
+        <div class="kk-meldcol"><div class="kk-sumbox"><small id="kk-sumlbl"></small><b id="kk-sum">0/51</b></div><button class="kk-meldbtn" id="kk-b-meld" disabled></button></div>
         <button class="kk-main" id="kk-b-main" disabled></button>
       </div>
       <div class="kk-emo" id="kk-emo" style="display:none"></div>
@@ -698,11 +972,11 @@
     $("kk-quick").textContent = tt("quick"); $("kk-create").textContent = tt("create"); $("kk-join").textContent = tt("joinBtn");
     $("kk-lb-start").textContent = tt("startNow"); $("kk-lb-leave").textContent = tt("leave"); $("kk-start").textContent = tt("vsBots");
     if (ON.v && ON.v.phase === "lobby") showLobby(ON.v);
-    $("kk-mlbl").textContent = tt("modeLbl"); $("kk-mnote").textContent = kkMode === "team" ? tt("teamNote") : "";
+    $("kk-mlbl").textContent = tt("modeLbl"); $("kk-mnote").textContent = kkMode === "team" ? tt("teamNote") : kkMode === "duel" ? tt("duelNote") : "";
     document.querySelectorAll("#kk-modes button").forEach(b => { b.textContent = tt(b.dataset.m); b.classList.toggle("on", b.dataset.m === kkMode); });
     $("kk-rulelbl").textContent = tt("rulesLbl"); $("kk-rnote").textContent = tt("r_" + kkRules + "Note");
     document.querySelectorAll("#kk-rulesel button").forEach(b => { b.textContent = tt("r_" + b.dataset.r); b.classList.toggle("on", b.dataset.r === kkRules); });
-    $("kk-b-sort").title = tt("sort"); $("kk-b-undo").title = tt("undo");
+    $("kk-b-sort").title = tt("sort"); $("kk-sumlbl").textContent = tt("sumLbl"); $("kk-b-meld").textContent = tt("meldBtn"); $("kk-radio-btn").title = tt("radio"); $("kk-b-undo").title = tt("undo");
     document.querySelectorAll("#kk-rounds button").forEach(b => b.classList.toggle("on", +b.dataset.n === nRounds));
     if (G) render();
   }
@@ -734,9 +1008,11 @@
   }
   $("kk-emo-btn").onclick = () => { const el = $("kk-emo"); if (el.style.display === "none"){ emoPanel(); el.style.display = ""; } else el.style.display = "none"; };
   $("kk-b-undo").onclick = onUndoTake;
+  $("kk-b-meld").onclick = () => { onLay(); render(); };
+  $("kk-radio-btn").onclick = () => { if (D.radio) D.radio.open(); };
   const SORTS = ["groups", "suit", "rank"];
   $("kk-b-sort").onclick = () => { if (!G) return;
-    G.sortBy = SORTS[(SORTS.indexOf(G.sortBy) + 1) % SORTS.length]; sortHand(me());
+    G.sortBy = SORTS[(SORTS.indexOf(G.sortBy) + 1) % SORTS.length]; sortHand(me()); handPos().clear();
     if (G.online){ ON.order = me().hand.map(c => c.id); ON.sortBy = G.sortBy; }
     toast(tt("sortedBy", { s:tt({ groups:"sGroups", suit:"sSuit", rank:"sRank" }[G.sortBy]) })); D.sfx.click(); render(); };
   // =============== ONLINE TABLES ===============
@@ -773,7 +1049,8 @@
     try { sessionStorage.removeItem("wsi-kk"); } catch(_){}
     $("kk-over").style.display = "none"; $("kk-lobby").style.display = "none"; $("kk-game").style.display = "none"; $("kk-setup").style.display = "";
   }
-  const rot = (v, s) => (s - v.me + 4) % 4, unrot = (v, l) => (l + v.me) % 4;
+  const NS = v => v.seats.length;
+  const rot = (v, s) => (s - v.me + NS(v)) % NS(v), unrot = (v, l) => (l + v.me) % NS(v);
   function onSay(m){ if (!ON.v || m.seat === ON.v.me) return; if (G) say(rot(ON.v, m.seat), m.k); }
   function onView(v){
     ON.v = v;
@@ -784,7 +1061,7 @@
     if (!ON.order.length || !ON.order.some(id => ids.has(id))){ ON.order = groupOrder(v.hand).map(c => c.id); }
     ON.order = ON.order.filter(id => ids.has(id)).concat(v.hand.filter(c => !ON.order.includes(c.id)).map(c => c.id));
     const hand = ON.order.map(id => v.hand.find(c => c.id === id));
-    const players = [0, 1, 2, 3].map(l => { const sI = unrot(v, l), seat = v.seats[sI], pl = v.players[sI];
+    const players = v.seats.map((_, l) => { const sI = unrot(v, l), seat = v.seats[sI], pl = v.players[sI];
       return { name:l === 0 ? tt("you") : seat.name + (seat.away ? " 💤" : seat.bot ? " 🤖" : ""), me:l === 0, look:lookFor(seat, sI), key:"kk:" + seat.name + JSON.stringify(seat.look),
                lvl:l === 0 && D.level ? D.level() : seat.lvl || (D.botLevel ? D.botLevel(seat.name) : 5), total:pl.total, opened:pl.opened, hand:l === 0 ? hand : new Array(pl.count).fill(0) }; });
     const sel = G && G.sel ? G.sel : new Set();
@@ -832,7 +1109,7 @@
     $("kk-lb-wait").textContent = v.public && v.autoStartAt ? "" : v.host ? "" : tt("waitHost");
     clearInterval(ON.lcd);
     if (v.public && v.autoStartAt) ON.lcd = setInterval(() => { const n = Math.max(0, Math.ceil((v.autoStartAt - Date.now() - ON.skew)/1000)); $("kk-lb-wait").textContent = tt("startsIn", { n }); if (!n) clearInterval(ON.lcd); }, 300);
-    $("kk-lb-mode").textContent = (v.mode === "team" ? tt("team") : tt("solo")) + " · " + tt("r_" + (v.rules || "ours")) + " · " + v.rounds + " × " + tt("rounds").toLowerCase();
+    $("kk-lb-mode").textContent = tt(v.mode === "team" ? "team" : v.mode === "duel" ? "duel" : "solo") + " · " + tt("r_" + (v.rules || "ours")) + " · " + v.rounds + " × " + tt("rounds").toLowerCase();
   }
 
   // open Konkan from the home page

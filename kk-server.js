@@ -14,8 +14,8 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   const teamOf = i => i % 2;
 
   function makeTable(opts){
-    const t = { code:newCode(), public:!!opts.public, mode:opts.mode === "team" ? "team" : "solo", rules:opts.rules === "classic" ? "classic" : "ours", rounds:[1, 3, 5].includes(+opts.rounds) ? +opts.rounds : 3,
-      seats:[null, null, null, null], hostId:null, phase:"lobby", streams:new Map(), timers:[], G:null, createdAt:Date.now(), autoStartAt:0, lastAct:Date.now() };
+    const t = { code:newCode(), public:!!opts.public, mode:["duel", "team"].includes(opts.mode) ? opts.mode : "solo", rules:opts.rules === "classic" ? "classic" : "ours", rounds:[1, 3, 5].includes(+opts.rounds) ? +opts.rounds : 3,
+      seats:new Array(opts.mode === "duel" ? 2 : 4).fill(null), hostId:null, phase:"lobby", streams:new Map(), timers:[], G:null, createdAt:Date.now(), autoStartAt:0, lastAct:Date.now() };
     tables.set(t.code, t); return t;
   }
   function seatPlayer(t, name, look, lvl){
@@ -53,7 +53,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     const used = new Set(t.seats.filter(Boolean).map(s => s.name));
     const pool = shuffle(BOT_NAMES.filter(n => !used.has(n)));
     t.seats = t.seats.map(s => s || { id:"bot-" + newId(), name:pool.pop() || "Bot", look:null, bot:true, real:false, away:false });
-    t.G = { round:0, dealer:Math.random()*4|0, players:t.seats.map(() => ({ total:0, hand:[], opened:false, pending:[] })) };
+    t.G = { round:0, dealer:Math.random()*t.seats.length|0, players:t.seats.map(() => ({ total:0, hand:[], opened:false, pending:[] })) };
     t.phase = "play"; newRound(t);
   }
   function newRound(t){
@@ -61,7 +61,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     G.stock = R.newDeck(shuffle, R.rulesOf(t.rules)); G.pile = [];
     G.players.forEach(p => { p.hand = []; p.opened = false; p.pending = []; });
     for (let k = 0; k < 14; k++) G.players.forEach(p => p.hand.push(G.stock.pop()));
-    G.dealer = (G.dealer + 1) % 4; G.turn = G.dealer; G.players[G.turn].hand.push(G.stock.pop());
+    G.dealer = (G.dealer + 1) % t.seats.length; G.turn = G.dealer; G.players[G.turn].hand.push(G.stock.pop());
     t.phase = "play"; beginTurn(t, "play");
   }
   function beginTurn(t, tphase){
@@ -80,7 +80,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   function endTurn(t){
     const G = t.G, i = G.turn;
     if (!G.players[i].hand.length) return endRound(t, i);
-    G.turn = (i + 1) % 4; beginTurn(t, "draw");
+    G.turn = (i + 1) % t.seats.length; beginTurn(t, "draw");
   }
   function endRound(t, winner){
     clearTimers(t);
@@ -249,7 +249,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     }
     if (url.pathname === "/kk/quick"){
       // join a public table that is still filling up, or open one that starts by itself in 20 seconds
-      let t = [...tables.values()].find(x => x.public && x.phase === "lobby" && x.seats.some(s => !s) && x.mode === (b.mode === "team" ? "team" : "solo") && x.rules === (b.rules === "classic" ? "classic" : "ours"));
+      let t = [...tables.values()].find(x => x.public && x.phase === "lobby" && x.seats.some(s => !s) && x.mode === (["duel", "team"].includes(b.mode) ? b.mode : "solo") && x.rules === (b.rules === "classic" ? "classic" : "ours"));
       if (!t){ t = makeTable({ public:true, mode:b.mode, rules:b.rules, rounds:3 }); t.autoStartAt = Date.now() + 20000; }
       const id = seatPlayer(t, b.name, b.look, b.lvl);
       if (t.seats.every(Boolean)) start(t); else push(t);
@@ -262,7 +262,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     if (url.pathname === "/kk/say"){ if (PHRASES.includes(b.k)) say(t, i, b.k); return json(res, { ok:1 }), true; }
     if (url.pathname === "/kk/start"){ if (t.hostId === b.id) start(t); return json(res, { ok:1 }), true; }
     if (url.pathname === "/kk/settings"){
-      if (t.hostId === b.id && t.phase === "lobby"){ if (b.mode) t.mode = b.mode === "team" ? "team" : "solo"; if (b.rules) t.rules = b.rules === "classic" ? "classic" : "ours"; if ([1, 3, 5].includes(+b.rounds)) t.rounds = +b.rounds; push(t); }
+      if (t.hostId === b.id && t.phase === "lobby"){ if (b.mode && (b.mode === "duel") === (t.mode === "duel")) t.mode = b.mode === "team" ? "team" : b.mode === "duel" ? "duel" : "solo"; if (b.rules) t.rules = b.rules === "classic" ? "classic" : "ours"; if ([1, 3, 5].includes(+b.rounds)) t.rounds = +b.rounds; push(t); }
       return json(res, { ok:1 }), true;
     }
     if (url.pathname === "/kk/again"){

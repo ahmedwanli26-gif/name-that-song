@@ -269,6 +269,28 @@
   .list div:last-child{border:0}
   .list div.me{color:var(--sun);font-weight:700}
   .list span:last-child{margin-inline-start:auto}
+
+  /* ---- smooth everywhere: screens ease in, things arrive one after another, buttons give a soft press ---- */
+  .screen.on:not(#s-game) > *:not(#kk-game):not(#kk-over):not(#kk-toast){animation:kidIn .42s cubic-bezier(.22,.9,.3,1) backwards}
+  .screen.on > *:nth-child(2){animation-delay:.04s}.screen.on > *:nth-child(3){animation-delay:.08s}.screen.on > *:nth-child(4){animation-delay:.12s}
+  .screen.on > *:nth-child(5){animation-delay:.16s}.screen.on > *:nth-child(6){animation-delay:.2s}.screen.on > *:nth-child(n+7){animation-delay:.24s}
+  @keyframes kidIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .screen.on .t-grid .t-card{animation:kidIn .4s cubic-bezier(.22,.9,.3,1) backwards}
+  .t-grid .t-card:nth-child(2){animation-delay:.05s}.t-grid .t-card:nth-child(3){animation-delay:.1s}.t-grid .t-card:nth-child(4){animation-delay:.15s}
+  .t-grid .t-card:nth-child(5){animation-delay:.2s}.t-grid .t-card:nth-child(6){animation-delay:.25s}.t-grid .t-card:nth-child(n+7){animation-delay:.3s}
+  button,.btn{transition:transform .16s cubic-bezier(.3,1.5,.5,1),background-color .2s,border-color .2s,box-shadow .2s,opacity .2s,filter .2s,color .2s}
+  button:not(:disabled):active,.btn:not(:disabled):active{transform:scale(.96)}
+  @media (hover:hover){ .g-card:not(:disabled):hover,.t-card:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.3)} .btn:not(:disabled):hover{filter:brightness(1.07)} }
+  .w-opts button{animation:wIn .32s cubic-bezier(.22,.9,.3,1) backwards}
+  .w-opts button:nth-child(2){animation-delay:.05s}.w-opts button:nth-child(3){animation-delay:.1s}.w-opts button:nth-child(4){animation-delay:.15s}
+  .w-opts button.right{animation:okPop .45s cubic-bezier(.3,1.6,.5,1)}
+  .w-opts button.wrong{animation:noShake .4s}
+  @keyframes okPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+  @keyframes noShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  .w-prog i,.timer i{transition:width .45s cubic-bezier(.22,.9,.3,1)}
+  #kk-over > *{animation:kidIn .4s cubic-bezier(.22,.9,.3,1) backwards}
+  #kk-over > *:nth-child(2){animation-delay:.08s}#kk-over > *:nth-child(3){animation-delay:.16s}#kk-over > *:nth-child(4){animation-delay:.24s}#kk-over > *:nth-child(n+5){animation-delay:.32s}
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important} }
 </style>
 </head>
 <body>
@@ -3028,11 +3050,17 @@
     burstConfetti(right);
   }
 
+  // a score that counts up instead of just appearing
+  function countUp(el, to){
+    if (!el) return; const t0 = performance.now(), dur = Math.min(1200, 300 + Math.abs(to)*3);
+    const step = now => { const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to*e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
   function endGame(){
     sfx.fanfare(); $("final-banner").style.display = "none";
     stopAudio();
     const S = scene3d;
-    $("e-score").textContent = game.score;
+    countUp($("e-score"), game.score);
     $("e-lbl").textContent = t("endLbl", {c:game.correct, n:game.songs.length, b:game.best});
     const outRank = c => c.out ? c.outAt : 1e9;          // elimination: whoever lasted longest ranks higher
     const ranked = S.chars.slice().sort((a,b) => game.elim ? (outRank(b) - outRank(a)) || (b.score - a.score) : b.score - a.score);
@@ -3985,7 +4013,7 @@
     let best = 0; try { best = +localStorage.getItem("wsi-who-best") || 0; } catch(_){}
     if (wq.score > best){ best = wq.score; try { localStorage.setItem("wsi-who-best", best); } catch(_){} }
     const coins = Math.floor(wq.score / 50); if (coins){ shop.coins += coins; saveShop(); }
-    $("w-final").textContent = wq.score;
+    countUp($("w-final"), wq.score);
     $("w-endlbl").textContent = t("whoEnd", { c:wq.right, n:wq.log.length, b:best }) + (coins ? "  ·  🪙 +" + coins : "");
     $("w-list").innerHTML = wq.log.map(x => `<div>${x.p.photo ? `<img src="${esc(x.p.photo)}" alt="">` : `<span class="ph">👤</span>`}<span>${x.ok ? "✅" : "❌"}</span><span>${esc(x.p.name)}</span></div>`).join("");
     $("w-play").style.display = "none"; $("w-end").style.display = "";
@@ -4015,12 +4043,15 @@
   window.DILAN = { t, show, sfx, beep, sfxCtx, esc, shuffle, confettiShower, getLang:() => lang, isOwner, portrait,
     myLook:() => lookToChar(myLook), myLookRaw:() => myLook, randomLook:() => randomLook(Math.random), lookToChar,
     myName:() => { try { return latinName(localStorage.getItem("wsi-name") || "").trim(); } catch(_){ return ""; } },
-    addCoins(n){ shop.coins += n; saveShop(); try { renderLook(); } catch(_){} }, langCbs:[] };
+    addCoins(n){ shop.coins += n; saveShop(); try { renderLook(); } catch(_){} }, langCbs:[],
+    // a working 30-second clip link for a song (used by the table-game radio)
+    async findClip(artist, title){ const e = { artist, title }; try { return (await findPreview(e)) ? e.src : null; } catch(_){ return null; } } };
   applyLang();
 })();
 </script>
 <script src="konkan-rules.js"></script>
 <script src="konkan.js"></script>
 <script src="progress.js"></script>
+<script src="radio.js"></script>
 </body>
 </html>
