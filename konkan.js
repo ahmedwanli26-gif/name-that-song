@@ -1130,6 +1130,8 @@
   let rzT = 0;
   const redraw = () => { clearTimeout(rzT); rzT = setTimeout(() => { if (G && document.querySelector("#s-konkan.on")) renderNow(); }, 120); };
   addEventListener("resize", redraw); addEventListener("orientationchange", redraw); document.addEventListener("fullscreenchange", redraw);
+  window.__debugState = () => "konkan: screen=" + !!document.querySelector("#s-konkan.on") + " setup=" + $("kk-setup").style.display + " game=" + $("kk-game").style.display
+    + " G=" + !!G + (G ? " online=" + !!G.online + " round=" + G.round + " turn=" + G.turn + " phase=" + G.phase + " hand=" + (G.players && G.players[0].hand.length) : "") + " ON.id=" + !!ON.id + " round-text=" + JSON.stringify($("kk-round").textContent);
   // WATCHDOG: the table is showing but nothing was drawn (seen on one phone, sideways). Record what state we are in,
   // report it (anonymous), and repair: draw again, or go back to the start screen if there is no game.
   let emptyTicks = 0, watchReported = 0;

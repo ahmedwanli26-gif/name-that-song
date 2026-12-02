@@ -187,7 +187,7 @@
         <div class="st-row"><span>✨ ${tt("motion")}</span>${seg("motion", [{ v:"full", html:tt("full") }, { v:"reduced", html:tt("reduced") }], mo)}</div></div>
       ${D.pwa ? `<div class="st-group"><h3>${D.pwa.tt("app")}</h3>${D.pwa.standalone() ? `<p class="st-note" style="margin:8px 0">${D.pwa.tt("installed")}</p>`
         : `<button class="btn primary" id="st-install" style="margin:10px 0 6px"${D.pwa.canInstall() || D.pwa.isIOS ? "" : " disabled"}>${D.pwa.tt("install")}</button><p class="st-note" style="margin:0 0 10px">${D.pwa.isIOS ? D.pwa.tt("iosHow") : D.pwa.canInstall() ? D.pwa.tt("installNote") : D.pwa.tt("noInstall")}</p>`}</div>` : ""}
-      <div class="st-group"><h3>${tt("about")}</h3><p class="st-note" style="margin:8px 0 10px">${tt("aboutTx")}</p></div>`;
+      <div class="st-group"><h3>${tt("about")}</h3><p class="st-note" style="margin:8px 0 10px">${tt("aboutTx")}</p><p class="st-note" style="margin:0 0 10px;opacity:.7">v${window.DILAN_VERSION || "?"}</p></div>`;
     ss.querySelectorAll(".seg").forEach(sg2 => sg2.querySelectorAll("button").forEach(b => b.onclick = () => {
       const k = sg2.dataset.k, v = b.dataset.v;
       if (k === "lang") D.setLang(v);

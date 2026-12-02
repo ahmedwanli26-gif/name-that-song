@@ -15,5 +15,19 @@
   addEventListener("error", e => report(e.message, e.filename, e.lineno));
   addEventListener("unhandledrejection", e => report("promise: " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)));
   window.__report = report;
+  window.__errs = [];
+  addEventListener("error", e => window.__errs.push((e.message || "") + " @" + String(e.filename || "").split("/").pop() + ":" + (e.lineno | 0)));
+  addEventListener("unhandledrejection", e => window.__errs.push("promise: " + ((e.reason && e.reason.message) || e.reason)));
+  // ?debug=1 → a small panel with the version, the last errors and the game's state (for finding phone-only problems from a screenshot)
+  if (/[?&]debug/.test(location.search)) addEventListener("DOMContentLoaded", () => {
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:4px;top:4px;z-index:99999;max-width:min(92vw,520px);background:rgba(0,0,0,.85);color:#9f9;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;word-break:break-all";
+    document.body.appendChild(box);
+    setInterval(() => {
+      const st = typeof window.__debugState === "function" ? (() => { try { return window.__debugState(); } catch (e){ return "state error: " + e.message; } })() : "-";
+      box.textContent = "v" + (window.DILAN_VERSION || "?") + "  " + innerWidth + "x" + innerHeight + (document.fullscreenElement ? " full" : "") + (matchMedia("(display-mode: standalone)").matches ? " app" : "")
+        + "\n" + st + "\nerrors: " + (window.__errs.length ? window.__errs.slice(-4).join("\n") : "none") + (window.__lastErr ? "\nlast: " + window.__lastErr : "");
+    }, 500);
+  });
   const ce = console.error; console.error = function(){ try { window.__lastErr = "console: " + [].map.call(arguments, String).join(" ").slice(0, 200); } catch(_){} return ce.apply(console, arguments); };
 })();
