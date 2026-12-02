@@ -97,7 +97,7 @@
     if (!G) return;
     const w = G.trick[X.winner(G.trick)].seat, pain = G.trick.some(p => (G.contract === "king" && X.isKH(p.card)) || (G.contract === "queens" && X.isQ(p.card)) || (G.contract === "diamonds" && p.card.s === 2));
     const to = (w === 0 ? $("tx-myseat") : seatEl(w)).getBoundingClientRect();
-    document.querySelectorAll("#tx-trick .kk-card").forEach((el, k) => K.fly(el.getBoundingClientRect(), to, `<div class="kk-card back"></div>`, { delay:k*50, ms:380 }));
+    K.gather(K.cardsOf("#tx-trick .kk-card"), to);
     G.trick.forEach(p => { G.won[w].push(p.card); G.seen.add(p.card.id); }); G.nT[w]++; G.nTricks++;
     K.toast("tx-toast", w === 0 ? tt("tookMe") : tt("took", { n:G.players[w].name }));
     if (pain && w !== 0) K.botReact("tx", w, "bad"); else if (pain) K.botReact("tx", 1 + (Math.random()*3|0), "win");
@@ -157,8 +157,9 @@
     renderNow();
     if (performance.now() - (G.dealT || 0) < 700) return;
     document.querySelectorAll("#tx-game .kk-card[data-id]").forEach(el => {
-      const was = before.get(el.dataset.id); if (was) return K.glide(el, was, 320);
-      const p = G.trick.find(x => String(x.card.id) === el.dataset.id); if (p && p.seat) K.glide(el, seatRects[p.seat - 1], 380);
+      const onTable = !!el.closest("#tx-trick"), was = before.get(el.dataset.id);
+      if (was){ const t = K.glide(el, was, 320); if (onTable && t) K.slap(el, t - 40); return; }
+      const p = G.trick.find(x => String(x.card.id) === el.dataset.id); if (p && p.seat){ const t = K.glide(el, seatRects[p.seat - 1], 380); if (t) K.slap(el, t - 40); }
     });
   }
   function renderNow(){

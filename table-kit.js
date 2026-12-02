@@ -88,11 +88,11 @@
   }
   // a card moved from `from` (old screen rect) to where it is now: it lifts in an arc, turns a little in the air, and lands with a soft bounce
   function glide(el, from, ms, delay){
-    if (!from || still()) return;
-    const to = el.getBoundingClientRect(); if (!to.width) return;
+    if (!from || still()) return 0;
+    const to = el.getBoundingClientRect(); if (!to.width) return 0;
     let dx = (from.left + from.width/2) - (to.left + to.width/2), dy = (from.top + from.height/2) - (to.top + to.height/2);
     const dist = Math.hypot(dx, dy), sc = from.width/to.width;
-    if (dist < 2 && Math.abs(sc - 1) < 0.02) return;
+    if (dist < 2 && Math.abs(sc - 1) < 0.02) return 0;
     const pa = parentAngle(el); if (pa){ const c = Math.cos(-pa), s = Math.sin(-pa); [dx, dy] = [dx*c - dy*s, dx*s + dy*c]; }
     const short = dist < 60;                                       // little shuffles inside a hand: no arc, no spin
     const lift = short ? 0 : Math.min(70, dist*0.18), spin = short ? 0 : Math.max(-14, Math.min(14, -dx/30));
@@ -103,6 +103,7 @@
       { translate:"0px 0px", rotate:`${short ? 0 : -spin*0.12}deg`, scale:`${short ? 1 : 0.97}`, zIndex:2000, offset:0.86 },
       { translate:"0px 0px", rotate:"0deg", scale:"1", zIndex:2000, offset:1 }
     ], { duration:dur, delay:delay || 0, easing:SETTLE, fill:"backwards" });
+    return dur + (delay || 0);
   }
   // a stand-in card flying between two places (things you can't see: an opponent's draw, a trick going to its winner)
   function fly(from, to, html, o = {}){
@@ -132,6 +133,39 @@
     if (!el || still()) return;
     el.animate([{ scale:"1.12", offset:0 }, { scale:"0.96", offset:0.6 }, { scale:"1", offset:1 }], { duration:260, delay, easing:"ease-out" });
   }
+  // a played card hitting the table: a quick squash and settle, a little dust of shadow, and a slap – right when it touches down
+  function slap(el, delay = 0){
+    if (!el || still()) return;
+    el.animate([{ scale:"1.14", offset:0 }, { scale:"0.93", offset:0.35 }, { scale:"1.03", offset:0.7 }, { scale:"1", offset:1 }], { duration:230, delay, easing:"ease-out" });
+    el.animate([{ boxShadow:"0 0 0 rgba(0,0,0,0)" }, { boxShadow:"0 0 0 7px rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.45)", offset:0.3 }, { boxShadow:"0 2px 6px rgba(0,0,0,.35)" }], { duration:320, delay });
+    setTimeout(() => { try { D.sfx.slap && D.sfx.slap(); } catch(_){} }, delay);
+  }
+  // a trick / captured pile: the cards slide together into a neat stack, then the stack slides to whoever took it
+  // items: [{ r:rect, html }] (the cards as they are now)
+  function gather(items, to, o = {}){
+    if (!items.length || !to || still()) return;
+    const cx = items.reduce((s, it) => s + it.r.left + it.r.width/2, 0)/items.length, cy = items.reduce((s, it) => s + it.r.top + it.r.height/2, 0)/items.length;
+    const tx = to.left + to.width/2, ty = to.top + to.height/2;
+    items.forEach((it, k) => {
+      const g = ghost(it.r, "kk-card kk-fly"); g.outerHTML; const w = document.createElement("div"); w.innerHTML = it.html; const face = w.firstElementChild;
+      if (face){ g.className = face.className + " kk-fly"; g.innerHTML = face.innerHTML; }
+      g.style.zIndex = 70 + k;
+      const sx = cx - (it.r.left + it.r.width/2) + k*1.5, sy = cy - (it.r.top + it.r.height/2) - k*1.5;
+      const ex = tx - (it.r.left + it.r.width/2), ey = ty - (it.r.top + it.r.height/2);
+      g.animate([
+        { translate:"0px 0px", rotate:`${getRot(it)}deg`, scale:"1", opacity:1 },
+        { translate:`${sx}px ${sy}px`, rotate:`${tiltOf(k + 3, 4)}deg`, scale:"1", opacity:1, offset:0.42 },
+        { translate:`${sx}px ${sy}px`, rotate:`${tiltOf(k + 3, 4)}deg`, scale:"1", opacity:1, offset:0.55 },
+        { translate:`${ex}px ${ey}px`, rotate:"0deg", scale:`${o.scale || 0.45}`, opacity:0.15 }
+      ], { duration:o.ms || 640, delay:o.delay || 0, easing:"cubic-bezier(.4,.1,.3,1)", fill:"both" }).onfinish = () => g.remove();
+      setTimeout(() => g.remove(), 3000);
+    });
+    setTimeout(() => { try { D.sfx.sweep && D.sfx.sweep(); } catch(_){} }, (o.delay || 0) + (o.ms || 640)*0.5);
+  }
+  const getRot = it => it.rot || 0;
+  // the cards inside a container as gather() items, including how they are turned on the table
+  function cardsOf(sel){ return [...document.querySelectorAll(sel)].map(el => { const p = el.parentElement, t = p && getComputedStyle(p).transform, m = t && t !== "none" && t.match(/matrix\(([^)]+)\)/);
+    const rot = m ? Math.atan2(+m[1].split(",")[1], +m[1].split(",")[0])*180/Math.PI : 0; return { r:el.getBoundingClientRect(), html:el.outerHTML, rot }; }); }
   // cards fly from a deck to each target when a round is dealt – one at a time, round the table, each in a small arc
   function deal(fromEl, targets, n, delay = 0){
     if (!fromEl || still()) return;
@@ -231,5 +265,5 @@
   function mePlayer(name){ return { name, me:true, look:D.myLook(), key:"me:" + JSON.stringify(D.myLookRaw()), lvl:D.level ? D.level() : 1 }; }
 
   D.table = { SUITS, RANKS, RED, BOTS, deck52, cardHTML, cardName, fanHTML, seatHTML, ring, PHRASES, EMOJIS, phraseText, bubble, emotePanel, botReact,
-              toast, flash, snap, glide, fly, flip, land, tiltOf, deal, sweep, riffle, dealInto, dragger, springBack, wobble, wait, still, register, onTable, botPlayer, mePlayer };
+              toast, flash, snap, glide, fly, flip, land, slap, gather, cardsOf, tiltOf, deal, sweep, riffle, dealInto, dragger, springBack, wobble, wait, still, register, onTable, botPlayer, mePlayer };
 })();

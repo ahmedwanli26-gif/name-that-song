@@ -487,12 +487,12 @@
     clearTimeout(flipCards.t); flipCards.t = setTimeout(() => clip.forEach(z => z.style.overflow = ""), 800);
     document.querySelectorAll("#kk-game .kk-card[data-id]").forEach(el => {
       const id = el.dataset.id, was = S.m.get(id);
-      if (was){ glide(el, was, 340); return; }
+      if (was){ const t = glide(el, was, 340); if (t && el.closest("#kk-pile") && D.table) D.table.slap(el, t - 40); return; }
       if (dealing) return;
       // a card nobody could see before: where did it come from?
       const inHand = !!el.closest("#kk-hand"), inPile = !!el.closest("#kk-pile"), zone = el.closest(".kk-zone");
       if (inHand && String(G.lastDrawn) === id){ glide(el, S.stockRect); if (D.table) D.table.flip(el, 40); return; }   // a drawn card turns over as it arrives
-      if (inPile && id === topId && S.turn !== 0) return glide(el, seatRect(S.turn), 420);
+      if (inPile && id === topId && S.turn !== 0){ const t = glide(el, seatRect(S.turn), 420); if (t && D.table) D.table.slap(el, t - 40); return; }
       if (zone){ const m = G.melds.find(x => x.cards.some(c => String(c.id) === id)); if (m && m.owner !== 0) glide(el, seatRect(m.owner), 420, (k++)*40); }
     });
     // someone else drew: a card back flies from the deck (or the top discard) to their seat
@@ -1024,7 +1024,7 @@
   $("kk-b-sort").onclick = () => { if (!G) return;
     G.sortBy = SORTS[(SORTS.indexOf(G.sortBy) + 1) % SORTS.length]; sortHand(me()); handPos().clear();
     if (G.online){ ON.order = me().hand.map(c => c.id); ON.sortBy = G.sortBy; }
-    toast(tt("sortedBy", { s:tt({ groups:"sGroups", suit:"sSuit", rank:"sRank" }[G.sortBy]) })); D.sfx.click(); render(); };
+    toast(tt("sortedBy", { s:tt({ groups:"sGroups", suit:"sSuit", rank:"sRank" }[G.sortBy]) })); (D.sfx.fan || D.sfx.click)(); render(); };
   // =============== ONLINE TABLES ===============
   const lookFor = (seat, i) => seat.look ? D.lookToChar(seat.look) : (ON.botLooks[seat.name] = ON.botLooks[seat.name] || D.randomLook());
   async function api(path, body){

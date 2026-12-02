@@ -97,7 +97,7 @@
     const w = G.trick[T.winner(G.trick, G.trump)].seat;
     G.tricks[T.team(w)]++; G.trick.forEach(p => G.seen.add(p.card.id));
     const to = seatEl(w === 0 ? -1 : w) || $("tn-myseat");
-    document.querySelectorAll("#tn-trick .kk-card").forEach((el, k) => K.fly(el.getBoundingClientRect(), (w === 0 ? $("tn-myseat") : to).getBoundingClientRect(), `<div class="kk-card back"></div>`, { delay:k*50, ms:380 }));
+    K.gather(K.cardsOf("#tn-trick .kk-card"), (w === 0 ? $("tn-myseat") : to).getBoundingClientRect());
     K.toast("tn-toast", w === 0 ? tt("tookMe") : tt("took", { n:G.players[w].name }));
     if (T.team(w) === 0 && w !== 0 && Math.random() < 0.15) K.botReact("tn", w, "good");
     G.last = G.trick; G.trick = []; G.busy = false; G.turn = w;
@@ -143,9 +143,10 @@
     if (performance.now() - (G.dealT || 0) < 700) return;
     document.querySelectorAll("#tn-game .kk-card[data-id]").forEach(el => {
       const was = before.get(el.dataset.id);
-      if (was) return K.glide(el, was, 320);
+      const onTable = !!el.closest("#tn-trick");
+      if (was){ const t = K.glide(el, was, 320); if (onTable && t) K.slap(el, t - 40); return; }
       const p = G.trick.find(x => String(x.card.id) === el.dataset.id);
-      if (p && p.seat) K.glide(el, seatRects[p.seat - 1], 380);
+      if (p && p.seat){ const t = K.glide(el, seatRects[p.seat - 1], 380); if (t) K.slap(el, t - 40); }
     });
   }
   function renderNow(){

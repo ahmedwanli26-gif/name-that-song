@@ -82,11 +82,11 @@
     }
     G.busy = false; nextTurn();
   }
-  const pileRects = () => [...document.querySelectorAll("#pa-pile .kk-card")].map(el => el.getBoundingClientRect());
+  const pileRects = () => K.cardsOf("#pa-pile .kk-card");
   // the pile flies to whoever took it; a Pasra gets a big gold flash
   function takeFx(pi, bonus, rects){
     const to = pi === 0 ? $("pa-mytook") : $("pa-opptook"), name = G.players[pi].name;
-    if (to) rects.forEach((r, k) => K.fly(r, to.getBoundingClientRect(), `<div class="kk-card back"></div>`, { delay:k*40, ms:420 }));
+    if (to) K.gather(rects, to.getBoundingClientRect(), { ms:700 });
     if (bonus){
       K.flash(tt("pasra", { p:bonus }), true);
       try { D.sfx.correct(); } catch(_){}
@@ -228,8 +228,9 @@
     if (performance.now() - (G.dealT || 0) < 700) return;
     document.querySelectorAll("#pa-game .kk-card[data-id]").forEach(el => {
       const was = before.get(el.dataset.id);
-      if (was) K.glide(el, was, 380);
-      else if (el.closest("#pa-pile") && G.turn === 1) K.glide(el, oppRect, 420);
+      const onPile = !!el.closest("#pa-pile");
+      if (was){ const t = K.glide(el, was, 380); if (onPile && t) K.slap(el, t - 40); }
+      else if (onPile && G.turn === 1){ const t = K.glide(el, oppRect, 420); if (t) K.slap(el, t - 40); }
     });
   }
   function renderNow(){

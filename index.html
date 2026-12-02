@@ -1106,14 +1106,33 @@
     src.buffer = buf; f.type = "highpass"; f.frequency.value = hp || 1500; g.gain.value = vol || 0.2;
     src.connect(f); f.connect(g); g.connect(c.destination); src.start(t0);
   }
+  // real recorded card sounds (Kenney "Casino Audio", CC0 – sfx/LICENSE-kenney-casino-audio.txt); loaded on the first tap.
+  // Each play picks one of the takes and nudges the pitch a little, so repeats never sound robotic. Until they load, the made-up sounds below play.
+  const SAMPLES = { riffle:["riffle"], slap:["slap-1", "slap-2", "slap-3"], flick:["flick-1", "flick-2", "flick-3"], sweep:["sweep-1", "sweep-2"], fan:["fan"] };
+  const sbuf = {};
+  function loadSamples(){
+    const c = sfxCtx(); if (!c || loadSamples.done) return; loadSamples.done = true;
+    Object.values(SAMPLES).flat().forEach(n => fetch("sfx/" + n + ".mp3").then(r => r.ok ? r.arrayBuffer() : null)
+      .then(b => b && new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { if (buf) sbuf[n] = buf; }).catch(() => {}));
+  }
+  addEventListener("pointerdown", loadSamples, { once:true, capture:true });
+  function sample(kind, vol, at, rate){
+    const c = sfxCtx(); if (!c) return false; if (!sfxOn) return true;
+    const list = SAMPLES[kind].filter(n => sbuf[n]); if (!list.length){ loadSamples(); return false; }
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = sbuf[list[Math.random()*list.length | 0]]; src.playbackRate.value = rate || (0.93 + Math.random()*0.14);
+    g.gain.value = vol; src.connect(g); g.connect(c.destination); src.start(c.currentTime + (at || 0)); return true;
+  }
   const sfx = {
     tick(n){ tone(n === 1 ? 1500 : 1100, 0, 0.07, "square", 0.05); },
     correct(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, i*0.08, 0.2, "triangle", 0.13)); },
     wrong(){ noise(0, 0.45, 0.22, 2500); tone(220, 0, 0.4, "sawtooth", 0.05, 70); },
     click(){ tone(700, 0, 0.12, "sine", 0.12, 1400); },
-    riffle(){ for (let i = 0; i < 16; i++) noise(0.24 + i*0.021 + Math.random()*0.006, 0.028, 0.07 + Math.random()*0.03, 2600 + Math.random()*1500); },
-    sweep(){ noise(0, 0.32, 0.06, 900); },
-    flick(){ noise(0, 0.035, 0.05 + Math.random()*0.02, 2800 + Math.random()*900); },
+    riffle(){ if (sample("riffle", 0.9, 0.12, 1)) return; for (let i = 0; i < 16; i++) noise(0.24 + i*0.021 + Math.random()*0.006, 0.028, 0.07 + Math.random()*0.03, 2600 + Math.random()*1500); },
+    sweep(){ if (sample("sweep", 0.55)) return; noise(0, 0.32, 0.06, 900); },
+    flick(){ if (sample("flick", 0.45)) return; noise(0, 0.035, 0.05 + Math.random()*0.02, 2800 + Math.random()*900); },
+    fan(){ if (sample("fan", 0.6)) return; noise(0, 0.25, 0.05, 2000); },
+    slap(){ if (sample("slap", 0.85)) return; noise(0, 0.05, 0.16 + Math.random()*0.04, 700 + Math.random()*300); tone(150 + Math.random()*30, 0, 0.07, "sine", 0.08, 90); },
     start(){ [262, 330, 392, 523, 659].forEach((f, i) => tone(f, i*0.07, 0.18, "triangle", 0.1)); },
     final(){ for (let i=0;i<10;i++) noise(i*0.05, 0.05, 0.07 + i*0.012, 800); tone(392, 0.55, 0.3, "triangle", 0.12); tone(784, 0.7, 0.4, "triangle", 0.12); },
     fanfare(){ [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i*0.13, i === 6 ? 0.6 : 0.22, "triangle", 0.13)); }
@@ -4064,7 +4083,7 @@
     // a working 30-second clip link for a song (used by the table-game radio)
     showCbs:[], langs:() => Object.keys(T),
     setLang(l){ if (!T[l]) return; lang = l; try { localStorage.setItem("wsi-lang", lang); } catch(_){} applyLang(); },
-    sound:() => sfxOn, music:() => musicOn,
+    sound:() => sfxOn, music:() => musicOn, samples:() => Object.keys(sbuf),
     async findClip(artist, title){ const e = { artist, title }; try { return (await findPreview(e)) ? e.src : null; } catch(_){ return null; } } };
   applyLang();
 })();
