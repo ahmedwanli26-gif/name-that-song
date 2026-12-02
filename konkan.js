@@ -551,7 +551,10 @@
     if ($("kk-cancel")) $("kk-cancel").onclick = onCancelPending;
     // the hand tidies itself whenever cards come in or go out (you can still move cards around in between)
     const hk = me().hand.map(c => c.id).sort((a, b) => a - b).join(",");
-    if (hk !== lastHandKey){ if (lastHandKey !== null){ sortHand(me()); handPos().clear(); if (G.online) ON.order = me().hand.map(c => c.id); } lastHandKey = hk; }
+    if (hk !== lastHandKey){
+      const prev = new Set((lastHandKey || "").split(",").filter(Boolean).map(Number)), kept = me().hand.filter(c => prev.has(c.id)).length;
+      if (lastHandKey !== null && kept < me().hand.length/2){ sortHand(me()); if (G.online) ON.order = me().hand.map(c => c.id); }   // a new deal: start sorted
+      lastHandKey = hk; }
     renderHand();
     $("kk-b-undo").style.display = myTurn && G.mustUse && !G.pending.length ? "" : "none";
     // the big button does what makes sense right now: lay the picked cards, throw the picked card, or finish (Konkan!)
@@ -575,42 +578,31 @@
   const handPos = () => G && G.online ? (ON.pos = ON.pos || new Map()) : soloPos;
   function renderHand(){
     const hand = me().hand, box = $("kk-hand"), W = Math.max(280, box.clientWidth || 340), n = hand.length;
-    // card size: as big as the width allows, but the hand never takes more than about a third of the screen height
-    const H = window.innerHeight || 800, cap = (W > 600 ? 92 : 72)*(D.cardScale ? D.cardScale() : 1);   // card size from Settings
+    const H = window.innerHeight || 800, scale = D.cardScale ? D.cardScale() : 1, cap = (W > 600 ? 92 : 72)*scale;
     const land = W > H*1.25 && H < 620;
-    const one = Math.min(cap, (H*(land ? 0.3 : 0.22) - 20)/1.4), oneFits = land || n <= 8 || (n - 1)*one*0.6 + one <= W - 8;
-    const perRow = oneFits ? Math.max(1, n) : Math.ceil(n/2), rows = oneFits ? 1 : 2;
-    const cw = Math.max(44, rows === 1 ? Math.min(one, (W - 8)/Math.max(4.2, 1 + (n - 1)*0.6)) : Math.min(cap, (H*0.34 - 20)/(1.4*1.62), (W - 8)/Math.max(4.2, perRow*0.62))), ch = Math.round(cw*1.4);
-    const step = perRow > 1 ? Math.min(cw*0.86, (W - cw - 6)/(perRow - 1)) : 0, gap = Math.round(ch*0.62), top0 = 16;
-    const rowLen = r => r === 0 ? Math.min(perRow, n) : n - perRow;
-    const start = r => (W - (cw + step*(rowLen(r) - 1)))/2;
-    HL = { perRow, rows, step, gap, top0, start, rowLen, n };
-    const boxH = top0 + ch + (rows - 1)*gap + 4;
-    box.style.height = boxH + "px";
+    let perRow, rows, cw;
+    if (land){
+      // sideways phone (like the big card apps): ONE row of big cards across the whole screen, running a little off the bottom edge
+      rows = 1; perRow = Math.max(1, n);
+      cw = Math.max(46, Math.min(H*0.205*scale, 104, (W - 8)/Math.max(3.2, 1 + (n - 1)*0.42)));
+    } else {
+      const one = Math.min(cap, (H*0.22 - 20)/1.4), oneFits = n <= 8 || (n - 1)*one*0.6 + one <= W - 8;
+      perRow = oneFits ? Math.max(1, n) : Math.ceil(n/2); rows = oneFits ? 1 : 2;
+      cw = Math.max(44, rows === 1 ? Math.min(one, (W - 8)/Math.max(4.2, 1 + (n - 1)*0.6)) : Math.min(cap, (H*0.34 - 20)/(1.4*1.62), (W - 8)/Math.max(4.2, perRow*0.62)));
+    }
+    const ch = Math.round(cw*1.4);
+    const step = perRow > 1 ? Math.min(cw*(land ? 0.84 : 0.86), (W - cw - 8)/(perRow - 1)) : 0, gap = Math.round(ch*0.62), top0 = land ? 10 : 16;
+    const rowLen = (r, cnt) => r === 0 ? Math.min(perRow, cnt) : cnt - perRow;
+    // the spot of the i-th card (cards are always one neat, ordered row – or two rows on an upright phone)
+    const slot = (i, cnt = n) => { const r = i < perRow ? 0 : 1, col = r ? i - perRow : i; return { x:(W - (cw + step*(rowLen(r, cnt) - 1)))/2 + col*step, y:top0 + r*gap }; };
+    HL = { perRow, rows, step, gap, top0, n, cw, ch, slot, land };
+    box.style.height = (land ? top0 + Math.round(ch*0.86) : top0 + ch + (rows - 1)*gap + 4) + "px";
     box.style.setProperty("--cw", cw + "px"); box.style.setProperty("--ch", ch + "px");
     const dealing = !D.table && performance.now() - (G.dealT || 0) < 700;
     const tag = {}; handGroups(hand).forEach((m, k) => m.forEach(c => tag[c.id] = TAGS[k % TAGS.length]));
-    // where each card goes: your own spot if you've moved cards around, otherwise neat rows
-    const P = handPos(), maxX = Math.max(1, W - cw), maxY = Math.max(1, boxH - top0 - ch);
-    if (P.size && !hand.some(c => P.has(c.id))) P.clear();               // a new deal: start neat again
-    const spot = new Map();
-    hand.forEach((c, i) => { const r = i < perRow ? 0 : 1, col = r ? i - perRow : i; spot.set(c.id, { x:start(r) + col*step, y:top0 + r*gap }); });
-    if (P.size){
-      // free mode: saved cards keep their place; a new card goes after the last card of the top row (or the bottom row if that's full)
-      hand.forEach(c => { const p = P.get(c.id); if (p) spot.set(c.id, { x:p.fx*maxX, y:top0 + p.fy*maxY }); });
-      hand.forEach(c => { if (P.has(c.id)) return;
-        const placed = hand.filter(o => P.has(o.id)).map(o => spot.get(o.id));
-        let best = null;
-        for (const ry of [0, 1]){ const y = top0 + ry*Math.min(gap, maxY), row = placed.filter(p => Math.abs(p.y - y) < ch*0.4);
-          const x = row.length ? Math.max(...row.map(p => p.x)) + step : 0; if (x <= maxX){ best = { x, y }; break; } }
-        if (!best) best = { x:maxX, y:top0 };
-        spot.set(c.id, best); P.set(c.id, { fx:best.x/maxX, fy:(best.y - top0)/maxY }); });
-    }
-    HL.free = { P, maxX, maxY, top0, cw, ch };
-    const zOf = c => { const p = spot.get(c.id); return Math.round((p.y - top0)/Math.max(1, ch*0.4))*200 + Math.round(p.x/4) + 1; };
-    box.innerHTML = hand.map((c, i) => { const p = spot.get(c.id);
+    box.innerHTML = hand.map((c, i) => { const p = slot(i);
       return cardHTML(c, "hc " + (G.sel.has(c.id) ? "sel " : "") + (c.id === G.lastDrawn ? "new" : ""))
-        .replace('class="kk-card', `style="left:${p.x}px;top:${p.y}px;z-index:${zOf(c)}${dealing ? `;animation-delay:${300 + i*35}ms` : ""}" class="kk-card${dealing ? " dealt" : ""}`)
+        .replace('class="kk-card', `style="left:${p.x}px;top:${p.y}px;z-index:${i + 1}${dealing ? `;animation-delay:${300 + i*35}ms` : ""}" class="kk-card${dealing ? " dealt" : ""}`)
         .replace(/<\/div>$/, (tag[c.id] ? `<s class="tag" style="--tc:${tag[c.id]}"></s>` : "") + "</div>"); }).join("");
     box.querySelectorAll(".kk-card").forEach(el => el.addEventListener("pointerdown", e => startDrag(e, el)));
   }
@@ -627,42 +619,30 @@
     return null;
   }
   let lastTap = { id:null, at:0 };
-  // where every hand card should be if the dragged card is let go at (x, y):
-  // over empty space it just stays there; over another card it takes that place and the cards after it slide along
-  function handSlots(dragId, base, x, y){
-    const F = HL.free, st = Math.min(HL.step || F.cw*0.6, F.cw*0.62), rowGap = Math.min(HL.gap || F.ch*0.62, F.maxY);
-    const rowYs = F.maxY >= F.ch*0.45 ? [F.top0, F.top0 + rowGap] : [F.top0];
-    const rowOf = yy => rowYs.reduce((b, ry, i) => Math.abs(yy - ry) < Math.abs(yy - rowYs[b]) ? i : b, 0);
-    const out = new Map(); base.forEach((p, k) => { if (k !== dragId) out.set(k, { x:p.x, y:p.y }); });
-    const r = rowOf(y), row = [...out.entries()].filter(([, p]) => rowOf(p.y) === r).sort((a, b) => a[1].x - b[1].x);
-    if (!row.some(([, p]) => Math.abs(p.x - x) < F.cw*0.55)){ out.set(dragId, { x, y }); return out; }
-    const i = row.filter(([, p]) => p.x < x).length, ry = rowYs[r];
-    const list = row.slice(0, i).concat([[dragId, { x:i < row.length ? Math.max(row[i][1].x, i ? row[i - 1][1].x + st : 0) : x, y:ry }]], row.slice(i));
-    for (let j = i + 1; j < list.length; j++){ const p = list[j][1]; if (p.x < list[j - 1][1].x + st) p.x = list[j - 1][1].x + st; }
-    const last = list[list.length - 1][1].x;
-    if (last > F.maxX){                                    // too long for the space: spread the row out evenly
-      const n = list.length, sp = Math.min(st, F.maxX/Math.max(1, n - 1)), start = Math.max(0, Math.min(list[0][1].x, F.maxX - sp*(n - 1)));
-      list.forEach(([, p], k) => p.x = start + k*sp);
-    }
-    list.forEach(([k, p]) => out.set(k, { x:p.x, y:k === dragId ? ry : p.y }));
-    return out;
+  // the hand order if the dragged card is let go at (x, y) inside the hand: it slots in between the two cards under the finger
+  function orderWith(dragId, x, y){
+    const ids = me().hand.map(c => c.id).filter(k => k !== dragId), n = ids.length + 1;
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < n; i++){ const p = HL.slot(i, n), d = Math.abs(p.x + HL.cw/2 - x) + Math.abs(p.y + HL.ch/2 - y)*0.6; if (d < bd){ bd = d; best = i; } }
+    ids.splice(best, 0, dragId); return ids;
   }
   function startDrag(e, el){
     e.preventDefault();
     const id = +el.dataset.id, x0 = e.clientX, y0 = e.clientY, left0 = parseFloat(el.style.left), top0 = parseFloat(el.style.top);
+    const hb0 = $("kk-hand").getBoundingClientRect();
     drag = { id, el, x0, left0, moved:false };
-    const base = new Map(); document.querySelectorAll("#kk-hand .kk-card[data-id]").forEach(c => base.set(+c.dataset.id, { x:parseFloat(c.style.left), y:parseFloat(c.style.top) }));
-    const preview = slots => document.querySelectorAll("#kk-hand .kk-card[data-id]").forEach(c => { const k = +c.dataset.id; if (k === id) return;
-      const p = slots ? slots.get(k) : base.get(k); if (p){ c.style.left = p.x + "px"; c.style.top = p.y + "px"; } });
-    el.setPointerCapture && el.setPointerCapture(e.pointerId);
+    // the other cards slide apart to show where it will go
+    const preview = order => document.querySelectorAll("#kk-hand .kk-card[data-id]").forEach(c => { const k = +c.dataset.id; if (k === id) return;
+      const i = order ? order.indexOf(k) : me().hand.findIndex(x => x.id === k); const p = HL.slot(i); c.style.left = p.x + "px"; c.style.top = p.y + "px"; c.style.zIndex = i + 1; });
+    try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch(_){}
     const move = ev => {
       const dx = ev.clientX - x0, dy = ev.clientY - y0; if (Math.abs(dx) > 6 || Math.abs(dy) > 10) drag.moved = true;
-      if (drag.moved){ el.style.left = (left0 + dx) + "px"; el.style.top = (top0 + dy) + "px"; el.style.zIndex = 999; el.classList.add("drag");
-        const vx = ev.clientX - (drag.lx ?? ev.clientX); drag.lx = ev.clientX; drag.tilt = Math.max(-12, Math.min(12, (drag.tilt || 0)*0.7 + vx*0.6)); el.style.setProperty("--tilt", drag.tilt.toFixed(1) + "deg");
-        const tg = dropTarget(ev, el); document.querySelectorAll(".kk-drop").forEach(x => x.classList.remove("kk-drop")); if (tg && tg.el) tg.el.classList.add("kk-drop");
-        // over the hand: the other cards make room
-        const hb = $("kk-hand").getBoundingClientRect(), inHand = ev.clientY > hb.top - 10 && ev.clientY < hb.bottom + 10;
-        preview(inHand && HL && HL.free ? handSlots(id, base, Math.max(0, Math.min(HL.free.maxX, left0 + dx)), Math.max(HL.free.top0, Math.min(HL.free.top0 + HL.free.maxY, top0 + dy))) : null); }
+      if (!drag.moved) return;
+      el.style.left = (left0 + dx) + "px"; el.style.top = (top0 + dy) + "px"; el.style.zIndex = 999; el.classList.add("drag");
+      const vx = ev.clientX - (drag.lx ?? ev.clientX); drag.lx = ev.clientX; drag.tilt = Math.max(-14, Math.min(14, (drag.tilt || 0)*0.7 + vx*0.7)); el.style.setProperty("--tilt", drag.tilt.toFixed(1) + "deg");
+      const tg = dropTarget(ev, el); document.querySelectorAll(".kk-drop").forEach(x => x.classList.remove("kk-drop")); if (tg && tg.el) tg.el.classList.add("kk-drop");
+      const hb = $("kk-hand").getBoundingClientRect(), inHand = ev.clientY > hb.top - 24;
+      preview(inHand ? orderWith(id, ev.clientX - hb.left, Math.min(ev.clientY, hb.bottom - 4) - hb.top) : null);
     };
     const up = ev => {
       el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
@@ -687,13 +667,15 @@
         if (!G.sel.has(id)) G.sel.add(id);
         if (G.sel.size >= 3){ onLay(); render(); return; }
       }
-      // dropped in the hand: on empty space it stays where you let go; on a card it slots in and the others move along
-      const F = HL.free, P = F.P, hand = me().hand;
-      const nx = Math.max(0, Math.min(F.maxX, left0 + (ev.clientX - x0))), ny = Math.max(F.top0, Math.min(F.top0 + F.maxY, top0 + (ev.clientY - y0)));
-      handSlots(id, base, nx, ny).forEach((p, k) => P.set(k, { fx:p.x/F.maxX, fy:(p.y - F.top0)/F.maxY }));
-      // keep the hand list in the same left-to-right order as the cards on screen
-      hand.sort((a, b) => { const pa = P.get(a.id) || { fx:0, fy:0 }, pb = P.get(b.id) || { fx:0, fy:0 }; return Math.round(pa.fy*2) - Math.round(pb.fy*2) || pa.fx - pb.fx; });
-      if (G.online) ON.order = hand.map(x => x.id); render();
+      // let go in (or near) the hand: the card slots in where you dropped it; anywhere else it goes back to its place
+      const hb = $("kk-hand").getBoundingClientRect();
+      if (ev.clientY > hb.top - 40){
+        const order = orderWith(id, ev.clientX - hb.left, Math.min(ev.clientY, hb.bottom - 4) - hb.top), hand = me().hand;
+        hand.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        if (G.online) ON.order = hand.map(x => x.id);
+        try { D.sfx.flick ? D.sfx.flick() : D.sfx.click(); } catch(_){}
+      }
+      render();
     };
     el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   }
@@ -889,6 +871,7 @@
   .kk-card .tag{position:absolute;top:-1px;left:-1px;width:0;height:0;border-top:calc(var(--cw)*.26) solid var(--tc);border-right:calc(var(--cw)*.26) solid transparent;border-top-left-radius:9px;text-decoration:none}
   /* bottom bar: me, chat, sort, the big button */
   #kk-game #kk-hand{position:relative;z-index:2}
+  .kk-lft,.kk-rgt,.kk-btns{display:contents}
   .kk-bottom{position:relative;z-index:5;display:flex;align-items:center;gap:8px;background:#1f1c1b;border-radius:22px 22px 14px 14px;padding:8px 10px;flex:none}
   #kk-game #kk-myseat .kk-seat{position:relative;flex-direction:column;width:auto;gap:2px}
   #kk-game #kk-myseat .kk-ring{width:52px;height:52px;background:conic-gradient(#f2b632 0 100%, transparent 0)}
@@ -908,28 +891,32 @@
   .kk-duel #kk-game .kk-felt{padding-left:12px;padding-right:12px}
   /* phone held sideways: table on the left, buttons on the right, one long row of cards along the bottom (like the big card apps) */
   @media (orientation:landscape) and (max-height:620px){
-    #kk-game{display:grid !important;grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top side" "felt side" "hand side";gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+    #kk-game{display:grid !important;grid-template-columns:96px minmax(0,1fr) 150px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "left felt right" "hand hand hand";gap:4px 6px;padding:4px 6px 0;overflow:hidden}
     #kk-game>*{max-width:none}
     #kk-game .kk-top{grid-area:top}
-    #kk-game .kk-felt{grid-area:felt;padding:58px 64px 6px;border-width:4px;border-radius:22px}
+    #kk-game .kk-felt{grid-area:felt;padding:54px 60px 6px;border-width:4px;border-radius:22px;min-height:0;overflow:hidden}
     #kk-game #kk-table{grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"top top top" "left mid right" "me me me"}
     .kk-duel #kk-game #kk-table{grid-template-columns:1fr auto 1fr;grid-template-areas:"top top top" ". mid ." "me me me"}
-    .kk-duel #kk-game .kk-felt{padding:58px 10px 6px}
-    #kk-game #kk-hand{grid-area:hand}
-    #kk-game .kk-bottom{grid-area:side;flex-direction:column;justify-content:center;border-radius:14px;padding:6px;gap:6px;min-height:0;overflow:hidden}
-    #kk-game .kk-felt{min-height:0;overflow:hidden}
-    #kk-game .kk-bottom .kk-main{flex:none;width:100%;height:46px;font-size:17px}
-    #kk-game .kk-bottom .kk-meldcol{width:100%}
-    #kk-game .kk-bottom .kk-sumbox{width:100%}
-    #kk-game .kk-bottom .kk-meldbtn{width:100%;height:34px}
+    .kk-duel #kk-game .kk-felt{padding:54px 10px 6px}
+    #kk-game #kk-hand{grid-area:hand;margin:0 -6px;z-index:6}
+    #kk-game .kk-bottom{display:contents}
+    #kk-game .kk-lft{grid-area:left;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding-bottom:4px;min-height:0}
+    #kk-game .kk-lft .kk-btns{display:flex;flex-direction:column;gap:8px}
+    #kk-game .kk-rgt{grid-area:right;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding-bottom:4px;min-height:0}
+    #kk-game .kk-rgt .kk-main{flex:none;width:100%;height:46px;font-size:17px}
+    #kk-game .kk-rgt .kk-meldcol{width:100%;gap:8px}
+    #kk-game .kk-rgt .kk-sumbox{width:100%;padding:8px 12px}
+    #kk-game .kk-rgt .kk-meldbtn{width:100%;height:42px;font-size:16px}
     #kk-game .kk-top .kk-x{width:32px;height:32px;font-size:14px}
     #kk-game .kk-top .kk-pill{padding:3px 10px;font-size:12px}
     #kk-game .kk-seat .kk-ring{width:40px;height:40px}
     #kk-game .kk-seat.top{top:4px}
-    #kk-game #kk-myseat .kk-ring{width:42px;height:42px}
+    #kk-game #kk-myseat .kk-ring{width:58px;height:58px}
+    #kk-game #kk-myseat .kk-nm{display:block;font-size:11px}
     #kk-game .kk-tip{font-size:12px;padding:5px 10px}
-    .kk-deck,.kk-deck .kk-card,.kk-tray #kk-pile .kk-card{width:40px;height:56px}
-  }`;
+    #kk-hand .kk-card.hc{box-shadow:-3px 0 6px rgba(0,0,0,.35)}
+    .kk-deck,.kk-deck .kk-card,.kk-tray #kk-pile .kk-card{width:42px;height:58px}
+    }`;
   document.head.appendChild(css);
   const sec = document.createElement("section");
   sec.className = "screen"; sec.id = "s-konkan";
@@ -976,12 +963,11 @@
       </div>
       <div id="kk-hand"></div>
       <div class="kk-bottom">
-        <div id="kk-myseat"></div>
-        <button class="kk-emo-btn" id="kk-emo-btn" aria-label="Emotes">💬</button>
+        <div class="kk-lft"><div id="kk-myseat"></div><div class="kk-btns"><button class="kk-emo-btn" id="kk-emo-btn" aria-label="Emotes">💬</button>
         <button class="kk-emo-btn" id="kk-b-sort" aria-label="Sort">⇅</button>
-        <button class="kk-emo-btn" id="kk-b-undo" style="display:none" aria-label="Put back">↩</button>
-        <div class="kk-meldcol"><div class="kk-sumbox"><small id="kk-sumlbl"></small><b id="kk-sum">0/51</b></div><button class="kk-meldbtn" id="kk-b-meld" disabled></button></div>
-        <button class="kk-main" id="kk-b-main" disabled></button>
+        <button class="kk-emo-btn" id="kk-b-undo" style="display:none" aria-label="Put back">↩</button></div></div>
+        <div class="kk-rgt"><div class="kk-meldcol"><div class="kk-sumbox"><small id="kk-sumlbl"></small><b id="kk-sum">0/51</b></div><button class="kk-meldbtn" id="kk-b-meld" disabled></button></div>
+        <button class="kk-main" id="kk-b-main" disabled></button></div>
       </div>
       <div class="kk-emo" id="kk-emo" style="display:none"></div>
     </div>
@@ -1136,6 +1122,10 @@
     $("kk-lb-mode").textContent = tt(v.mode === "team" ? "team" : v.mode === "duel" ? "duel" : "solo") + " · " + tt("r_" + (v.rules || "ours")) + " · " + v.rounds + " × " + tt("rounds").toLowerCase();
   }
 
+  // the phone turned, went full screen or the address bar hid: draw the table again for the new size
+  let rzT = 0;
+  const redraw = () => { clearTimeout(rzT); rzT = setTimeout(() => { if (G && document.querySelector("#s-konkan.on")) renderNow(); }, 120); };
+  addEventListener("resize", redraw); addEventListener("orientationchange", redraw); document.addEventListener("fullscreenchange", redraw);
   // open Konkan from the home page
   const card = $("t-konkan");
   if (card){ card.disabled = false; card.onclick = () => { D.show("s-konkan"); window.scrollTo(0, 0); if (!G){ $("kk-setup").style.display = ""; $("kk-game").style.display = "none"; } }; }
