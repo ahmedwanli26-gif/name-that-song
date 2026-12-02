@@ -939,7 +939,15 @@
     #kk-game .kk-top{grid-area:top}
     #kk-game .kk-felt{grid-area:felt;padding:54px 60px 6px;border-width:4px;border-radius:22px;min-height:0;overflow:hidden}
     #kk-game #kk-table{grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"top top top" "left mid right" "me me me"}
-    .kk-duel #kk-game #kk-table{grid-template-columns:1fr auto 1fr;grid-template-areas:"top top top" ". mid ." "me me me"}
+    /* the meld areas must never shrink to nothing (they did: melds only flashed into view while cards moved) */
+    #kk-game #kk-table{grid-template-rows:minmax(36px,auto) minmax(0,1fr) minmax(36px,auto)}
+    #kk-game .kk-zone{min-height:0}
+    /* 1 vs 1: the other side's melds on the left, yours on the right, the deck in the middle - each side gets the whole height */
+    .kk-duel #kk-game #kk-table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"top mid me"}
+    .kk-duel #kk-game #kk-z-top,.kk-duel #kk-game #kk-z-me{height:100%;align-content:center}
+    .kk-duel #kk-game #kk-z-top{justify-content:flex-start}.kk-duel #kk-game #kk-z-me{justify-content:flex-end}
+    /* the tip floats at the bottom of the table instead of taking space */
+    #kk-game #kk-msg{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;pointer-events:none;max-width:70%}
     .kk-duel #kk-game .kk-felt{padding:54px 10px 6px}
     #kk-game #kk-hand{grid-area:hand;margin:0 -6px;z-index:6}
     #kk-game .kk-bottom{display:contents}
