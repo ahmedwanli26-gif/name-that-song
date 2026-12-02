@@ -92,7 +92,7 @@
   function newGame(){
     const names = D.shuffle(BOTS.slice()).slice(0, 3);
     G = { players:[{ name:tt("you"), me:true, look:D.myLook(), key:"me:" + JSON.stringify(D.myLookRaw()) }, ...names.map(n => ({ name:n, look:D.randomLook(), key:"bot:" + n + Math.random() }))]
-            .map(p => Object.assign(p, { total:0, hand:[], opened:false })),
+            .map(p => Object.assign(p, { total:0, hand:[], opened:false, lvl:p.me ? (D.level ? D.level() : 1) : (D.botLevel ? D.botLevel(p.name) : 5) })),
           round:0, rounds:nRounds, teams:kkMode === "team", rulesName:kkRules, dealer:Math.floor(Math.random()*4), melds:[], stock:[], pile:[], turn:0, phase:"draw", sel:new Set(), pending:[], mustUse:null, sortBy:"groups", log:"", busy:false, over:false };
     newRound();
   }
@@ -328,6 +328,8 @@
     const kind = winner >= 0 ? KR.winKind(RS(), G.tl) : "normal";
     const pts = KR.roundScores(RS(), G.players, winner, G.teams, kind);
     const rows = G.players.map((p, i) => { p.total += pts[i]; return { p, pts:pts[i], i }; });
+    if (D.event){ const one = winner === 0 && G.tl.openedNow && !G.tl.added;
+      D.event("kkRound", { won:winner >= 0 && (winner === 0 || (G.teams && teamOf(winner) === 0)), wonMe:winner === 0, oneGo:one, concan:one && KR.isConcan(G.tl.melds) }); }
     const teamTotal = t => G.players.filter((_, i) => teamOf(i) === t).reduce((s, p) => s + p.total, 0);
     const last = G.round >= G.rounds, concanWin = kind === "concan" && last;
     if (winner === 0) D.beep(true); else if (winner > 0) D.beep(false);
@@ -343,7 +345,7 @@
       let myRank = ranking.indexOf(me()) + 1;
       if (G.teams) myRank = concanWin ? (teamOf(winner) === 0 ? 1 : 3) : teamTotal(0) <= teamTotal(1) ? 1 : 3;
       const coins = myRank === 1 ? 40 : myRank === 2 ? 20 : 8;
-      D.addCoins(coins);
+      D.addCoins(coins); if (D.event) D.event("kkGame", { won:myRank === 1, team:G.teams, online:false });
       const headline = G.teams ? (myRank === 1 ? tt("youTeamWin") : tt("themTeamWin")) : win.me ? tt("youWin") : tt("winner", { n:D.esc(win.name) });
       html = `<div class="kk-big">${tt("gameOver")}</div><div class="kk-big" style="font-size:22px">${headline}</div>` + html.replace(/^<div class="kk-big">[^<]*<\/div>/, "") +
         `<p class="kk-coins">${tt("coins", { n:coins })}</p><button class="btn primary" id="kk-again">${tt("again")}</button><button class="btn ghost" id="kk-home" style="margin-top:8px">${tt("back")}</button>`;
@@ -383,7 +385,7 @@
     const pic = D.portrait(p.look, p.key);
     return `<div class="kk-seat ${SEAT_POS[i]} ${G.turn === i && !G.roundOver ? "on" : ""} ${G.teams ? (teamOf(i) === 0 ? "us" : "them") : ""}" data-seat="${i}">
       ${p.me ? "" : `<div class="kk-fan">${fanHTML(p.hand.length)}</div>`}
-      <div class="kk-ring"><div class="kk-av">${pic ? `<img src="${pic}" alt="">` : "👤"}</div></div>
+      <div class="kk-ring"><div class="kk-av">${pic ? `<img src="${pic}" alt="">` : "👤"}</div>${p.lvl ? `<b class="kk-lv">${p.lvl}</b>` : ""}</div>
       <div class="kk-nm">${D.esc(p.name)}${G.teams && i === 2 ? ` <small>🤝</small>` : ""}</div>
       <div class="kk-info">${p.me ? "" : `🂠 ${p.hand.length}`}${p.opened ? ` <span class="ok">✓</span>` : ""} <span class="tot">${p.total}</span></div>
       <div class="kk-bubble${G.bub && G.bub[i] && G.bub[i].until > performance.now() ? " on" : ""}" id="kk-bub-${i}">${G.bub && G.bub[i] ? D.esc(G.bub[i].text) : ""}</div>
@@ -728,7 +730,7 @@
   } catch(_){}
   function emoPanel(){
     $("kk-emo").innerHTML = EMOJIS.map(e => `<button class="e" data-k="${e}">${e}</button>`).join("") + PHRASES.map(ph => `<button data-k="${ph.k}">${D.esc(phraseText(ph.k))}</button>`).join("");
-    $("kk-emo").querySelectorAll("button").forEach(b => b.onclick = () => { if (!G) return; say(0, b.dataset.k); $("kk-emo").style.display = "none"; if (window.__kkSend) window.__kkSend(b.dataset.k); });
+    $("kk-emo").querySelectorAll("button").forEach(b => b.onclick = () => { if (!G) return; say(0, b.dataset.k); $("kk-emo").style.display = "none"; if (D.event) D.event("say"); if (window.__kkSend) window.__kkSend(b.dataset.k); });
   }
   $("kk-emo-btn").onclick = () => { const el = $("kk-emo"); if (el.style.display === "none"){ emoPanel(); el.style.display = ""; } else el.style.display = "none"; };
   $("kk-b-undo").onclick = onUndoTake;
@@ -752,7 +754,7 @@
   async function onlineGo(path, extra){
     const name = myName(); if (!name){ toast(tt("needName")); $("kk-name").focus(); return; }
     D.sfxCtx();
-    const r = await api(path, Object.assign({ name, look:D.myLookRaw(), mode:kkMode, rules:kkRules, rounds:nRounds }, extra || {}));
+    const r = await api(path, Object.assign({ name, look:D.myLookRaw(), lvl:D.level ? D.level() : 1, mode:kkMode, rules:kkRules, rounds:nRounds }, extra || {}));
     if (r.error || !r.id){ toast(tt(r.error || "noroom")); return; }
     ON.id = r.id; ON.code = r.code; ON.awarded = false; ON.order = [];
     try { sessionStorage.setItem("wsi-kk", JSON.stringify({ id:r.id, code:r.code })); } catch(_){}
@@ -784,7 +786,7 @@
     const hand = ON.order.map(id => v.hand.find(c => c.id === id));
     const players = [0, 1, 2, 3].map(l => { const sI = unrot(v, l), seat = v.seats[sI], pl = v.players[sI];
       return { name:l === 0 ? tt("you") : seat.name + (seat.away ? " 💤" : seat.bot ? " 🤖" : ""), me:l === 0, look:lookFor(seat, sI), key:"kk:" + seat.name + JSON.stringify(seat.look),
-               total:pl.total, opened:pl.opened, hand:l === 0 ? hand : new Array(pl.count).fill(0) }; });
+               lvl:l === 0 && D.level ? D.level() : seat.lvl || (D.botLevel ? D.botLevel(seat.name) : 5), total:pl.total, opened:pl.opened, hand:l === 0 ? hand : new Array(pl.count).fill(0) }; });
     const sel = G && G.sel ? G.sel : new Set();
     G = { online:true, players, round:v.round, rounds:v.rounds, teams:v.mode === "team", rulesName:v.rules, tl:{ openedNow:false, added:false, melds:[] }, melds:v.melds.map(m => Object.assign({}, m, { owner:rot(v, m.owner) })),
           pile:v.top ? [v.top] : [], stock:{ length:v.stock }, turn:rot(v, v.turn), phase:v.tphase, pending:v.pending, lastDrawn:v.lastDrawn,
@@ -795,7 +797,10 @@
     if (v.result && v.phase !== "play") showResult(v); else $("kk-over").style.display = "none";
   }
   function showResult(v){
-    const R0 = v.result, last = R0.last, rows = R0.rows.map((r, sI) => ({ r, sI, l:rot(v, sI) }));
+    const R0 = v.result, last = R0.last, rk = v.code + ":" + v.round;
+    if (ON.roundSeen !== rk && D.event){ ON.roundSeen = rk; const meWon = R0.winner === v.me;
+      D.event("kkRound", { won:R0.winner >= 0 && (meWon || (v.mode === "team" && rot(v, R0.winner) % 2 === 0)), wonMe:meWon, oneGo:meWon && !!R0.oneGo, concan:meWon && !!R0.concanShape }); }
+    const rows = R0.rows.map((r, sI) => ({ r, sI, l:rot(v, sI) }));
     const teamTotal = t => rows.filter(x => x.l % 2 === t).reduce((s, x) => s + x.r.total, 0);
     const wl = R0.winner >= 0 ? rot(v, R0.winner) : -1;
     let html = `<div class="kk-big">${wl === 0 ? tt("youWinRound") : wl > 0 ? (v.mode === "team" && wl % 2 === 0 ? tt("teamWinsRound") : tt("roundWin", { n:D.esc(v.seats[R0.winner].name) })) : tt("stockEmpty")}</div>` + kindLine(R0.kind || "normal", last, R0.winner >= 0 ? v.seats[R0.winner].name : "", R0.winner === v.me);
@@ -807,7 +812,7 @@
       const cw = R0.concanWin != null && R0.concanWin >= 0 ? R0.concanWin : -1;
       const won = cw >= 0 ? (v.mode === "team" ? rot(v, cw) % 2 === 0 : cw === v.me) : v.mode === "team" ? teamTotal(0) <= teamTotal(1) : myTotal === best;
       const coins = won ? 40 : 10;
-      if (!ON.awarded){ ON.awarded = true; D.addCoins(coins); if (won){ D.sfx.fanfare(); setTimeout(D.confettiShower, 200); } }
+      if (!ON.awarded){ ON.awarded = true; D.addCoins(coins); if (D.event) D.event("kkGame", { won, team:v.mode === "team", online:true }); if (won){ D.sfx.fanfare(); setTimeout(D.confettiShower, 200); } }
       html = `<div class="kk-big">${tt("gameOver")}</div><div class="kk-big" style="font-size:22px">${won ? (v.mode === "team" ? tt("youTeamWin") : tt("youWin")) : v.mode === "team" ? tt("themTeamWin") : tt("winner", { n:D.esc(v.seats[cw >= 0 ? cw : R0.rows.findIndex(r => r.total === best)].name) })}</div>` + html.replace(/^<div class="kk-big">[^<]*<\/div>/, "") +
         `<p class="kk-coins">${tt("coins", { n:coins })}</p>` + (v.host ? `<button class="btn primary" id="kk-again">${tt("again")}</button>` : `<p class="level-info">${tt("waitHost")}</p>`) +
         `<button class="btn ghost" id="kk-home" style="margin-top:8px">${tt("leave")}</button>`;

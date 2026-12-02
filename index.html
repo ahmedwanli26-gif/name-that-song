@@ -3666,6 +3666,7 @@
   // after every answer
   function onAnswer(ok, song, kind, enteredAt){
     if (!ok) return;
+    try { window.DILAN.event("songRight", {}); } catch(_){}
     stats.right++; const k = norm(song.artist); stats.per[k] = (stats.per[k] || 0) + 1; saveStats();
     if (game && kind === "artist") game.artistRight = (game.artistRight || 0) + 1;
     award("first");
@@ -3689,6 +3690,7 @@
   }
   function onGameEnd(o){
     if (o.rank === 1 && o.n > 1) setTimeout(confettiShower, 250);
+    try { window.DILAN.event("songGame", { won:o.rank === 1 && o.n > 1, online:!!o.online }); } catch(_){}
     stats.games++; saveStats();
     if (o.total && o.correct >= o.total) award("perfect");
     if (o.rank === 1 && o.n > 1){ award("winner"); if (o.level === "hard") award("hard"); }
@@ -3978,6 +3980,7 @@
   }
   function whoEnd(){
     clearInterval(wq.timer);
+    try { window.DILAN.event("quiz", { right:wq.right, n:wq.log.length }); } catch(_){}
     $("w-bar").style.width = "100%";
     let best = 0; try { best = +localStorage.getItem("wsi-who-best") || 0; } catch(_){}
     if (wq.score > best){ best = wq.score; try { localStorage.setItem("wsi-who-best", best); } catch(_){} }
@@ -4018,5 +4021,6 @@
 </script>
 <script src="konkan-rules.js"></script>
 <script src="konkan.js"></script>
+<script src="progress.js"></script>
 </body>
 </html>

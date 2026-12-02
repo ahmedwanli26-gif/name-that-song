@@ -18,9 +18,9 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
       seats:[null, null, null, null], hostId:null, phase:"lobby", streams:new Map(), timers:[], G:null, createdAt:Date.now(), autoStartAt:0, lastAct:Date.now() };
     tables.set(t.code, t); return t;
   }
-  function seatPlayer(t, name, look){
+  function seatPlayer(t, name, look, lvl){
     const i = t.seats.findIndex(s => !s); if (i < 0) return null;
-    const id = newId(); t.seats[i] = { id, name:cleanName(name), look:cleanLook(look), bot:false, away:false, lastSeen:Date.now() };
+    const id = newId(); t.seats[i] = { id, name:cleanName(name), look:cleanLook(look), lvl:Math.max(1, Math.min(999, lvl | 0 || 1)), bot:false, away:false, lastSeen:Date.now() };
     if (!t.hostId) t.hostId = id; seatOf.set(id, t); return id;
   }
   const seatIndex = (t, id) => t.seats.findIndex(s => s && s.id === id);
@@ -31,7 +31,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   function view(t, i){
     const G = t.G, s = t.seats;
     const v = { t:"kk", code:t.code, phase:t.phase, mode:t.mode, rules:t.rules, rounds:t.rounds, me:i, host:s[i] && s[i].id === t.hostId, public:t.public, autoStartAt:t.autoStartAt,
-      seats:s.map(x => x && { name:x.name, look:x.look, bot:x.bot, away:x.away }) };
+      seats:s.map(x => x && { name:x.name, look:x.look, lvl:x.lvl, bot:x.bot, away:x.away }) };
     if (G){
       Object.assign(v, { round:G.round, turn:G.turn, tphase:G.tphase, turnEndsAt:G.turnEndsAt, stock:G.stock.length, top:G.pile[G.pile.length - 1] || null,
         melds:G.melds.map(m => ({ id:m.id, owner:m.owner, type:m.type, cards:m.cards })),
@@ -88,7 +88,8 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     const pts = R.roundScores(rules, G.players, winner, t.mode === "team", kind);
     const rows = G.players.map((p, i) => { p.total += pts[i]; return { pts:pts[i], total:p.total, opened:p.opened }; });
     const last = G.round >= t.rounds;
-    G.result = { winner, rows, last, kind, concanWin:kind === "concan" && last ? winner : -1, nextAt:last ? 0 : Date.now() + NEXT_ROUND_MS };
+    const oneGo = winner >= 0 && G.tl.openedNow && !G.tl.added;
+    G.result = { winner, rows, last, kind, oneGo, concanShape:oneGo && R.isConcan(G.tl.melds), concanWin:kind === "concan" && last ? winner : -1, nextAt:last ? 0 : Date.now() + NEXT_ROUND_MS };
     t.phase = last ? "end" : "roundEnd"; push(t);
     if (winner >= 0) t.seats.forEach((s, i) => { if (s.bot && i !== winner && Math.random() < 0.4) later(t, () => say(t, i, ["biji", "dest", "ax", "bas"][Math.random()*4|0]), 500 + Math.random()*900); });
     if (!last) later(t, () => newRound(t), NEXT_ROUND_MS);
@@ -228,7 +229,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     const b = await readBody(req);
     if (url.pathname === "/kk/create"){
       if (tables.size > 300) return json(res, { error:"busy" }, 503), true;
-      const t = makeTable({ mode:b.mode, rules:b.rules, rounds:b.rounds }); const id = seatPlayer(t, b.name, b.look);
+      const t = makeTable({ mode:b.mode, rules:b.rules, rounds:b.rounds }); const id = seatPlayer(t, b.name, b.look, b.lvl);
       return json(res, { id, code:t.code }), true;
     }
     if (url.pathname === "/kk/join"){
@@ -242,7 +243,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
         const id = newId(); Object.assign(t.seats[i], { id, name:cleanName(b.name), look:cleanLook(b.look), bot:false, away:false, lastSeen:Date.now() }); seatOf.set(id, t); push(t);
         return json(res, { id, code:t.code }), true;
       }
-      const id = seatPlayer(t, b.name, b.look); if (!id) return json(res, { error:"full" }), true;
+      const id = seatPlayer(t, b.name, b.look, b.lvl); if (!id) return json(res, { error:"full" }), true;
       if (t.seats.every(Boolean) && t.public) start(t); else push(t);
       return json(res, { id, code:t.code }), true;
     }
@@ -250,7 +251,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
       // join a public table that is still filling up, or open one that starts by itself in 20 seconds
       let t = [...tables.values()].find(x => x.public && x.phase === "lobby" && x.seats.some(s => !s) && x.mode === (b.mode === "team" ? "team" : "solo") && x.rules === (b.rules === "classic" ? "classic" : "ours"));
       if (!t){ t = makeTable({ public:true, mode:b.mode, rules:b.rules, rounds:3 }); t.autoStartAt = Date.now() + 20000; }
-      const id = seatPlayer(t, b.name, b.look);
+      const id = seatPlayer(t, b.name, b.look, b.lvl);
       if (t.seats.every(Boolean)) start(t); else push(t);
       return json(res, { id, code:t.code }), true;
     }
