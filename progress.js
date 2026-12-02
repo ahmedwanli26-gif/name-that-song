@@ -17,7 +17,9 @@
          stats:"ژمارەکانت", sGames:"یارییە کراوەکان", sDays:"ڕۆژ لە دوای یەک", sBest:"درێژترین زنجیرە", tiers:["برۆنز", "زیو", "زێڕ", "یاقووت"],
          next:"دواتر: {n}", done:"هەمووی تەواو!", howXp:"بە یاریکردنی هەر شتێک XP کۆبکەرەوە – بردنەوە زیاتر دەدات. ئاستی بەرزتر XP ی زیاتری دەوێت." }
   };
-  const L = () => TXT[D.getLang()] || TXT.en;
+
+  Object.entries(window.DILAN_I18N || {}).forEach(([l, o]) => { if (o.progress) TXT[l] = o.progress; });
+  const L = () => Object.assign({}, TXT.en, TXT[D.getLang()] || {});
   const tiers = () => L().tiers || TXT.en.tiers;
   const tt = (k, v = {}) => String(L()[k] ?? TXT.en[k]).replace(/\{(\w)\}/g, (_, x) => v[x] ?? "");
 
@@ -30,6 +32,8 @@
     { id:"kkWin",     i:"🃏", goal:[1, 10, 50, 200],     n:{ en:"Konkan Winner", kmr:"Serkevtiyê Konkanê", ckb:"براوەی کۆنکان" }, d:{ en:"Konkan rounds won", kmr:"Gerên Konkanê yên qezenckirî", ckb:"گەڕی کۆنکانی بردراوە" } },
     { id:"kkOneGo",   i:"✋", goal:[1, 5, 20, 50],       n:{ en:"All in One", kmr:"Hemû bi carekê", ckb:"هەمووی بە یەکجار" }, d:{ en:"Konkan rounds won by laying your whole hand at once", kmr:"Gerên ku te hemû dest bi carekê danî", ckb:"گەڕی کە هەموو دەستت بە یەکجار دانا" } },
     { id:"kkConcan",  i:"👑", goal:[1, 3, 10, 25],       n:{ en:"Konkan!", kmr:"Konkan!", ckb:"کۆنکان!" }, d:{ en:"Win with a real Konkan (10-run + 4-set, or 11 + 3)", kmr:"Bi Konkaneke rastî qezenc bike (rêza 10 + koma 4, an 11 + 3)", ckb:"بە کۆنکانێکی ڕاستەقینە ببەرەوە (زنجیرەی ١٠ + کۆمەڵی ٤، یان ١١ + ٣)" } },
+    { id:"pasra",     i:"🎴", goal:[1, 10, 50, 200],     n:{ en:"Pasra!", kmr:"Pasra!", ckb:"پاسرە!" }, d:{ en:"Pasras made (one card taken with the same number)", kmr:"Pasrayên ku te kirin", ckb:"ئەو پاسرانەی کردووتە" } },
+    { id:"paWin",     i:"🧹", goal:[1, 10, 50, 200],     n:{ en:"Table Sweeper", kmr:"Paqijkerê Maseyê", ckb:"پاککەرەوەی مێز" }, d:{ en:"Pasra games won", kmr:"Lîstikên Pasrayê yên qezenckirî", ckb:"یاریی پاسرەی بردراوە" } },
     { id:"team",      i:"🤝", goal:[1, 10, 50, 200],     n:{ en:"Best Partners", kmr:"Hevalên Baştirîn", ckb:"باشترین هاوبەش" }, d:{ en:"Partner games won", kmr:"Lîstikên hevaltiyê yên qezenckirî", ckb:"یاریی هاوبەشی بردراوە" } },
     { id:"online",    i:"🌍", goal:[1, 10, 50, 200],     n:{ en:"Online Player", kmr:"Lîstikvanê Serhêl", ckb:"یاریزانی ئۆنلاین" }, d:{ en:"Online games finished", kmr:"Lîstikên serhêl ên qedandî", ckb:"یاریی ئۆنلاینی تەواوکراو" } },
     { id:"days",      i:"📅", goal:[3, 7, 30, 100],      n:{ en:"Every Day", kmr:"Her Roj", ckb:"هەموو ڕۆژێک" }, d:{ en:"Days in a row you played", kmr:"Rojên li pey hev ku te lîst", ckb:"ڕۆژی لە دوای یەک کە یاریت کرد" } },
@@ -37,7 +41,8 @@
     { id:"chat",      i:"💬", goal:[10, 50, 200, 1000],  n:{ en:"Biji!", kmr:"Biji!", ckb:"بژی!" }, d:{ en:"Kurdish phrases and emotes sent at the table", kmr:"Gotin û emojiyên ku li ser maseyê şandin", ckb:"وتە و ئیمۆجی نێردراو لەسەر مێز" } }
   ];
   const TIER_COL = ["#cd7f32", "#c9d1d9", "#f6c026", "#e0115f"], TIER_COINS = [10, 25, 50, 100];
-  const bName = b => b.n[D.getLang()] || b.n.en, bDesc = b => b.d[D.getLang()] || b.d.en;
+  const bx = b => ((TXT[D.getLang()] || {}).badges_ || {})[b.id];
+  const bName = b => b.n[D.getLang()] || (bx(b) || [])[0] || b.n.en, bDesc = b => b.d[D.getLang()] || (bx(b) || [])[1] || b.d.en;
 
   // ---------- saved progress ----------
   let P = { xp:0, c:{}, tier:{}, day:"", streak:0, best:0 };
@@ -96,6 +101,13 @@
         case "quiz":      count("games"); count("quizRight", o.right || 0); if (o.n >= 5 && o.right === o.n) count("quizPerfect"); addXp(10 + 3*(o.right || 0)); break;
         case "kkRound":   addXp(15 + (o.won ? 20 : 0)); if (o.wonMe) count("kkWin"); if (o.wonMe && o.oneGo) count("kkOneGo"); if (o.wonMe && o.concan) count("kkConcan"); break;
         case "kkGame":    count("games"); if (o.online) count("online"); if (o.team && o.won) count("team"); addXp(o.won ? 40 : 10); break;
+        case "paRound":   addXp(10 + (o.won ? 15 : 0)); if (o.pasras) count("pasra", o.pasras); break;
+        case "paGame":    count("games"); if (o.online) count("online"); if (o.won) count("paWin"); addXp(o.won ? 35 : 10); break;
+        case "mines":     count("games"); addXp(o.won ? ({ easy:10, medium:25, hard:50 }[o.level] || 10) : 3); break;
+        case "tnHand":    addXp(o.won ? 12 : 5); break;
+        case "tnGame":    count("games"); addXp(o.won ? 40 : 10); break;
+        case "txContract": addXp(o.pts > 0 ? 8 : 4); break;
+        case "txGame":    count("games"); addXp(o.won ? 40 : 10); break;
         case "say":       count("chat"); break;
       }
     } catch(e){ console.log("progress:", e.message); }
@@ -182,6 +194,7 @@
           <div class="ds">${tr >= 4 ? tt("done") : tt("next", { n:tiers()[tr] })}</div></div></div>`; }).join("")}</div></div>`;
     D.show("s-prof"); window.scrollTo(0, 0);
   }
+  D.openProfile = openProfile;
   D.langCbs.push(() => { chip(); if (document.querySelector("#s-prof.on")) openProfile(); });
   chip();
   // the face on the chip changes when you change your look

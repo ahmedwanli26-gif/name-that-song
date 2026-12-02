@@ -12,6 +12,8 @@
     ckb:{ title:"📻 ڕادیۆی دیلان", station:"کەناڵ", vol:"دەنگ", tuning:"دەگیرێت…", live:"ڕاستەوخۆ", off:"ڕادیۆ کوژاوەتەوە", dead:"ئەم کەناڵە وەڵام ناداتەوە – دانەیەکی تر تاقی بکەرەوە",
          note:"ڕادیۆی کوردیی ڕاستەوخۆ لە سەرانسەری جیهان", tap:"بۆ گوێگرتن ⏻ دابگرە" }
   };
+
+  Object.entries(window.DILAN_I18N || {}).forEach(([l, o]) => { if (o.radio) TXT[l] = o.radio; });
   const tt = k => (TXT[D.getLang()] || TXT.en)[k] ?? TXT.en[k];
   const hls = (() => { try { return !!document.createElement("audio").canPlayType("application/vnd.apple.mpegurl"); } catch(_){ return false; } })();
   // stations in groups – the first group is the old folklore sound (dengbêj and classic folk)
@@ -36,7 +38,7 @@
       { name:"TRT Radyo Kurdî",    tag:"Radio",                url:"https://radio-trtradyo6.medya.trt.com.tr/master.m3u8" }] : []) }
   ];
   const STATIONS = GROUPS.flatMap(g => g.st.map(x => Object.assign({ g:g.id }, x)));
-  const gName = g => g.n[D.getLang()] || g.n.en;
+  const gName = g => g.n[D.getLang()] || (((TXT[D.getLang()] || {}).groups_ || {})[g.id]) || g.n.en;
 
   const R = { on:false, st:0, vol:0.6, state:"off", token:0 };
   try { const v = JSON.parse(localStorage.getItem("wsi-radio3") || "null"); if (v){ R.st = Math.min(STATIONS.length - 1, v.st | 0); R.vol = typeof v.vol === "number" ? v.vol : 0.6; } } catch(_){}
@@ -122,6 +124,6 @@
   function close(){ pop.style.display = "none"; }
   D.radio = { open, close, off:() => setOn(false), isOn:() => R.on };
   // the radio belongs to the table games: it stops when you leave them
-  setInterval(() => { if (R.on && !document.querySelector("#s-konkan.on")) setOn(false); }, 1500);
+  setInterval(() => { if (R.on && !(D.table ? D.table.onTable() : document.querySelector("#s-konkan.on"))) setOn(false); }, 1500);
   D.langCbs.push(() => paint());
 })();

@@ -1,24 +1,21 @@
 {
-  "name": "Dîlan – Kurdish party games",
+  "id": "/",
+  "name": "Dîlan – Kurdish party & card games",
   "short_name": "Dîlan",
-  "description": "Kurdish party games: name the Kurdish song, guess the Kurdish legend, and more.",
-  "start_url": "/",
+  "description": "Kurdish party and card games: Konkan, Tarneeb, Trix, Pasra, the song game, Who is it? and more.",
+  "start_url": "/?app=1",
+  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
   "background_color": "#0f1512",
   "theme_color": "#0f1512",
+  "lang": "ku",
+  "categories": ["games", "entertainment"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

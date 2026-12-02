@@ -210,7 +210,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   }, 1000);
 
   // ---------- requests ----------
-  return async function handle(req, res, url){
+  const handle = async function(req, res, url){
     if (!url.pathname.startsWith("/kk/")) return false;
     if (url.pathname === "/kk/events"){
       const id = url.searchParams.get("id"), t = seatOf.get(id); const i = t ? seatIndex(t, id) : -1;
@@ -224,6 +224,11 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
       const ping = setInterval(() => res.write(": ping\n\n"), 15000);
       req.on("close", () => { clearInterval(ping); if (t.streams.get(id) === res){ t.streams.delete(id); const s2 = t.seats[seatIndex(t, id)]; if (s2) s2.lastSeen = Date.now(); } });
       return true;
+    }
+    if (url.pathname === "/kk/online"){
+      let players = 0, live = 0;
+      for (const t of tables.values()){ if (t.streams.size){ players += t.streams.size; live++; } }
+      return json(res, { players, tables:live }), true;
     }
     if (req.method !== "POST"){ res.writeHead(405); res.end(); return true; }
     const b = await readBody(req);
@@ -272,4 +277,6 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     if (url.pathname === "/kk/leave"){ leave(t, b.id); return json(res, { ok:1 }), true; }
     return json(res, { error:"?" }, 404), true;
   };
+  handle.online = () => { let n = 0; for (const t of tables.values()) n += t.streams.size; return n; };
+  return handle;
 };

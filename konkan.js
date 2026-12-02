@@ -71,7 +71,10 @@
       notYourTurn:"چاوەڕێی نۆرەی خۆت بکە", no:"ئێستا ناکرێت", gone:"مێزەکەت بەجێهێشت",
       usTeam:"ئێمە", themTeam:"ئەوان", teamWinsRound:"تیمەکەت گەڕەکەی بردەوە! 🎉", teamLosesRound:"تیمەکەی تر گەڕەکەی بردەوە", youTeamWin:"تیمەکەت کۆنکانی بردەوە! 🏆", themTeamWin:"تیمەکەی تر کۆنکانی بردەوە", partner:"هاوبەش" }
   };
+  Object.entries(window.DILAN_I18N || {}).forEach(([l, o]) => { if (o.konkan) TXT[l] = o.konkan; });
+
   const tt = (k, v = {}) => ((TXT[D.getLang()] || TXT.en)[k] ?? TXT.en[k]).replace(/\{(\w)\}/g, (_, x) => v[x] ?? "");
+  D.kkT = (k, v) => TXT.en[k] != null ? tt(k, v) : k;   // other table games borrow the online-table words
 
   // ---------------- cards and rules (konkan-rules.js, shared with the server) ----------------
   const KR = window.KonkanRules; if (!KR) return;
@@ -105,7 +108,7 @@
     G.players[G.turn].hand.push(G.stock.pop());          // the first player starts with 15 and only discards
     G.phase = "play"; G.firstTurn = true; G.turnStart = performance.now(); freshTurn();
     sortHand(G.players[0]);
-    render(); if (G.turn !== 0) botTurn(); else msg(tt("yourPlay"));
+    render(); if (G.turn !== 0){ const g = G; setTimeout(() => { if (G === g && G.turn !== 0 && !G.roundOver) botTurn(); }, D.table && !D.table.still() ? 1500 : 0); } else msg(tt("yourPlay"));
   }
   const suitKey = c => c.j ? 999 : c.s*20 + c.r, rankKey = c => c.j ? 999 : c.r*4 + c.s;
   // the sets and runs hidden in a hand (remembered, because it is asked for on every redraw)
@@ -251,7 +254,7 @@
     { k:"wey",    kmr:"Wey! 😮",           ckb:"وەی! 😮" },
     { k:"bas",    kmr:"Baş bû! 🤝",        ckb:"باش بوو! 🤝" } ];
   const EMOJIS = ["😂", "😎", "😮", "😤", "🔥", "❤️"];
-  const phraseText = k => { const ph = PHRASES.find(x => x.k === k); return ph ? (D.getLang() === "ckb" ? ph.ckb : ph.kmr) : k; };
+  const phraseText = k => { const ph = PHRASES.find(x => x.k === k); return ph ? (["ckb", "ar"].includes(D.getLang()) ? ph.ckb : ph.kmr) : k; };
   const bubT = {};
   function bubble(i, text){
     const el = $("kk-bub-" + i); if (!el) return;
@@ -374,7 +377,8 @@
       if (myRank === 1){ D.sfx.fanfare(); setTimeout(D.confettiShower, 200); }
     } else html += `<button class="btn primary" id="kk-next">${tt("nextRound")}</button>`;
     $("kk-over").innerHTML = html; $("kk-over").style.display = "";
-    const n = $("kk-next"); if (n) n.onclick = () => { $("kk-over").style.display = "none"; newRound(); };
+    // next round: everything left on the table and in your hand sweeps face-down into the middle first
+    const n = $("kk-next"); if (n) n.onclick = () => { $("kk-over").style.display = "none"; const ms = D.table ? D.table.sweep("#kk-table .kk-zone .kk-card, #kk-pile .kk-card, #kk-hand .kk-card", $("kk-stock")) : 0; setTimeout(() => { if (G) newRound(); }, ms ? ms + 250 : 0); };
     const a = $("kk-again"); if (a) a.onclick = () => { $("kk-over").style.display = "none"; newGame(); };
     const h = $("kk-home"); if (h) h.onclick = () => { $("kk-over").style.display = "none"; G = null; D.show("s-home"); };
     render();
@@ -418,7 +422,15 @@
   let lastDeal = "", lastHandKey = null;
   // cards flying from the deck to every player when a round starts
   function dealFx(){
-    const from = $("kk-stock"); if (!from || !document.querySelector("#s-konkan.on")) return;
+    if (D.table && $("kk-stock") && document.querySelector("#s-konkan.on")){
+      // riffle the deck, card backs fly to the others, your real cards fly in and turn face-up
+      const T = D.table, from = $("kk-stock"), r = T.riffle(from);
+      T.deal(from, [...document.querySelectorAll("#kk-seats .kk-seat .kk-ring")], 4, r);
+      const t = T.dealInto(from, [...document.querySelectorAll("#kk-hand .kk-card")], { delay:r, step:28 });
+      if (G) G.dealT = performance.now() + Math.max(0, t - 900);
+      return;
+    }
+    const from = $("kk-stock"); if (!from || !document.querySelector("#s-konkan.on") || (D.reducedMotion && D.reducedMotion())) return;
     const a = from.getBoundingClientRect(), targets = [...document.querySelectorAll("#kk-seats .kk-seat .kk-ring"), $("kk-hand")];
     targets.forEach((t, k) => { const b = t.getBoundingClientRect();
       for (let j = 0; j < 5; j++){
@@ -446,6 +458,7 @@
     return { m, turn:G ? G.turn : -1, stock:G ? G.stock.length : 0, top:top ? String(top.id) : null, pileRect:$("kk-pile").getBoundingClientRect(), stockRect:$("kk-stock").getBoundingClientRect(), round:G && G.round };
   }
   function glide(el, from, ms, delay){
+    if (D.table) return D.table.glide(el, from, ms, delay);        // shared card physics (table-kit.js)
     const to = el.getBoundingClientRect(); if (!to.width || !from) return;
     const dx = from.left - to.left, dy = from.top - to.top, sc = from.width/to.width;
     if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(sc - 1) < 0.02) return;
@@ -455,6 +468,7 @@
   }
   // a card back (or face) flying between two spots, for things you can't see, like an opponent drawing from the deck
   function flyGhost(from, to, html, ms){
+    if (D.table) return D.table.fly(from, to, html, { ms });
     if (!from || !to) return;
     const w = document.createElement("div"); w.innerHTML = html; const c = w.firstElementChild; if (!c) return;
     c.classList.add("kk-fly"); document.body.appendChild(c);
@@ -464,7 +478,7 @@
     an.onfinish = () => c.remove(); setTimeout(() => c.remove(), 2000);
   }
   function flipCards(S){
-    if (!S || reduceMotion || !G || S.round !== G.round) return;
+    if (!S || reduceMotion || (D.reducedMotion && D.reducedMotion()) || !G || S.round !== G.round) return;
     const dealing = performance.now() - (G.dealT || 0) < 900;
     const top = G.pile[G.pile.length - 1], topId = top ? String(top.id) : null;
     let k = 0;
@@ -477,7 +491,7 @@
       if (dealing) return;
       // a card nobody could see before: where did it come from?
       const inHand = !!el.closest("#kk-hand"), inPile = !!el.closest("#kk-pile"), zone = el.closest(".kk-zone");
-      if (inHand && String(G.lastDrawn) === id) return glide(el, S.stockRect, 420);
+      if (inHand && String(G.lastDrawn) === id){ glide(el, S.stockRect); if (D.table) D.table.flip(el, 40); return; }   // a drawn card turns over as it arrives
       if (inPile && id === topId && S.turn !== 0) return glide(el, seatRect(S.turn), 420);
       if (zone){ const m = G.melds.find(x => x.cards.some(c => String(c.id) === id)); if (m && m.owner !== 0) glide(el, seatRect(m.owner), 420, (k++)*40); }
     });
@@ -559,7 +573,7 @@
   function renderHand(){
     const hand = me().hand, box = $("kk-hand"), W = Math.max(280, box.clientWidth || 340), n = hand.length;
     // card size: as big as the width allows, but the hand never takes more than about a third of the screen height
-    const H = window.innerHeight || 800, cap = W > 600 ? 92 : 72;
+    const H = window.innerHeight || 800, cap = (W > 600 ? 92 : 72)*(D.cardScale ? D.cardScale() : 1);   // card size from Settings
     const land = W > H*1.25 && H < 620;
     const one = Math.min(cap, (H*(land ? 0.3 : 0.22) - 20)/1.4), oneFits = land || n <= 8 || (n - 1)*one*0.6 + one <= W - 8;
     const perRow = oneFits ? Math.max(1, n) : Math.ceil(n/2), rows = oneFits ? 1 : 2;
@@ -571,7 +585,7 @@
     const boxH = top0 + ch + (rows - 1)*gap + 4;
     box.style.height = boxH + "px";
     box.style.setProperty("--cw", cw + "px"); box.style.setProperty("--ch", ch + "px");
-    const dealing = performance.now() - (G.dealT || 0) < 700;
+    const dealing = !D.table && performance.now() - (G.dealT || 0) < 700;
     const tag = {}; handGroups(hand).forEach((m, k) => m.forEach(c => tag[c.id] = TAGS[k % TAGS.length]));
     // where each card goes: your own spot if you've moved cards around, otherwise neat rows
     const P = handPos(), maxX = Math.max(1, W - cw), maxY = Math.max(1, boxH - top0 - ch);
@@ -867,6 +881,7 @@
   @media (hover:hover){ #kk-hand .kk-card.hc:not(.sel):not(.drag):hover{transform:translateY(-6px)} }
   #kk-hand .kk-card.hc:active{filter:brightness(.97)}
   #kk-hand .kk-card.hc.new{outline:3px solid #3ddc84;outline-offset:-3px}
+  #kk-hand .kk-card.hc.new:not(.sel):not(.drag){transform:translateY(-9px);box-shadow:0 0 14px rgba(61,220,132,.55),0 8px 14px rgba(0,0,0,.4)}
   #kk-hand .kk-card.hc.drag{transition:box-shadow .15s;transform:scale(1.1) rotate(var(--tilt,0deg));box-shadow:0 16px 28px rgba(0,0,0,.55);cursor:grabbing}
   .kk-card .tag{position:absolute;top:-1px;left:-1px;width:0;height:0;border-top:calc(var(--cw)*.26) solid var(--tc);border-right:calc(var(--cw)*.26) solid transparent;border-top-left-radius:9px;text-decoration:none}
   /* bottom bar: me, chat, sort, the big button */

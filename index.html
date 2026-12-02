@@ -8,7 +8,11 @@
 <meta name="theme-color" content="#0f1512">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dîlan">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -323,6 +327,8 @@
       <button data-lang="ckb">کوردی (سۆرانی)</button>
       <button data-lang="kmr">Kurmancî</button>
       <button data-lang="en">English</button>
+      <button data-lang="ar">العربية</button>
+      <button data-lang="tr">Türkçe</button>
     </div>
     <div class="h-head"><img src="logo.svg" alt=""><div><div class="nm">Dîlan</div><div class="tg" data-t="tagline"></div></div></div>
     <button class="g-card g-songs" id="g-songs"><span class="ic">🎵</span><span class="tx"><b data-t="gSongs"></b><span data-t="gSongsD"></span></span><span class="go">›</span></button>
@@ -568,6 +574,8 @@
 <script src="singers.js"></script>
 <script src="playlists.js"></script>
 <script src="people.js"></script>
+<script src="i18n/ar.js"></script>
+<script src="i18n/tr.js"></script>
 <script>
 (() => {
   const ROUNDS = 10;          // songs per game
@@ -796,6 +804,9 @@
       shareBtn:"📤 خاڵەکانت هاوبەش بکە", shareText:"من لە ناوی گۆرانییەکە {s} خاڵم هێنا! 🎶 دەتوانیت لێم بدەیت؟", shareSaved:"وێنەکە پاشەکەوت کرا – لە هەر شوێنێک دایبنێ!", classic:"کلاسیک", modern:"نوێ", typeM:"گۆرانیبێژی پیاو", typeF:"گۆرانیبێژی ئافرەت", typeG:"گرووپ"
     }
   };
+  const I18N = window.DILAN_I18N || {};
+  Object.keys(I18N).forEach(l => { if (I18N[l].main) T[l] = I18N[l].main; });
+  const isRtl = l => l === "ckb" || !!(I18N[l] && I18N[l].rtl);
   let lang = "en";
   try { const s = localStorage.getItem("wsi-lang"); if (T[s]) lang = s; } catch(_){}
   function t(key, v={}){ return (T[lang][key] ?? T.en[key]).replace(/\{(\w)\}/g, (_,k) => v[k] ?? ""); }
@@ -806,7 +817,7 @@
   let scene3d = null;
   function applyLang(){
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ckb" ? "rtl" : "ltr";
+    document.documentElement.dir = isRtl(lang) ? "rtl" : "ltr";
     document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = t(el.dataset.t));
     try { (window.DILAN ? window.DILAN.langCbs : []).forEach(f => f()); } catch(_){}
     document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
@@ -1099,6 +1110,9 @@
     correct(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, i*0.08, 0.2, "triangle", 0.13)); },
     wrong(){ noise(0, 0.45, 0.22, 2500); tone(220, 0, 0.4, "sawtooth", 0.05, 70); },
     click(){ tone(700, 0, 0.12, "sine", 0.12, 1400); },
+    riffle(){ for (let i = 0; i < 16; i++) noise(0.24 + i*0.021 + Math.random()*0.006, 0.028, 0.07 + Math.random()*0.03, 2600 + Math.random()*1500); },
+    sweep(){ noise(0, 0.32, 0.06, 900); },
+    flick(){ noise(0, 0.035, 0.05 + Math.random()*0.02, 2800 + Math.random()*900); },
     start(){ [262, 330, 392, 523, 659].forEach((f, i) => tone(f, i*0.07, 0.18, "triangle", 0.1)); },
     final(){ for (let i=0;i<10;i++) noise(i*0.05, 0.05, 0.07 + i*0.012, 800); tone(392, 0.55, 0.3, "triangle", 0.12); tone(784, 0.7, 0.4, "triangle", 0.12); },
     fanfare(){ [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i*0.13, i === 6 ? 0.6 : 0.22, "triangle", 0.13)); }
@@ -1206,6 +1220,7 @@
   const HEAD_LABELS = {
     kmr:{ m:["✖", "⚫ Cemedanî", "🔴 Cemedanî"], f:["✖", "🧣 Laçik", "🌸 Gul"] },
     ckb:{ m:["✖", "⚫ جامانە", "🔴 جامانە"], f:["✖", "🧣 لەچک", "🌸 گوڵ"] } };
+  Object.keys(I18N).forEach(l => { const k = I18N[l].look; if (!k) return; HAIR_LABELS[l] = k.hair; ACC_LABELS[l] = k.acc; HEAD_LABELS[l] = k.head; });
   const PLAYER_SKINS = [0xf1c9a5, 0xe0ac82, 0xc98e66, 0x9c6a48];
   const hexCss = c => "#" + c.toString(16).padStart(6, "0");
   const texCache = {};
@@ -2425,7 +2440,7 @@
     };
     corner(28, 28, 1, 1); corner(W-28, 28, -1, 1); corner(28, H-28, 1, -1); corner(W-28, H-28, -1, -1);
     // question in glowing white
-    g.direction = lang === "ckb" ? "rtl" : "ltr";
+    g.direction = isRtl(lang) ? "rtl" : "ltr";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.font = "800 44px 'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif";
     const qText = (cur && cur.final ? "⚡ " : "") + t(cur && cur.kind === "artist" ? "qArtist" : "q") + (cur && cur.final ? " ⚡" : "");
@@ -2922,9 +2937,10 @@
     if (lc && id === "s-start") $("look-slot-start").appendChild(lc);
     if (lc && id === "s-lobby") $("look-slot-mp").appendChild(lc);
     if (id === "s-game") resize3d();
-    const menu = id === "s-home" || id === "s-start" || id === "s-lobby" || id === "s-end";
+    const menu = id === "s-home" || id === "s-games" || id === "s-settings" || id === "s-prof" || id === "s-start" || id === "s-lobby" || id === "s-end";
     $("b-music").classList.toggle("show", menu);
     if (menu) musicStart(); else musicStop();
+    try { ((window.DILAN && window.DILAN.showCbs) || []).forEach(f => f(id)); } catch(_){}
   }
 
   async function startGame(custom){
@@ -3308,7 +3324,7 @@
     prev.ch = makeChar(lookToChar(myLook), "", true, true); prev.ch.tag.visible = false; prev.sc.add(prev.ch.root);
   }
   function renderLook(){
-    const g = myLook.g ? "f" : "m", labels = HEAD_LABELS[lang === "ckb" ? "ckb" : "kmr"][g];
+    const g = myLook.g ? "f" : "m", labels = (HEAD_LABELS[lang] || HEAD_LABELS.kmr)[g];
     document.querySelectorAll("#look-g button").forEach(b => b.classList.toggle("on", +b.dataset.g === myLook.g));
     const lockTag = key => isLocked(key) ? `<span class="lk">🔒${PRICES[key]}</span>` : "";
     $("look-o").innerHTML = OUTFITS.map((o,i) => `<button class="swatch${myLook.o === i ? " on" : ""}${isLocked("o" + i) ? " locked" : ""}" data-o="${i}" style="background:linear-gradient(135deg,${hexCss(o[g][0])} 58%,${hexCss(o[g][1])} 58%)">${lockTag("o" + i)}</button>`).join("");
@@ -4043,15 +4059,31 @@
   window.DILAN = { t, show, sfx, beep, sfxCtx, esc, shuffle, confettiShower, getLang:() => lang, isOwner, portrait,
     myLook:() => lookToChar(myLook), myLookRaw:() => myLook, randomLook:() => randomLook(Math.random), lookToChar,
     myName:() => { try { return latinName(localStorage.getItem("wsi-name") || "").trim(); } catch(_){ return ""; } },
-    addCoins(n){ shop.coins += n; saveShop(); try { renderLook(); } catch(_){} }, langCbs:[],
+    addCoins(n){ shop.coins += n; saveShop(); try { renderLook(); } catch(_){} }, coins:() => shop.coins, langCbs:[],
     // a working 30-second clip link for a song (used by the table-game radio)
+    showCbs:[], langs:() => Object.keys(T),
+    setLang(l){ if (!T[l]) return; lang = l; try { localStorage.setItem("wsi-lang", lang); } catch(_){} applyLang(); },
+    sound:() => sfxOn, music:() => musicOn,
     async findClip(artist, title){ const e = { artist, title }; try { return (await findPreview(e)) ? e.src : null; } catch(_){ return null; } } };
   applyLang();
 })();
 </script>
+<script src="table-kit.js"></script>
 <script src="konkan-rules.js"></script>
 <script src="konkan.js"></script>
+<script src="pasra-rules.js"></script>
+<script src="pasra.js"></script>
+<script src="games/minesweeper-rules.js"></script>
+<script src="minesweeper.js"></script>
+<script src="games/tarneeb-rules.js"></script>
+<script src="tarneeb.js"></script>
+<script src="games/trix-rules.js"></script>
+<script src="trix.js"></script>
 <script src="progress.js"></script>
 <script src="radio.js"></script>
+<script src="games/registry.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

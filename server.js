@@ -446,7 +446,7 @@ function readBody(req){
 }
 function json(res, obj, code=200){ res.writeHead(code, { "Content-Type":"application/json", "Cache-Control":"no-store" }); res.end(JSON.stringify(obj)); }
 
-const PRIVATE = new Set(["server.js", "kk-server.js", "package.json", "render.yaml", ".gitignore"]);
+const PRIVATE = new Set(["server.js", "kk-server.js", "pa-server.js", "package.json", "render.yaml", ".gitignore"]);
 function serveStatic(req, res){
   let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (rel === "/") rel = "/index.html";
@@ -454,7 +454,7 @@ function serveStatic(req, res){
   const live = dataFileText(rel.slice(1));
   if (live !== null){ res.writeHead(200, { "Content-Type":"text/javascript; charset=utf-8", "Cache-Control":"no-cache" }); return res.end(live); }
   const file = path.normalize(path.join(ROOT, rel));
-  if (!file.startsWith(ROOT + path.sep) || PRIVATE.has(path.basename(file)) || /\.(bat|md|txt)$/i.test(file) || file.includes(path.sep + ".")){ res.writeHead(403); return res.end(); }
+  if (!file.startsWith(ROOT + path.sep) || PRIVATE.has(path.basename(file)) || file.includes(path.sep + "tests" + path.sep) || /\.(bat|md|txt)$/i.test(file) || file.includes(path.sep + ".")){ res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()){ res.writeHead(404); return res.end("Not found"); }
     const type = MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
@@ -534,9 +534,12 @@ const seen = new Set();
 // names: Latin letters only (English + Kurdish Latin: ç ê î û ş ...), numbers, spaces and - _ . '
 const cleanName = n => String(n || "").normalize("NFC").replace(/[^\p{Script=Latin}0-9 _.'\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14) || "Player";
 const kkHandle = require("./kk-server.js")({ json, readBody, cleanName, cleanLook });   // online Konkan tables
+const paHandle = require("./pa-server.js")({ json, readBody, cleanName, cleanLook });   // online Pasra tables
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/kk/")) return kkHandle(req, res, url);
+  if (url.pathname.startsWith("/pa/")) return paHandle(req, res, url);
+  if (url.pathname === "/online"){ const konkan = kkHandle.online(), pasra = paHandle.online(); return json(res, { players:konkan + pasra, games:{ konkan, pasra } }); }
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].replace("::ffff:", "").trim();
   if (!seen.has(ip) && seen.size < 500){ seen.add(ip); console.log("  >> A device connected: " + ip + (ip === "127.0.0.1" || ip === "::1" ? " (this laptop)" : "")); }
   if (url.pathname === "/healthz") return json(res, { ok:1, rooms:rooms.size });
