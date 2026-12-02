@@ -415,7 +415,7 @@
       <div class="kk-bubble${G.bub && G.bub[i] && G.bub[i].until > performance.now() ? " on" : ""}" id="kk-bub-${i}">${G.bub && G.bub[i] ? D.esc(G.bub[i].text) : ""}</div>
     </div>`;
   }
-  let lastDeal = "";
+  let lastDeal = "", lastHandKey = null;
   // cards flying from the deck to every player when a round starts
   function dealFx(){
     const from = $("kk-stock"); if (!from || !document.querySelector("#s-konkan.on")) return;
@@ -532,6 +532,9 @@
       <div class="kk-row"><button class="btn primary kk-b" id="kk-open" ${pv < 51 ? "disabled" : ""}>${tt("open", { p:pv })}</button><button class="btn ghost kk-b" id="kk-cancel">${tt("cancel")}</button></div>` : "";
     if ($("kk-open")) $("kk-open").onclick = onOpen;
     if ($("kk-cancel")) $("kk-cancel").onclick = onCancelPending;
+    // the hand tidies itself whenever cards come in or go out (you can still move cards around in between)
+    const hk = me().hand.map(c => c.id).sort((a, b) => a - b).join(",");
+    if (hk !== lastHandKey){ if (lastHandKey !== null){ sortHand(me()); handPos().clear(); if (G.online) ON.order = me().hand.map(c => c.id); } lastHandKey = hk; }
     renderHand();
     $("kk-b-undo").style.display = myTurn && G.mustUse && !G.pending.length ? "" : "none";
     // the big button does what makes sense right now: lay the picked cards, throw the picked card, or finish (Konkan!)
@@ -713,7 +716,7 @@
   .kk-info{font-size:11.5px;opacity:.9}
   .kk-info .ok{color:#7dffaa}
   .kk-info .tot{color:var(--sun);font-weight:800}
-  .kk-bubble{position:absolute;top:-6px;left:50%;transform:translate(-50%,-100%) scale(.6);background:#fffdf6;color:#1b1b1b;border-radius:14px;padding:5px 9px;
+  .kk-bubble{z-index:70 !important;position:absolute;top:-6px;left:50%;transform:translate(-50%,-100%) scale(.6);background:#fffdf6;color:#1b1b1b;border-radius:14px;padding:5px 9px;
     font-weight:800;font-size:13px;white-space:nowrap;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:5}
   .kk-bubble.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
   .kk-seat.left .kk-bubble,.kk-seat.right .kk-bubble{top:-4px}
@@ -867,7 +870,8 @@
   #kk-hand .kk-card.hc.drag{transition:box-shadow .15s;transform:scale(1.1) rotate(var(--tilt,0deg));box-shadow:0 16px 28px rgba(0,0,0,.55);cursor:grabbing}
   .kk-card .tag{position:absolute;top:-1px;left:-1px;width:0;height:0;border-top:calc(var(--cw)*.26) solid var(--tc);border-right:calc(var(--cw)*.26) solid transparent;border-top-left-radius:9px;text-decoration:none}
   /* bottom bar: me, chat, sort, the big button */
-  .kk-bottom{display:flex;align-items:center;gap:8px;background:#1f1c1b;border-radius:22px 22px 14px 14px;padding:8px 10px;flex:none}
+  #kk-game #kk-hand{position:relative;z-index:2}
+  .kk-bottom{position:relative;z-index:5;display:flex;align-items:center;gap:8px;background:#1f1c1b;border-radius:22px 22px 14px 14px;padding:8px 10px;flex:none}
   #kk-game #kk-myseat .kk-seat{position:relative;flex-direction:column;width:auto;gap:2px}
   #kk-game #kk-myseat .kk-ring{width:52px;height:52px;background:conic-gradient(#f2b632 0 100%, transparent 0)}
   #kk-game #kk-myseat .kk-info{display:none}
@@ -878,7 +882,7 @@
   .kk-main.hot{background:linear-gradient(#ffe066,#f5a300);color:#3a2600;animation:kkPulse 1s ease-in-out infinite}
   .kk-main:disabled{opacity:.85;cursor:default}
   @keyframes kkPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,40,.0)}50%{box-shadow:0 0 22px 4px rgba(255,200,40,.75)}}
-  #kk-game .kk-emo{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(94vw,440px);z-index:45;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #kk-game .kk-emo{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(94vw,440px);z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   #kk-toast{bottom:auto;top:22%}
   @media (max-width:480px){ #kk-game .kk-felt{padding:94px 64px 10px} .kk-seat{width:64px} .kk-seat .kk-ring{width:46px;height:46px} .kk-seat.left{left:2px} .kk-seat.right{right:2px} .kk-nm{font-size:11px;max-width:64px} }
   @media (min-width:700px){ .kk-card{width:52px;height:74px} .kk-card em{font-size:28px} #kk-game .kk-felt{padding:110px 110px 14px} }

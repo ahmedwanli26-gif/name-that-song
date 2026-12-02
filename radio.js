@@ -14,19 +14,33 @@
   };
   const tt = k => (TXT[D.getLang()] || TXT.en)[k] ?? TXT.en[k];
   const hls = (() => { try { return !!document.createElement("audio").canPlayType("application/vnd.apple.mpegurl"); } catch(_){ return false; } })();
-  const STATIONS = [
-    { name:"Kurd1 Radyo",       tag:"🎻 Folk & songs", url:"https://listen.radioking.com/radio/119251/stream/158701" },
-    { name:"Govend Radyo",      tag:"💃 Govend",       url:"https://stream.zeno.fm/xzzu8kynq2zuv" },
-    { name:"Radyo Şivan Perwer",tag:"🎤 Şivan",        url:"https://stream.zeno.fm/x0xhw6c6g2zuv" },
-    { name:"Dengê Cûdî",        tag:"🎶 Music",        url:"https://denge-cudi.stream.laut.fm/denge-cudi" },
-    { name:"Axa Rojava",        tag:"🎶 Music",        url:"https://stream.zeno.fm/h6mn2c8ha8zuv" },
-    { name:"Azadî FM",          tag:"📡 Amed",         url:"https://amed.ozelip.com/8040/;" },
-    { name:"Radyo Mezopotamya", tag:"📡 Radio",        url:"https://anadolu.liderhost.com.tr/9404/stream" }
-  ].concat(hls ? [{ name:"TRT Radyo Kurdî", tag:"📡 Radio", url:"https://radio-trtradyo6.medya.trt.com.tr/master.m3u8" }] : []);
+  // stations in groups – the first group is the old folklore sound (dengbêj and classic folk)
+  const GROUPS = [
+    { id:"folk", icon:"🎻", n:{ en:"Folklore & Dengbêj", kmr:"Folklor û Dengbêj", ckb:"فۆلکلۆر و دەنگبێژ" }, st:[
+      { name:"Radyo Dengbêj",      tag:"Dengbêj & old voices", url:"https://wesan.radyodengbej.com:8056/;" },
+      { name:"Kurd1 Radyo",        tag:"Folk & classic songs", url:"https://listen.radioking.com/radio/119251/stream/158701" } ] },
+    { id:"kmr", icon:"🎶", n:{ en:"Kurmanji music", kmr:"Muzîka kurmancî", ckb:"مۆسیقای کورمانجی" }, st:[
+      { name:"Govend Radyo",       tag:"Govend & halay",       url:"https://stream.zeno.fm/xzzu8kynq2zuv" },
+      { name:"Radyo Şivan Perwer", tag:"Şivan Perwer",         url:"https://stream.zeno.fm/x0xhw6c6g2zuv" },
+      { name:"Dengê Cûdî",         tag:"Music",                url:"https://denge-cudi.stream.laut.fm/denge-cudi" },
+      { name:"Axa Rojava",         tag:"Music",                url:"https://stream.zeno.fm/h6mn2c8ha8zuv" },
+      { name:"Özgür Kürtçe Müzik", tag:"Music",                url:"https://ssl123.ozelip.com:7000/;" },
+      { name:"Radyo Kurdî FM",     tag:"Music",                url:"https://anadolu.liderhost.com.tr:10939/;" },
+      { name:"KURD mix",           tag:"Mix",                  url:"https://solid55.streamupsolutions.com/proxy/rrnkqyph/stream" } ] },
+    { id:"ckb", icon:"🎤", n:{ en:"Sorani & South", kmr:"Soranî û Başûr", ckb:"سۆرانی و باشوور" }, st:[
+      { name:"KurdFlix FM",        tag:"Music",                url:"https://stream.zeno.fm/gmdsp1mgs7zuv" },
+      { name:"South Kurdistan",    tag:"Community radio",      url:"https://stream.zeno.fm/eif5alljef3uv" } ] },
+    { id:"fm", icon:"📡", n:{ en:"Radio stations", kmr:"Radyo", ckb:"ڕادیۆکان" }, st:[
+      { name:"Azadî FM",           tag:"Amed",                 url:"https://amed.ozelip.com/8040/;" },
+      { name:"Radyo Mezopotamya",  tag:"Radio",                url:"https://anadolu.liderhost.com.tr/9404/stream" } ].concat(hls ? [
+      { name:"TRT Radyo Kurdî",    tag:"Radio",                url:"https://radio-trtradyo6.medya.trt.com.tr/master.m3u8" }] : []) }
+  ];
+  const STATIONS = GROUPS.flatMap(g => g.st.map(x => Object.assign({ g:g.id }, x)));
+  const gName = g => g.n[D.getLang()] || g.n.en;
 
   const R = { on:false, st:0, vol:0.6, state:"off", token:0 };
-  try { const v = JSON.parse(localStorage.getItem("wsi-radio2") || "null"); if (v){ R.st = Math.min(STATIONS.length - 1, v.st | 0); R.vol = typeof v.vol === "number" ? v.vol : 0.6; } } catch(_){}
-  const keep = () => { try { localStorage.setItem("wsi-radio2", JSON.stringify({ st:R.st, vol:R.vol })); } catch(_){} };
+  try { const v = JSON.parse(localStorage.getItem("wsi-radio3") || "null"); if (v){ R.st = Math.min(STATIONS.length - 1, v.st | 0); R.vol = typeof v.vol === "number" ? v.vol : 0.6; } } catch(_){}
+  const keep = () => { try { localStorage.setItem("wsi-radio3", JSON.stringify({ st:R.st, vol:R.vol })); } catch(_){} };
   const audio = new Audio(); audio.preload = "none";
   audio.addEventListener("playing", () => { if (R.on){ R.state = "live"; paint(); } });
   audio.addEventListener("error", () => { if (R.on && audio.src){ R.state = "dead"; paint(); } });
@@ -44,7 +58,10 @@
     if (v) tune(); else { R.token++; audio.pause(); audio.removeAttribute("src"); try { audio.load(); } catch(_){} R.state = "off"; }
     paint(); const b = $("kk-radio-btn"); if (b) b.classList.toggle("on", R.on);
   }
-  function station(d){ R.st = (R.st + d + STATIONS.length) % STATIONS.length; keep(); if (R.on) tune(); else paint(); }
+  // ⏮ ⏭ move within the chosen group; the group buttons jump to another kind of music
+  function station(d){ const g = STATIONS[R.st].g, list = STATIONS.map((x, i) => i).filter(i => STATIONS[i].g === g), k = list.indexOf(R.st);
+    R.st = list[(k + d + list.length) % list.length]; keep(); if (R.on) tune(); else paint(); }
+  function group(id){ R.st = STATIONS.findIndex(x => x.g === id); keep(); if (R.on) tune(); else paint(); }
 
   const css = document.createElement("style");
   css.textContent = `
@@ -52,6 +69,10 @@
   .rd-box{width:min(340px,92vw);background:#23201f;border:1px solid #3a3533;border-radius:18px;padding:16px;color:#eee;box-shadow:0 12px 40px rgba(0,0,0,.6)}
   .rd-head{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:20px;font-family:"Baloo 2","Vazirmatn",sans-serif}
   .rd-x{width:36px;height:36px;padding:0;border-radius:50%;background:transparent;border:0;color:#ccc;font-size:20px}
+  .rd-groups{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+  .rd-g{display:flex;align-items:center;gap:6px;padding:8px;border-radius:10px;background:#2c2928;border:1px solid #3a3533;color:#ddd;font-size:12.5px;font-weight:700;text-align:start}
+  .rd-g span{font-size:16px}
+  .rd-g.on{background:#1f9d55;border-color:#1f9d55;color:#fff}
   .rd-sec{background:#1a1817;border-radius:14px;padding:12px;margin-top:12px;text-align:center}
   .rd-lbl{font-size:13px;color:#aaa;font-weight:700}
   .rd-st{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
@@ -84,15 +105,17 @@
       : R.state === "tuning" ? D.esc(tt("tuning")) : R.state === "dead" ? D.esc(tt("dead")) : D.esc(tt("tap"));
     pop.innerHTML = `<div class="rd-box">
       <div class="rd-head"><span>${tt("title")}</span><button class="rd-x" id="rd-x" aria-label="Close">✕</button></div>
+      <div class="rd-groups">${GROUPS.map(g => `<button class="rd-g ${g.id === st.g ? "on" : ""}" data-g="${g.id}"><span>${g.icon}</span>${D.esc(gName(g))}</button>`).join("")}</div>
       <div class="rd-sec"><div class="rd-lbl">${tt("station")}</div>
         <div class="rd-st"><button id="rd-prev" aria-label="Previous station">⏮</button><div><b>${D.esc(st.name)}</b><small>${D.esc(st.tag)}</small></div><button id="rd-next" aria-label="Next station">⏭</button></div>
         <div class="rd-now ${R.state}">${now}</div>
-        <div class="rd-dots">${STATIONS.map((_, i) => `<i class="${i === R.st ? "on" : ""}">●</i>`).join("")}</div>
+        <div class="rd-dots">${STATIONS.map((x, i) => x.g !== st.g ? "" : `<i class="${i === R.st ? "on" : ""}">●</i>`).join("")}</div>
         <div class="rd-lbl" style="margin-top:10px">${tt("vol")}</div><input type="range" id="rd-vol" min="0" max="1" step="0.05" value="${R.vol}"></div>
       <button class="rd-pow ${R.on ? "on" : ""}" id="rd-pow" aria-label="On / off">⏻</button>
       <div class="rd-note">${D.esc(tt("note"))}</div></div>`;
     $("rd-x").onclick = close; $("rd-prev").onclick = () => station(-1); $("rd-next").onclick = () => station(1);
     $("rd-pow").onclick = () => setOn(!R.on);
+    pop.querySelectorAll(".rd-g").forEach(b => b.onclick = () => group(b.dataset.g));
     $("rd-vol").oninput = e => { R.vol = +e.target.value; audio.volume = R.vol; keep(); };
   }
   function open(){ pop.style.display = "flex"; paint(); }
