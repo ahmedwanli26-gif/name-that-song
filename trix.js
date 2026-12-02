@@ -137,13 +137,14 @@
     html += last ? `<p class="kk-coins">${tt("coins", { n:G.coins })}</p><button class="btn primary" id="tx-again">${tt("again")}</button><button class="btn ghost" id="tx-home" style="margin-top:8px">${tt("back")}</button>`
                  : `<button class="btn primary" id="tx-next">${tt("next")}</button>`;
     render();
+    { const sg = n => (n > 0 ? "+" : "") + n; [0, 1, 2, 3].forEach(s => pts[s] && K.scorePop(s === 0 ? $("tx-myseat") : seatEl(s), sg(pts[s]))); }
     setTimeout(() => {
       if (!G) return;
       $("tx-over").innerHTML = html; $("tx-over").style.display = "";
       const nx = $("tx-next"); if (nx) nx.onclick = () => { $("tx-over").style.display = "none"; nextContract(); };
       const ag = $("tx-again"); if (ag) ag.onclick = () => { $("tx-over").style.display = "none"; newGame(); };
       const hm = $("tx-home"); if (hm) hm.onclick = () => { $("tx-over").style.display = "none"; quit(); };
-    }, 700);
+    }, K.still() ? 700 : 1600);
   }
   function nextContract(){
     if (!G.left.length){ G.kingdom++; G.owner = (G.owner + 1) % 4; G.left = X.CONTRACTS.slice(); }
@@ -239,7 +240,7 @@
     if (!G || G.over || !document.querySelector("#s-trix.on")) return;
     const myTurn = (G.phase === "choose" && G.owner === 0) || G.phase === "double" || (G.phase === "play" && G.turn === 0 && !G.busy) || (G.phase === "trix" && G.turn === 0);
     const left = 1 - (performance.now() - (G.turnStart || 0))/1000/(myTurn ? TURN_SEC : 2.5);
-    K.ring("#tx-game .kk-seat.on .kk-ring", left);
+    K.ring("#tx-game .kk-seat.on .kk-ring", left, myTurn, TURN_SEC);
     if (!myTurn) return;
     if (left < 0.25 && !G.nudged){ G.nudged = true; K.botReact("tx", 1 + (Math.random()*3|0), "slow"); }
     if (left > 0) return;

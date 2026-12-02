@@ -283,10 +283,10 @@
   }
   setInterval(() => {
     if (!G || G.roundOver || !document.querySelector("#s-konkan.on")) return;
-    const el = document.querySelector(".kk-seat.on .kk-ring");
-    if (G.online){ const left = Math.max(0, (G.turnEndsAt - (Date.now() + ON.skew))/(TURN_SEC*1000)); if (el) el.style.setProperty("--p", (left*100).toFixed(1)); return; }
+    const el = document.querySelector("#kk-game .kk-seat.on .kk-ring");
+    if (G.online){ const left = Math.max(0, (G.turnEndsAt - (Date.now() + ON.skew))/(TURN_SEC*1000)); if (D.table) D.table.ring("#kk-game .kk-seat.on .kk-ring", left, G.turn === 0, TURN_SEC); else if (el) el.style.setProperty("--p", (left*100).toFixed(1)); return; }
     const limit = G.turn === 0 ? TURN_SEC : 6, left = Math.max(0, 1 - (performance.now() - (G.turnStart || 0))/1000/limit);
-    if (el) el.style.setProperty("--p", (left*100).toFixed(1));
+    if (D.table) D.table.ring("#kk-game .kk-seat.on .kk-ring", left, G.turn === 0, TURN_SEC); else if (el) el.style.setProperty("--p", (left*100).toFixed(1));
     if (G.turn === 0 && left < 0.25 && !G.nudged){ G.nudged = true; botReact("slow", 0); }
     if (G.turn === 0 && left <= 0) autoPlay();
   }, 200);
@@ -376,7 +376,11 @@
         `<p class="kk-coins">${tt("coins", { n:coins })}</p><button class="btn primary" id="kk-again">${tt("again")}</button><button class="btn ghost" id="kk-home" style="margin-top:8px">${tt("back")}</button>`;
       if (myRank === 1){ D.sfx.fanfare(); setTimeout(D.confettiShower, 200); }
     } else html += `<button class="btn primary" id="kk-next">${tt("nextRound")}</button>`;
-    $("kk-over").innerHTML = html; $("kk-over").style.display = "";
+    $("kk-over").innerHTML = html;
+    // the round's points float up from each player first, then the results screen
+    if (D.table && !D.table.still()){ const g = G; setTimeout(() => { if (G !== g) return; rows.forEach(r => D.table.scorePop(document.querySelector(r.i === 0 ? "#kk-myseat .kk-ring" : `#kk-seats .kk-seat[data-seat="${r.i}"] .kk-ring`), (r.pts > 0 ? "+" : "") + r.pts, r.pts <= 0 ? "good" : "bad")); }, 60);
+      setTimeout(() => { if (G === g) $("kk-over").style.display = ""; }, 1500); }
+    else $("kk-over").style.display = "";
     // next round: everything left on the table and in your hand sweeps face-down into the middle first
     const n = $("kk-next"); if (n) n.onclick = () => { $("kk-over").style.display = "none"; const ms = D.table ? D.table.sweep("#kk-table .kk-zone .kk-card, #kk-pile .kk-card, #kk-hand .kk-card", $("kk-stock")) : 0; setTimeout(() => { if (G) newRound(); }, ms ? ms + 250 : 0); };
     const a = $("kk-again"); if (a) a.onclick = () => { $("kk-over").style.display = "none"; newGame(); };

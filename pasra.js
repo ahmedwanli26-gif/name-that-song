@@ -87,6 +87,8 @@
   function takeFx(pi, bonus, rects){
     const to = pi === 0 ? $("pa-mytook") : $("pa-opptook"), name = G.players[pi].name;
     if (to) K.gather(rects, to.getBoundingClientRect(), { ms:700 });
+    const seat = pi === 0 ? document.querySelector("#pa-myseat .kk-ring") : document.querySelector("#pa-opp .kk-ring");
+    setTimeout(() => G && K.scorePop(seat, "🂠 +" + rects.length, pi === 0 ? "good" : "info"), 450);
     if (bonus){
       K.flash(tt("pasra", { p:bonus }), true);
       try { D.sfx.correct(); } catch(_){}
@@ -115,7 +117,8 @@
   function endRound(){
     G.roundOver = true;
     const rows = PR.score(G), P = G.players, over = P.some(p => p.score >= G.target) && P[0].score !== P[1].score;
-    setTimeout(() => G && showResult({ rows, scores:P.map(p => p.score), lastTake:G.lastTake, over, winner:over ? (P[0].score > P[1].score ? 0 : 1) : -1 }), 500);
+    [0, 1].forEach(i => K.scorePop(document.querySelector(i === 0 ? "#pa-myseat .kk-ring" : "#pa-opp .kk-ring"), "+" + rows[i].r));
+    setTimeout(() => G && showResult({ rows, scores:P.map(p => p.score), lastTake:G.lastTake, over, winner:over ? (P[0].score > P[1].score ? 0 : 1) : -1 }), K.still() ? 500 : 1500);
     render();
   }
   // the round / game screen, for solo and online games (rows[0] is always you)
@@ -300,9 +303,9 @@
     lobbyTick();
     const ni = $("pa-nextin"); if (ni && ON.v && ON.v.result && ON.v.result.nextAt) ni.textContent = tt("nextIn", { n:Math.max(0, Math.ceil((ON.v.result.nextAt - (Date.now() + ON.skew))/1000)) });
     if (!G || G.roundOver || !document.querySelector("#s-pasra.on")) return;
-    if (G.online){ K.ring("#pa-game .kk-seat.on .kk-ring", (G.turnEndsAt - (Date.now() + ON.skew))/(TURN_SEC*1000)); return; }
+    if (G.online){ K.ring("#pa-game .kk-seat.on .kk-ring", (G.turnEndsAt - (Date.now() + ON.skew))/(TURN_SEC*1000), G.turn === 0 && !G.busy, TURN_SEC); return; }
     const limit = G.turn === 0 ? TURN_SEC : 3, left = 1 - (performance.now() - (G.turnStart || 0))/1000/limit;
-    K.ring("#pa-game .kk-seat.on .kk-ring", left);
+    K.ring("#pa-game .kk-seat.on .kk-ring", left, G.turn === 0 && !G.busy, TURN_SEC);
     if (G.turn === 0 && !G.busy){
       if (left < 0.25 && !G.nudged){ G.nudged = true; K.botReact("pa", 1, "slow"); }
       if (left <= 0) play(0, choose(0));

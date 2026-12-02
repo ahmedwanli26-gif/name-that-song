@@ -99,6 +99,7 @@
     const to = seatEl(w === 0 ? -1 : w) || $("tn-myseat");
     K.gather(K.cardsOf("#tn-trick .kk-card"), (w === 0 ? $("tn-myseat") : to).getBoundingClientRect());
     K.toast("tn-toast", w === 0 ? tt("tookMe") : tt("took", { n:G.players[w].name }));
+    setTimeout(() => G && K.scorePop(w === 0 ? $("tn-myseat") : seatEl(w), "+1", T.team(w) === 0 ? "good" : "info"), 420);
     if (T.team(w) === 0 && w !== 0 && Math.random() < 0.15) K.botReact("tn", w, "good");
     G.last = G.trick; G.trick = []; G.busy = false; G.turn = w;
     if (G.hands.every(h => !h.length)) return endHand();
@@ -124,13 +125,15 @@
     html += G.over ? `<p class="kk-coins">${tt("coins", { n:G.coins })}</p><button class="btn primary" id="tn-again">${tt("again")}</button><button class="btn ghost" id="tn-home" style="margin-top:8px">${tt("back")}</button>`
                    : `<button class="btn primary" id="tn-next">${tt("nextHand")}</button>`;
     render();
+    // the hand's points float up from each player first, then the results screen
+    { const sg = n => (n > 0 ? "+" : "") + n; [0, 1, 2, 3].forEach(s => K.scorePop(s === 0 ? $("tn-myseat") : seatEl(s), sg(res.pts[T.team(s)]))); }
     setTimeout(() => {
       if (!G) return;
       $("tn-over").innerHTML = html; $("tn-over").style.display = "";
       const nx = $("tn-next"); if (nx) nx.onclick = () => { $("tn-over").style.display = "none"; newHand(); };
       const ag = $("tn-again"); if (ag) ag.onclick = () => { $("tn-over").style.display = "none"; newGame(); };
       const hm = $("tn-home"); if (hm) hm.onclick = () => { $("tn-over").style.display = "none"; quit(); };
-    }, 600);
+    }, K.still() ? 600 : 1500);
   }
   const signed = n => n > 0 ? "+" + n : String(n);
 
@@ -223,7 +226,7 @@
     if (!G || G.over || !document.querySelector("#s-tarneeb.on")) return;
     const myTurn = (G.phase === "bid" && G.B.turn === 0) || (G.phase === "trump" && G.high && G.high.seat === 0) || (G.phase === "play" && G.turn === 0 && !G.busy);
     const left = 1 - (performance.now() - (G.turnStart || 0))/1000/(myTurn ? TURN_SEC : 2.5);
-    K.ring("#tn-game .kk-seat.on .kk-ring", left);
+    K.ring("#tn-game .kk-seat.on .kk-ring", left, myTurn, TURN_SEC);
     if (!myTurn) return;
     if (left < 0.25 && !G.nudged){ G.nudged = true; K.botReact("tn", 2, "slow"); }
     if (left > 0) return;

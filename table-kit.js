@@ -28,8 +28,33 @@
       <div class="kk-bubble" id="${o.prefix || "tk"}-bub-${i}"></div>
     </div>`;
   }
-  // the yellow ring that runs down while someone thinks
-  function ring(sel, left){ const el = document.querySelector(sel); if (el) el.style.setProperty("--p", (Math.max(0, Math.min(1, left))*100).toFixed(1)); }
+  // the yellow ring that runs down while someone thinks. In the last quarter it turns red and pulses;
+  // on YOUR turn it also ticks once a second for the last 5 seconds, and a chime plays when your turn begins.
+  const clockState = {};
+  function ring(sel, left, mine, total){
+    left = Math.max(0, Math.min(1, left));
+    const el = document.querySelector(sel); if (el) el.style.setProperty("--p", (left*100).toFixed(1));
+    document.querySelectorAll(".kk-seat.tk-low").forEach(s => { if (!el || s !== el.closest(".kk-seat")) s.classList.remove("tk-low"); });
+    if (el){ const seat = el.closest(".kk-seat"); if (seat) seat.classList.toggle("tk-low", left > 0 && left < 0.25); }
+    if (mine == null) return;
+    const st = clockState[sel] = clockState[sel] || { mine:false, tick:-1 };
+    if (mine && !st.mine) yourTurn();
+    st.mine = !!mine;
+    if (mine && total){ const secs = Math.ceil(left*total); if (secs <= 5 && secs > 0 && secs !== st.tick){ st.tick = secs; try { D.sfx.tick(secs); } catch(_){} } if (secs > 5) st.tick = -1; }
+  }
+  function yourTurn(){ try { D.sfx.chime && D.sfx.chime(); } catch(_){} try { navigator.vibrate && navigator.vibrate(30); } catch(_){} }
+  // points floating up from a player's picture (round results, a trick taken, a capture)
+  function scorePop(target, text, kind){
+    if (!target) return;
+    const r = target.getBoundingClientRect ? target.getBoundingClientRect() : target; if (!r || !r.width) return;
+    const p = document.createElement("div"); p.className = "tk-pop " + (kind || (String(text).trim().startsWith("-") || String(text).trim().startsWith("−") ? "bad" : "good"));
+    p.textContent = text; document.body.appendChild(p);
+    p.style.left = (r.left + r.width/2) + "px"; p.style.top = (r.top + r.height*0.2) + "px";
+    if (still()){ setTimeout(() => p.remove(), 1600); return; }
+    p.animate([{ translate:"-50% 0", scale:"0.5", opacity:0 }, { translate:"-50% -14px", scale:"1.15", opacity:1, offset:0.18 }, { translate:"-50% -26px", scale:"1", opacity:1, offset:0.7 }, { translate:"-50% -48px", scale:"0.95", opacity:0 }],
+      { duration:1700, easing:"ease-out", fill:"both" }).onfinish = () => p.remove();
+    setTimeout(() => p.remove(), 2500);
+  }
 
   // ---------- Kurdish phrases and emotes ----------
   const PHRASES = [
@@ -251,6 +276,12 @@
   const css = document.createElement("style");
   css.textContent = `.kk-card .tk-back{position:absolute;inset:-1px;border-radius:inherit;background:repeating-linear-gradient(45deg,#9b2b2b 0 6px,#7c1f1f 6px 12px);border:3px solid #fffdf6;pointer-events:none;z-index:5}
   .kk-fly{will-change:transform,translate,rotate,opacity}
+  .kk-seat.on.tk-low .kk-ring{background:conic-gradient(#ff5340 calc(var(--p)*1%), rgba(255,255,255,.15) 0) !important;animation:tkLow .5s ease-in-out infinite alternate !important}
+  @keyframes tkLow{from{box-shadow:0 0 0 0 rgba(255,83,64,.0)}to{box-shadow:0 0 16px 4px rgba(255,83,64,.75)}}
+  .tk-pop{position:fixed;z-index:1100;pointer-events:none;font:900 20px "Baloo 2","Vazirmatn",sans-serif;padding:3px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);translate:-50% 0}
+  .tk-pop.good{background:linear-gradient(135deg,#ffe066,#f5a300);color:#3a2600}
+  .tk-pop.bad{background:#2b1414;color:#ff8a7a;border:1px solid rgba(255,120,100,.5)}
+  .tk-pop.info{background:rgba(20,20,20,.88);color:#fff;border:1px solid rgba(255,255,255,.25)}
   .kk-card.drag{box-shadow:0 20px 34px rgba(0,0,0,.55) !important;cursor:grabbing}`;
   document.head.appendChild(css);
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -265,5 +296,5 @@
   function mePlayer(name){ return { name, me:true, look:D.myLook(), key:"me:" + JSON.stringify(D.myLookRaw()), lvl:D.level ? D.level() : 1 }; }
 
   D.table = { SUITS, RANKS, RED, BOTS, deck52, cardHTML, cardName, fanHTML, seatHTML, ring, PHRASES, EMOJIS, phraseText, bubble, emotePanel, botReact,
-              toast, flash, snap, glide, fly, flip, land, slap, gather, cardsOf, tiltOf, deal, sweep, riffle, dealInto, dragger, springBack, wobble, wait, still, register, onTable, botPlayer, mePlayer };
+              toast, flash, snap, glide, fly, flip, land, slap, gather, scorePop, yourTurn, cardsOf, tiltOf, deal, sweep, riffle, dealInto, dragger, springBack, wobble, wait, still, register, onTable, botPlayer, mePlayer };
 })();
