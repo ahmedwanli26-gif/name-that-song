@@ -443,7 +443,7 @@
   $("pa-lb-start").onclick = () => { D.sfx.click(); api("start", { id:ON.id }); };
   $("pa-lb-leave").onclick = () => { D.sfx.click(); onlineLeave(); G = null; part("setup"); };
   document.querySelectorAll("#pa-lb-targets button").forEach(b => b.onclick = () => { D.sfx.click(); api("settings", { id:ON.id, target:+b.dataset.n }); });
-  $("pa-start").onclick = () => { D.sfx.click(); showGame(true); newGame(); };
+  $("pa-start").onclick = () => { try { D.sfx.click(); } catch(_){} showGame(true); try { newGame(); } catch (e){ G = null; showGame(false); if (window.__report) window.__report("pasra.js start: " + (e && (e.stack || e.message) || e)); alert("⚠️ " + (e && e.message || e)); } };
   function quit(){ if (ON.id) onlineLeave(); G = null; $("pa-over").style.display = "none"; $("pa-emo").style.display = "none"; showGame(false); D.show("s-home"); }
   $("pa-quit").onclick = () => { D.sfx.click(); quit(); };
   $("pa-back0").onclick = () => { D.sfx.click(); D.show("s-home"); };

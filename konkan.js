@@ -503,6 +503,9 @@
     }
   }
   function render(){
+    try { renderSafe(); } catch (e){ if (window.__report) window.__report("konkan render: " + (e && (e.stack || e.message) || e)); }
+  }
+  function renderSafe(){
     const S = G ? snapCards() : null;
     renderNow();
     try { flipCards(S); } catch(_){}
@@ -905,7 +908,7 @@
   .kk-duel #kk-game .kk-felt{padding-left:12px;padding-right:12px}
   /* phone held sideways: table on the left, buttons on the right, one long row of cards along the bottom (like the big card apps) */
   @media (orientation:landscape) and (max-height:620px){
-    #kk-game{display:grid !important;grid-template-columns:1fr 150px;grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "felt side" "hand hand";gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+    #kk-game{display:grid !important;grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top side" "felt side" "hand side";gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
     #kk-game>*{max-width:none}
     #kk-game .kk-top{grid-area:top}
     #kk-game .kk-felt{grid-area:felt;padding:58px 64px 6px;border-width:4px;border-radius:22px}
@@ -913,7 +916,8 @@
     .kk-duel #kk-game #kk-table{grid-template-columns:1fr auto 1fr;grid-template-areas:"top top top" ". mid ." "me me me"}
     .kk-duel #kk-game .kk-felt{padding:58px 10px 6px}
     #kk-game #kk-hand{grid-area:hand}
-    #kk-game .kk-bottom{grid-area:side;flex-direction:column;justify-content:center;border-radius:14px;padding:6px;gap:6px}
+    #kk-game .kk-bottom{grid-area:side;flex-direction:column;justify-content:center;border-radius:14px;padding:6px;gap:6px;min-height:0;overflow:hidden}
+    #kk-game .kk-felt{min-height:0;overflow:hidden}
     #kk-game .kk-bottom .kk-main{flex:none;width:100%;height:46px;font-size:17px}
     #kk-game .kk-bottom .kk-meldcol{width:100%}
     #kk-game .kk-bottom .kk-sumbox{width:100%}
@@ -1004,7 +1008,8 @@
   $("kk-back0").onclick = () => D.show("s-home");
   document.querySelectorAll("#kk-rulesel button").forEach(b => b.onclick = () => { kkRules = b.dataset.r; try { localStorage.setItem("wsi-konkan-rules", kkRules); } catch(_){} labels(); });
   document.querySelectorAll("#kk-modes button").forEach(b => b.onclick = () => { kkMode = b.dataset.m; try { localStorage.setItem("wsi-konkan-mode", kkMode); } catch(_){} labels(); });
-  $("kk-start").onclick = () => { D.sfxCtx(); $("kk-setup").style.display = "none"; $("kk-game").style.display = "flex"; newGame(); };
+  $("kk-start").onclick = () => { try { D.sfxCtx(); } catch(_){} $("kk-setup").style.display = "none"; $("kk-game").style.display = "flex";
+    try { newGame(); } catch (e){ G = null; $("kk-game").style.display = "none"; $("kk-setup").style.display = ""; toast("⚠️ " + (e && e.message || e)); if (window.__report) window.__report("konkan start: " + (e && (e.stack || e.message) || e)); } };
   $("kk-quit").onclick = () => { if (ON.id) onlineLeave(); G = null; $("kk-over").style.display = "none"; $("kk-game").style.display = "none"; $("kk-setup").style.display = ""; };
   $("kk-stock").onclick = onDrawStock; $("kk-pile").onclick = onTakePile;
   try { $("kk-name").value = D.myName(); } catch(_){}

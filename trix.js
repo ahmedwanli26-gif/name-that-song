@@ -330,7 +330,7 @@
   }
   D.langCbs.push(labels); labels();
   const part = on => { $("tx-setup").style.display = on ? "none" : ""; $("tx-game").style.display = on ? "flex" : "none"; };
-  $("tx-start").onclick = () => { D.sfx.click(); part(true); newGame(); };
+  $("tx-start").onclick = () => { try { D.sfx.click(); } catch(_){} part(true); try { newGame(); } catch (e){ G = null; part(false); if (window.__report) window.__report("trix.js start: " + (e && (e.stack || e.message) || e)); alert("⚠️ " + (e && e.message || e)); } };
   function quit(){ G = null; $("tx-over").style.display = "none"; $("tx-emo").style.display = "none"; part(false); D.show("s-home"); }
   $("tx-quit").onclick = () => { D.sfx.click(); quit(); };
   $("tx-back0").onclick = () => { D.sfx.click(); D.show("s-home"); };

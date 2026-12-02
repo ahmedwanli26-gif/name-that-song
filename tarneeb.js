@@ -325,7 +325,7 @@
   D.langCbs.push(labels); labels();
   document.querySelectorAll("#tn-targets button").forEach(b => b.onclick = () => { target = +b.dataset.n; try { localStorage.setItem("wsi-tn-target", target); } catch(_){} D.sfx.click(); labels(); });
   const part = on => { $("tn-setup").style.display = on ? "none" : ""; $("tn-game").style.display = on ? "flex" : "none"; };
-  $("tn-start").onclick = () => { D.sfx.click(); part(true); newGame(); };
+  $("tn-start").onclick = () => { try { D.sfx.click(); } catch(_){} part(true); try { newGame(); } catch (e){ G = null; part(false); if (window.__report) window.__report("tarneeb.js start: " + (e && (e.stack || e.message) || e)); alert("⚠️ " + (e && e.message || e)); } };
   function quit(){ G = null; $("tn-over").style.display = "none"; $("tn-emo").style.display = "none"; part(false); D.show("s-home"); }
   $("tn-quit").onclick = () => { D.sfx.click(); quit(); };
   $("tn-back0").onclick = () => { D.sfx.click(); D.show("s-home"); };
