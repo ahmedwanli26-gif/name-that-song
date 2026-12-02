@@ -118,7 +118,7 @@
   radio: {
     title:"📻 Dîlan Radyo", station:"İstasyon", vol:"Ses", tuning:"Bağlanıyor…", live:"Canlı", off:"Radyo kapalı", dead:"Bu istasyon yanıt vermiyor – sonrakini dene",
     note:"Dünyanın dört bir yanından canlı Kürtçe radyolar", tap:"Dinlemek için ⏻'a dokun",
-    groups_: { folk:"Folklor ve Dengbêj", kmr:"Kurmancî müzik", ckb:"Soranî ve Güney", fm:"Radyo istasyonları" }
+    groups_: { legends:"Efsaneler", folk:"Folklor ve Dengbêj", kmr:"Kurmancî müzik", ckb:"Soranî ve Güney", fm:"Radyo istasyonları" }
   },
   app: {
     nHome:"Ana sayfa", nGames:"Oyunlar", nProfile:"Profil", nSettings:"Ayarlar",

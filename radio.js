@@ -16,33 +16,36 @@
   Object.entries(window.DILAN_I18N || {}).forEach(([l, o]) => { if (o.radio) TXT[l] = o.radio; });
   const tt = k => (TXT[D.getLang()] || TXT.en)[k] ?? TXT.en[k];
   const hls = (() => { try { return !!document.createElement("audio").canPlayType("application/vnd.apple.mpegurl"); } catch(_){ return false; } })();
-  // stations in groups – the first group is the old folklore sound (dengbêj and classic folk)
+  // stations in groups, chosen by listening to what they actually play (2026-12-02): the closest to the classic songs come first
   const GROUPS = [
     { id:"folk", icon:"🎻", n:{ en:"Folklore & Dengbêj", kmr:"Folklor û Dengbêj", ckb:"فۆلکلۆر و دەنگبێژ" }, st:[
-      { name:"Radyo Dengbêj",      tag:"Dengbêj & old voices", url:"https://wesan.radyodengbej.com:8056/;" },
-      { name:"Kurd1 Radyo",        tag:"Folk & classic songs", url:"https://listen.radioking.com/radio/119251/stream/158701" } ] },
+      { name:"Kurd1 Radyo",        tag:"Şivan, Gulîstan, Kerem Gerdenzerî…", url:"https://listen.radioking.com/radio/119251/stream/158701" },
+      { name:"Parzink",            tag:"Old folklore: Ayşe Şan, Naza, Mecîdê Silêman…", url:"https://a1.asurahosting.com/listen/parzink/radio.mp3" },
+      { name:"Radyo Dengbêj",      tag:"Dengbêj voices",       url:"https://wesan.radyodengbej.com:8056/;" } ] },
+    { id:"legends", icon:"🌟", n:{ en:"Legends", kmr:"Efsane", ckb:"ئەفسانەکان" }, st:[
+      { name:"Radyo Şivan Perwer", tag:"Şivan Perwer all day", url:"https://stream.zeno.fm/x0xhw6c6g2zuv" },
+      { name:"Axa Rojava",         tag:"Ciwan Haco, Xece, Awazên Çiya…", url:"https://stream.zeno.fm/h6mn2c8ha8zuv" } ] },
     { id:"kmr", icon:"🎶", n:{ en:"Kurmanji music", kmr:"Muzîka kurmancî", ckb:"مۆسیقای کورمانجی" }, st:[
+      { name:"Dengê Cûdî",         tag:"Eyub Eli, Tara Jaff…", url:"https://denge-cudi.stream.laut.fm/denge-cudi" },
+      { name:"Dengê Qamişlo",      tag:"Kemale Amed, Rojhat Havin…", url:"https://dengeqamishlo.stream.laut.fm/dengeqamishlo" },
+      { name:"Azadî FM",           tag:"Xêro Abbas, Hemdem…",  url:"https://amed.ozelip.com/8040/;" },
       { name:"Govend Radyo",       tag:"Govend & halay",       url:"https://stream.zeno.fm/xzzu8kynq2zuv" },
-      { name:"Radyo Şivan Perwer", tag:"Şivan Perwer",         url:"https://stream.zeno.fm/x0xhw6c6g2zuv" },
-      { name:"Dengê Cûdî",         tag:"Music",                url:"https://denge-cudi.stream.laut.fm/denge-cudi" },
-      { name:"Axa Rojava",         tag:"Music",                url:"https://stream.zeno.fm/h6mn2c8ha8zuv" },
-      { name:"Özgür Kürtçe Müzik", tag:"Music",                url:"https://ssl123.ozelip.com:7000/;" },
-      { name:"Radyo Kurdî FM",     tag:"Music",                url:"https://anadolu.liderhost.com.tr:10939/;" },
+      { name:"Özgür Kürtçe Müzik", tag:"Halay & govend",       url:"https://ssl123.ozelip.com:7000/;" },
       { name:"KURD mix",           tag:"Mix",                  url:"https://solid55.streamupsolutions.com/proxy/rrnkqyph/stream" } ] },
     { id:"ckb", icon:"🎤", n:{ en:"Sorani & South", kmr:"Soranî û Başûr", ckb:"سۆرانی و باشوور" }, st:[
-      { name:"KurdFlix FM",        tag:"Music",                url:"https://stream.zeno.fm/gmdsp1mgs7zuv" },
-      { name:"South Kurdistan",    tag:"Community radio",      url:"https://stream.zeno.fm/eif5alljef3uv" } ] },
-    { id:"fm", icon:"📡", n:{ en:"Radio stations", kmr:"Radyo", ckb:"ڕادیۆکان" }, st:[
-      { name:"Azadî FM",           tag:"Amed",                 url:"https://amed.ozelip.com/8040/;" },
-      { name:"Radyo Mezopotamya",  tag:"Radio",                url:"https://anadolu.liderhost.com.tr/9404/stream" } ].concat(hls ? [
+      { name:"KurdFlix FM",        tag:"Navid Zardi & Sorani pop", url:"https://stream.zeno.fm/gmdsp1mgs7zuv" } ] },
+    { id:"fm", icon:"📡", n:{ en:"Radio & news", kmr:"Radyo û nûçe", ckb:"ڕادیۆ و هەواڵ" }, st:[
+      { name:"Radyo Mezopotamya",  tag:"Radio",                url:"https://anadolu.liderhost.com.tr/9404/stream" },
+      { name:"South Kurdistan",    tag:"Community radio",      url:"https://stream.zeno.fm/eif5alljef3uv" } ].concat(hls ? [
       { name:"TRT Radyo Kurdî",    tag:"Radio",                url:"https://radio-trtradyo6.medya.trt.com.tr/master.m3u8" }] : []) }
   ];
   const STATIONS = GROUPS.flatMap(g => g.st.map(x => Object.assign({ g:g.id }, x)));
   const gName = g => g.n[D.getLang()] || (((TXT[D.getLang()] || {}).groups_ || {})[g.id]) || g.n.en;
 
   const R = { on:false, st:0, vol:0.6, state:"off", token:0 };
-  try { const v = JSON.parse(localStorage.getItem("wsi-radio3") || "null"); if (v){ R.st = Math.min(STATIONS.length - 1, v.st | 0); R.vol = typeof v.vol === "number" ? v.vol : 0.6; } } catch(_){}
-  const keep = () => { try { localStorage.setItem("wsi-radio3", JSON.stringify({ st:R.st, vol:R.vol })); } catch(_){} };
+  try { const v = JSON.parse(localStorage.getItem("wsi-radio4") || "null"); if (v){ R.st = Math.min(STATIONS.length - 1, v.st | 0); R.vol = typeof v.vol === "number" ? v.vol : 0.6; }
+    else { const old = JSON.parse(localStorage.getItem("wsi-radio3") || "null"); if (old && typeof old.vol === "number") R.vol = old.vol; } } catch(_){}
+  const keep = () => { try { localStorage.setItem("wsi-radio4", JSON.stringify({ st:R.st, vol:R.vol })); } catch(_){} };
   const audio = new Audio(); audio.preload = "none";
   audio.addEventListener("playing", () => { if (R.on){ R.state = "live"; paint(); } });
   audio.addEventListener("error", () => { if (R.on && audio.src){ R.state = "dead"; paint(); } });
