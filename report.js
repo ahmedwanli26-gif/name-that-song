@@ -3,6 +3,7 @@
 (function(){
   let sent = 0; const seen = new Set();
   function report(msg, src, line){
+    window.__lastErr = String(msg || "").slice(0, 200) + (src ? " @" + String(src).split("/").pop() + ":" + (line | 0) : "");
     msg = String(msg || "").slice(0, 400); const key = msg + "|" + line;
     if (!msg || seen.has(key) || sent >= 8) return; seen.add(key); sent++;
     const ua = navigator.userAgent, os = (ua.match(/Android [\d.]+|iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+|Linux/) || [""])[0],
@@ -14,4 +15,5 @@
   addEventListener("error", e => report(e.message, e.filename, e.lineno));
   addEventListener("unhandledrejection", e => report("promise: " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)));
   window.__report = report;
+  const ce = console.error; console.error = function(){ try { window.__lastErr = "console: " + [].map.call(arguments, String).join(" ").slice(0, 200); } catch(_){} return ce.apply(console, arguments); };
 })();

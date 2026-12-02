@@ -1130,6 +1130,22 @@
   let rzT = 0;
   const redraw = () => { clearTimeout(rzT); rzT = setTimeout(() => { if (G && document.querySelector("#s-konkan.on")) renderNow(); }, 120); };
   addEventListener("resize", redraw); addEventListener("orientationchange", redraw); document.addEventListener("fullscreenchange", redraw);
+  // WATCHDOG: the table is showing but nothing was drawn (seen on one phone, sideways). Record what state we are in,
+  // report it (anonymous), and repair: draw again, or go back to the start screen if there is no game.
+  let emptyTicks = 0, watchReported = 0;
+  setInterval(() => {
+    const shown = document.querySelector("#s-konkan.on") && $("kk-game").style.display !== "none";
+    const empty = shown && !$("kk-round").textContent;
+    emptyTicks = empty ? emptyTicks + 1 : 0;
+    if (emptyTicks < 2) return;
+    emptyTicks = 0;
+    const info = "konkan empty table: G=" + !!G + " online=" + !!(G && G.online) + " ON.id=" + !!ON.id + " ON.phase=" + (ON.v ? ON.v.phase : "-")
+      + " hand=" + (G && G.players ? G.players[0].hand.length : "-") + " mode=" + kkMode + " rules=" + kkRules + " screen=" + innerWidth + "x" + innerHeight
+      + " full=" + !!document.fullscreenElement + " ua=" + (navigator.userAgent.match(/Android [\d.]+|iPhone OS [\d_]+/) || ["-"])[0] + " last=" + (window.__lastErr || "-");
+    if (watchReported < 3 && window.__report){ watchReported++; window.__report(info + " #" + watchReported, "konkan.js", watchReported); }
+    try { if (G){ renderNow(); return; } } catch (e){ if (window.__report) window.__report("konkan redraw: " + (e && (e.stack || e.message) || e)); }
+    if (!G && !ON.id){ $("kk-game").style.display = "none"; $("kk-setup").style.display = ""; toast("⚠️ Konkan could not start – please try again"); }
+  }, 1000);
   // open Konkan from the home page
   const card = $("t-konkan");
   if (card){ card.disabled = false; card.onclick = () => { D.show("s-konkan"); window.scrollTo(0, 0); if (!G){ $("kk-setup").style.display = ""; $("kk-game").style.display = "none"; } }; }
