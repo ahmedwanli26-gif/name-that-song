@@ -85,7 +85,7 @@
   // ---------------- game state ----------------
   const BOTS = ["Zana", "Narin", "Kawa", "Roj", "Dilan", "Ronya", "Ari", "Berfîn"];
   let G = null, nRounds = 3, kkMode = "duel", kkRules = "ours";
-  try { kkRules = localStorage.getItem("wsi-konkan-rules") === "classic" ? "classic" : "ours"; } catch(_){}
+  kkRules = "classic";   // only Classic rules now
   const RS = () => KR.rulesOf(G && G.rulesName);
   const classic = () => !!(G && G.rulesName === "classic");
   const freshTurn = () => { G.tl = { openedNow:false, added:false, melds:[] }; };
@@ -980,7 +980,7 @@
       <div class="rounds kk-modes kk-m3" id="kk-modes"><button data-m="duel"></button><button data-m="solo"></button><button data-m="team"></button></div>
       <p class="level-info" id="kk-mnote"></p>
       <p class="mini-lbl" id="kk-rulelbl"></p>
-      <div class="rounds kk-modes" id="kk-rulesel"><button data-r="ours"></button><button data-r="classic"></button></div>
+      <div class="rounds kk-modes" id="kk-rulesel"><button data-r="classic"></button></div>
       <p class="level-info" id="kk-rnote"></p>
       <p class="mini-lbl" id="kk-rlbl"></p>
       <div class="rounds" id="kk-rounds">${[1, 3, 5].map(n => `<button data-n="${n}">${n}</button>`).join("")}</div>
@@ -1170,7 +1170,7 @@
     $("kk-lb-wait").textContent = v.public && v.autoStartAt ? "" : v.host ? "" : tt("waitHost");
     clearInterval(ON.lcd);
     if (v.public && v.autoStartAt) ON.lcd = setInterval(() => { const n = Math.max(0, Math.ceil((v.autoStartAt - Date.now() - ON.skew)/1000)); $("kk-lb-wait").textContent = tt("startsIn", { n }); if (!n) clearInterval(ON.lcd); }, 300);
-    $("kk-lb-mode").textContent = tt(v.mode === "team" ? "team" : v.mode === "duel" ? "duel" : "solo") + " · " + tt("r_" + (v.rules || "ours")) + " · " + v.rounds + " × " + tt("rounds").toLowerCase();
+    $("kk-lb-mode").textContent = tt(v.mode === "team" ? "team" : v.mode === "duel" ? "duel" : "solo") + " · " + tt("r_" + (v.rules || "classic")) + " · " + v.rounds + " × " + tt("rounds").toLowerCase();
   }
 
   // the phone turned, went full screen or the address bar hid: draw the table again for the new size

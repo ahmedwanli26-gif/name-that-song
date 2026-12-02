@@ -14,7 +14,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   const teamOf = i => i % 2;
 
   function makeTable(opts){
-    const t = { code:newCode(), public:!!opts.public, mode:["duel", "team"].includes(opts.mode) ? opts.mode : "solo", rules:opts.rules === "classic" ? "classic" : "ours", rounds:[1, 3, 5].includes(+opts.rounds) ? +opts.rounds : 3,
+    const t = { code:newCode(), public:!!opts.public, mode:["duel", "team"].includes(opts.mode) ? opts.mode : "solo", rules:"classic", rounds:[1, 3, 5].includes(+opts.rounds) ? +opts.rounds : 3,
       seats:new Array(opts.mode === "duel" ? 2 : 4).fill(null), hostId:null, phase:"lobby", streams:new Map(), timers:[], G:null, createdAt:Date.now(), autoStartAt:0, lastAct:Date.now() };
     tables.set(t.code, t); return t;
   }
