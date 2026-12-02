@@ -3,7 +3,7 @@
 // a saved copy is used only when the phone is offline. Game connections and APIs are never touched.
 const CACHE = "dilan-v1";
 const SHELL = ["/", "/index.html", "/manifest.json", "/logo.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
-const SKIP = /^\/(kk|pa|mp|admin|online|healthz|err)(\/|$)/;
+const SKIP = /^\/(kk|pa|tn|mp|admin|online|healthz|err)(\/|$)/;
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));

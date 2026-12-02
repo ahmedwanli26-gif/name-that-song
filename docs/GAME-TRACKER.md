@@ -8,14 +8,14 @@ Jawaker's store pages list "more than 50 games"; this tracker uses the catalogue
 
 ## Summary (2026-12-02)
 - ✅ 1 complete: Minesweeper.
-- 🟡 3 partly done: Concan/Concan Partner and Basra (Pasra) – bots + online; Tarneeb and Trix – bots only, online next.
+- 🟡 3 partly done: Concan/Concan Partner and Basra (Pasra) – bots + online; Tarneeb – bots + online; Trix – bots only, online next.
 - 2 party games (not on Jawaker, ours): Name That Song!, Who is it? – both playable.
 - ⬜ everything else below.
 
 ## Card and trick-taking games
 | Game | Players | Modes | Status | Notes / open questions |
 |---|---|---|---|---|
-| Tarneeb | 4 (2v2) | B T | 🟡 | Playable with bots: bidding 7–13, trump choice, follow suit, Jawaker scoring (16 / 26 / −16), target 31/41/61, 30 s clock, hand fixed by suit. 10 rule tests incl. 1,000 bot hands (`tests/tarneeb.test.js`). **Missing: online tables.** Assumed where Jawaker is silent (from pagat): trick winner leads, all pass = redeal, bid made → defenders score 0, failed bid loses the bid amount |
+| Tarneeb | 4 (2v2) | B O T | 🟡 | Playable with bots and online (`tn-server.js`: quick play, private table with a 4-letter code, host picks the target, bots fill empty seats, server deals and checks every move, other hands hidden, next hand starts by itself after 12 s, reconnect after a reload): bidding 7–13, trump choice, follow suit, Jawaker scoring (16 / 26 / −16), target 31/41/61, 30 s clock, hand fixed by suit. 10 rule tests incl. 1,000 bot hands (`tests/tarneeb.test.js`). **Missing: spectators, ranks.** Assumed where Jawaker is silent (from pagat): trick winner leads, all pass = redeal, bid made → defenders score 0, failed bid loses the bid amount |
 | Syrian Tarneeb | 4 (2v2) | B O T | ⬜ | Variant of Tarneeb – separate mode |
 | Egyptian Tarneeb | 4 (2v2) | B O T | ⬜ | Variant – separate mode |
 | Tarneeb Estimar | 4 | B O | ⬜ | |

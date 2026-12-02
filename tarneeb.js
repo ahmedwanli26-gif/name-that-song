@@ -5,21 +5,21 @@
   const D = window.DILAN, K = D && D.table, T = window.TARNEEB; if (!K || !T) return;
   const $ = id => document.getElementById(id);
   const TXT = {
-    en:{ title:"Tarneeb", back:"‹ All games", target:"Play to", start:"▶ Play", botsFill:"Bots take the empty seats. Online tables come next.",
+    en:{ title:"Tarneeb", back:"‹ All games", target:"Play to", start:"▶ Play", botsFill:"Bots take the empty seats.",
       howText:"Four players, two teams – your partner sits opposite you. Everyone gets 13 cards.<br><b>Bid</b> how many tricks your team will take (7–13), or pass. The highest bidder picks the <b>trump suit (Tarneeb)</b> and leads.<br>You must <b>follow suit</b> if you can. The highest trump wins the trick, otherwise the highest card of the suit led.<br><b>Bid made:</b> your team scores the tricks it took (all 13 = 16; bid 13 and made = 26). <b>Bid failed:</b> you lose your bid (bid 13 failed = −16) and the other team scores its tricks.",
       you:"You", partner:"partner", bidTurn:"Your bid – how many tricks will your team take?", pass:"Pass", bidding:"{n} is bidding…", allPass:"Everyone passed – new deal",
       pickTrump:"You won the bid – choose the trump suit", declare:"{n} bid {b} – trump {s}", youDeclare:"You bid {b} – trump {s}",
       yourTurn:"Your turn – play a card", waitTurn:"{n} is playing…", mustFollow:"You must follow suit {s}", tapAgain:"Tap again to play it", took:"{n} took the trick", tookMe:"You took the trick",
       us:"Us", them:"Them", tricks:"Tricks", hand:"Hand {n}", bidLine:"{t} bid {b}", made:"Bid made ✅", failed:"Bid failed ❌", pts:"Points", total:"Total",
       nextHand:"Next hand", gameOver:"Game over", youWin:"Your team wins Tarneeb! 🏆", theyWin:"The other team wins Tarneeb", again:"Play again", coins:"🪙 +{n} coins", goal:"to {n}", radio:"Radio" },
-    kmr:{ title:"Tarnîb", back:"‹ Hemû lîstik", target:"Heta", start:"▶ Bilîze", botsFill:"Bot li cihên vala rûdinin. Maseyên serhêl paşê tên.",
+    kmr:{ title:"Tarnîb", back:"‹ Hemû lîstik", target:"Heta", start:"▶ Bilîze", botsFill:"Bot li cihên vala rûdinin.",
       howText:"Çar lîstikvan, du kom – hevpişkê te li hember te rûdine. Her kes 13 qertan digire.<br><b>Bibêje</b> koma te dê çend lef bigire (7–13), an derbas bibe. Yê herî bilind <b>rengê hokmê (Tarnîb)</b> hildibijêre û dest pê dike.<br>Heke hebe divê <b>heman rengî</b> bavêjî. Hokma herî bilind lefê digire, wekî din qerta herî bilind a rengê destpêkê.<br><b>Soz hat cih:</b> koma te lefên xwe digire (hemû 13 = 16; 13 got û anî = 26). <b>Soz neçû cih:</b> tu soza xwe winda dikî (13 got û neanî = −16) û koma din lefên xwe digire.",
       you:"Tu", partner:"hevpişk", bidTurn:"Dora te ye – koma te dê çend lef bigire?", pass:"Derbas", bidding:"{n} soz dide…", allPass:"Her kes derbas bû – belavkirina nû",
       pickTrump:"Te soz bir – rengê hokmê hilbijêre", declare:"{n} {b} got – hokm {s}", youDeclare:"Te {b} got – hokm {s}",
       yourTurn:"Dora te ye – qertekê bavêje", waitTurn:"{n} dilîze…", mustFollow:"Divê tu rengê {s} bavêjî", tapAgain:"Dîsa bitikîne da ku bavêjî", took:"{n} lef girt", tookMe:"Te lef girt",
       us:"Em", them:"Ew", tricks:"Lef", hand:"Dest {n}", bidLine:"{t} {b} got", made:"Soz hat cih ✅", failed:"Soz neçû cih ❌", pts:"Xal", total:"Giştî",
       nextHand:"Destê din", gameOver:"Lîstik qediya", youWin:"Koma te Tarnîb qezenc kir! 🏆", theyWin:"Koma din Tarnîb qezenc kir", again:"Dîsa bilîze", coins:"🪙 +{n} pere", goal:"heta {n}", radio:"Radyo" },
-    ckb:{ title:"تەرنیب", back:"› هەموو یارییەکان", target:"تا", start:"▶ یاری بکە", botsFill:"بۆتەکان شوێنە بەتاڵەکان پڕ دەکەنەوە. مێزی ئۆنلاین دواتر دێت.",
+    ckb:{ title:"تەرنیب", back:"› هەموو یارییەکان", target:"تا", start:"▶ یاری بکە", botsFill:"بۆتەکان شوێنە بەتاڵەکان پڕ دەکەنەوە.",
       howText:"چوار یاریزان، دوو تیم – هاوبەشەکەت بەرامبەرت دادەنیشێت. هەر کەس 13 کاغەز وەردەگرێت.<br><b>بڵێ</b> تیمەکەت چەند دەست دەبات (7–13)، یان تێپەڕە. بەرزترین کەس <b>جۆری حوکم (تەرنیب)</b> هەڵدەبژێرێت و دەست پێدەکات.<br>ئەگەر هەتبێت دەبێت <b>هەمان جۆر</b> دابنێیت. بەرزترین حوکم دەستەکە دەبات، ئەگەرنا بەرزترین کاغەزی جۆری یەکەم.<br><b>بەڵێن جێبەجێ بوو:</b> تیمەکەت دەستەکانی خۆی دەبات (هەموو 13 = 16؛ 13 گوت و بردی = 26). <b>بەڵێن نەچووە سەر:</b> بەڵێنەکەت لێ کەم دەکرێتەوە (13 گوت و نەیبرد = −16) و تیمەکەی تر دەستەکانی خۆی دەبات.",
       you:"تۆ", partner:"هاوبەش", bidTurn:"نۆرەی تۆیە – تیمەکەت چەند دەست دەبات؟", pass:"تێپەڕ", bidding:"{n} بەڵێن دەدات…", allPass:"هەموو تێپەڕین – دابەشکردنی نوێ",
       pickTrump:"بەڵێنەکەت برد – جۆری حوکم هەڵبژێرە", declare:"{n} {b} ی گوت – حوکم {s}", youDeclare:"{b} ت گوت – حوکم {s}",
@@ -28,7 +28,7 @@
       nextHand:"گەڕی دواتر", gameOver:"یاری تەواو بوو", youWin:"تیمەکەت تەرنیبی بردەوە! 🏆", theyWin:"تیمەکەی تر تەرنیبی بردەوە", again:"دووبارە یاری بکە", coins:"🪙 +{n} پارە", goal:"تا {n}", radio:"ڕادیۆ" }
   };
   Object.entries(window.DILAN_I18N || {}).forEach(([l, o]) => { if (o.tarneeb) TXT[l] = o.tarneeb; });
-  const tt = (k, v = {}) => String((TXT[D.getLang()] || TXT.en)[k] ?? TXT.en[k]).replace(/\{(\w)\}/g, (_, x) => v[x] ?? "");
+  const tt = (k, v = {}) => { const s = (TXT[D.getLang()] || TXT.en)[k] ?? TXT.en[k]; if (s == null) return D.kkT ? D.kkT(k, v) : k; return String(s).replace(/\{(\w)\}/g, (_, x) => v[x] ?? ""); };
   const SUIT = s => `<span class="tn-suit ${K.RED[s] ? "red" : ""}">${K.SUITS[s]}</span>`;
   const TURN_SEC = 30, POS = ["me", "right", "top", "left"];
   let target = 41; try { const v = +localStorage.getItem("wsi-tn-target"); if (T.TARGETS.includes(v)) target = v; } catch(_){}
@@ -55,6 +55,7 @@
   const seatEl = i => i === 0 ? $("tn-hand") : document.querySelector(`#tn-game .tn-seat[data-s="${i}"] .kk-ring`);
   function step(){
     if (!G || G.over) return;
+    if (G.online){ render(); return; }
     G.turnStart = performance.now(); G.nudged = false; render();
     const my = G.seq = (G.seq || 0) + 1, live = () => G && G.seq === my;     // a newer step cancels older bot timers
     if (G.phase === "bid" && G.B.turn !== 0) setTimeout(() => live() && G.phase === "bid" && onBid(G.B.turn, T.botBid(G.hands[G.B.turn], G.B)), 650 + Math.random()*500);
@@ -62,6 +63,7 @@
     if (G.phase === "play" && G.turn !== 0 && !G.busy) setTimeout(() => live() && G.phase === "play" && G.turn !== 0 && !G.busy && play(G.turn, T.botPlay(G.hands[G.turn], G.trick, G.trump, G.turn, G.seen)), 600 + Math.random()*500);
   }
   function onBid(seat, n){
+    if (G && G.online){ if (seat === 0 && G.phase === "bid" && G.B.turn === 0) act({ a:"bid", n }); return; }
     if (!G || G.phase !== "bid" || !T.bid(G.B, seat, n)) return;
     G.bids[seat] = n || "pass";
     K.bubble("tn-bub-" + seat, n ? String(n) : tt("pass"));
@@ -71,6 +73,7 @@
     G.high = G.B.high; G.phase = "trump"; step();
   }
   function setTrump(s){
+    if (G && G.online){ if (G.phase === "trump" && G.high && G.high.seat === 0) act({ a:"trump", s }); return; }
     if (!G || G.phase !== "trump") return;
     G.trump = s; G.hands = G.hands.map(h => T.sortHand(h, s));
     const P = G.players[G.high.seat];
@@ -85,6 +88,7 @@
         K.wobble(document.querySelector(`#tn-hand .kk-card[data-id="${card.id}"]`)); }
       return false;
     }
+    if (G.online){ if (seat !== 0) return false; G.busy = true; G.sel = null; act({ a:"play", card:card.id }); return true; }
     G.hands[seat] = G.hands[seat].filter(c => c.id !== card.id); G.trick.push({ seat, card }); G.sel = null;
     try { D.sfx.click(); } catch(_){}
     if (G.trick.length < 4){ G.turn = (seat + 1) % 4; step(); return true; }
@@ -106,35 +110,130 @@
     step();
   }
   function endHand(){
-    G.phase = "over";
     const res = T.handScore(G.high, G.tricks); G.scores[0] += res.pts[0]; G.scores[1] += res.pts[1];
-    const bt = T.team(G.high.seat), win = T.gameWinner(G.scores, G.target), usWon = res.pts[0] > res.pts[1];
-    if (D.event) D.event("tnHand", { won:usWon });
-    let html = `<div class="kk-big">${win >= 0 ? tt("gameOver") : tt("hand", { n:G.hand })}</div>`;
-    if (win >= 0){
-      G.over = true; const coins = win === 0 ? 40 : 10; D.addCoins(coins); if (D.event) D.event("tnGame", { won:win === 0 });
-      html += `<div class="kk-big" style="font-size:22px">${win === 0 ? tt("youWin") : tt("theyWin")}</div>`;
-      if (win === 0){ try { D.sfx.fanfare(); } catch(_){} setTimeout(() => { try { D.confettiShower(); } catch(_){} }, 200); } else try { D.beep(false); } catch(_){}
-      G.coins = coins;
-    } else try { D.beep(usWon); } catch(_){}
-    html += `<div class="kk-kind">${tt("bidLine", { t:tt(bt === 0 ? "us" : "them"), b:G.high.n })} ${SUIT(G.trump)} · ${res.made ? tt("made") : tt("failed")}</div>
-      <table class="kk-score"><tr><th></th><th>${tt("us")}</th><th>${tt("them")}</th></tr>
-      <tr><td>${tt("tricks")}</td><td>${G.tricks[0]}</td><td>${G.tricks[1]}</td></tr>
-      <tr><td>${tt("pts")}</td><td>${signed(res.pts[0])}</td><td>${signed(res.pts[1])}</td></tr>
-      <tr class="me"><td><b>${tt("total")}</b> <small>${tt("goal", { n:G.target })}</small></td><td><b>${G.scores[0]}</b></td><td><b>${G.scores[1]}</b></td></tr></table>`;
-    html += G.over ? `<p class="kk-coins">${tt("coins", { n:G.coins })}</p><button class="btn primary" id="tn-again">${tt("again")}</button><button class="btn ghost" id="tn-home" style="margin-top:8px">${tt("back")}</button>`
-                   : `<button class="btn primary" id="tn-next">${tt("nextHand")}</button>`;
+    const win = T.gameWinner(G.scores, G.target);
     render();
-    // the hand's points float up from each player first, then the results screen
-    { const sg = n => (n > 0 ? "+" : "") + n; [0, 1, 2, 3].forEach(s => K.scorePop(s === 0 ? $("tn-myseat") : seatEl(s), sg(res.pts[T.team(s)]))); }
-    setTimeout(() => {
+    showHandResult({ pts:res.pts, made:res.made, high:G.high, trump:G.trump, tricks:G.tricks.slice(), scores:G.scores.slice(), over:win >= 0, winner:win, handNo:G.hand });
+  }
+  // r: { pts, tricks, scores (all [us, them]), made, high:{ seat, n }, trump, over, winner (0 us / 1 them / -1), handNo }
+  function showHandResult(r){
+    G.phase = "over";
+    const first = G.shownHand !== r.handNo; G.shownHand = r.handNo;
+    const bt = T.team(r.high.seat), usWon = r.pts[0] > r.pts[1];
+    if (first){
+      if (D.event) D.event("tnHand", { won:usWon });
+      if (r.over){ G.over = true; G.coins = r.winner === 0 ? 40 : 10; D.addCoins(G.coins); if (D.event) D.event("tnGame", { won:r.winner === 0, online:!!G.online });
+        if (r.winner === 0){ try { D.sfx.fanfare(); } catch(_){} setTimeout(() => { try { D.confettiShower(); } catch(_){} }, 200); } else try { D.beep(false); } catch(_){} }
+      else try { D.beep(usWon); } catch(_){}
+      // the hand's points float up from each player first, then the results screen
+      const sg = n => (n > 0 ? "+" : "") + n; [0, 1, 2, 3].forEach(s2 => K.scorePop(s2 === 0 ? $("tn-myseat") : seatEl(s2), sg(r.pts[T.team(s2)])));
+    }
+    let html = `<div class="kk-big">${r.over ? tt("gameOver") : tt("hand", { n:r.handNo })}</div>`;
+    if (r.over) html += `<div class="kk-big" style="font-size:22px">${r.winner === 0 ? tt("youWin") : tt("theyWin")}</div>`;
+    html += `<div class="kk-kind">${tt("bidLine", { t:tt(bt === 0 ? "us" : "them"), b:r.high.n })} ${SUIT(r.trump)} · ${r.made ? tt("made") : tt("failed")}</div>
+      <table class="kk-score"><tr><th></th><th>${tt("us")}</th><th>${tt("them")}</th></tr>
+      <tr><td>${tt("tricks")}</td><td>${r.tricks[0]}</td><td>${r.tricks[1]}</td></tr>
+      <tr><td>${tt("pts")}</td><td>${signed(r.pts[0])}</td><td>${signed(r.pts[1])}</td></tr>
+      <tr class="me"><td><b>${tt("total")}</b> <small>${tt("goal", { n:G.target })}</small></td><td><b>${r.scores[0]}</b></td><td><b>${r.scores[1]}</b></td></tr></table>`;
+    if (r.over){
+      html += `<p class="kk-coins">${tt("coins", { n:G.coins || 0 })}</p>`;
+      html += G.online ? (ON.v && ON.v.host ? `<button class="btn primary" id="tn-again">${tt("again")}</button>` : `<p class="level-info">${tt("waitHost")}</p>`) + `<button class="btn ghost" id="tn-home" style="margin-top:8px">${tt("leave")}</button>`
+                       : `<button class="btn primary" id="tn-again">${tt("again")}</button><button class="btn ghost" id="tn-home" style="margin-top:8px">${tt("back")}</button>`;
+    } else html += G.online ? `<p class="level-info" id="tn-nextin"></p>` : `<button class="btn primary" id="tn-next">${tt("nextHand")}</button>`;
+    const showIt = () => {
       if (!G) return;
       $("tn-over").innerHTML = html; $("tn-over").style.display = "";
       const nx = $("tn-next"); if (nx) nx.onclick = () => { $("tn-over").style.display = "none"; newHand(); };
-      const ag = $("tn-again"); if (ag) ag.onclick = () => { $("tn-over").style.display = "none"; newGame(); };
+      const ag = $("tn-again"); if (ag) ag.onclick = () => { $("tn-over").style.display = "none"; if (G.online) api("again", { id:ON.id }); else newGame(); };
       const hm = $("tn-home"); if (hm) hm.onclick = () => { $("tn-over").style.display = "none"; quit(); };
-    }, K.still() ? 600 : 1500);
+    };
+    if (first && !K.still()) setTimeout(showIt, 1500); else showIt();
   }
+  // ---------------- online tables (the server deals, checks every move and keeps the score) ----------------
+  const ON = { id:null, code:null, es:null, v:null, skew:0, lastEv:0, lastDeal:-1, looks:{} };
+  async function api(path, body){
+    try { const r = await fetch("/tn/" + path, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) }); return await r.json(); }
+    catch(_){ return { error:"no" }; }
+  }
+  function onlineReset(){ if (ON.es) ON.es.close(); Object.assign(ON, { id:null, code:null, es:null, v:null, lastEv:0, lastDeal:-1 }); }
+  function myName(){ const v = ($("tn-name").value || "").trim(); if (v) try { localStorage.setItem("wsi-name", v); } catch(_){} return v; }
+  async function onlineGo(path, extra){
+    const name = myName(); if (!name){ K.toast("tn-toast", tt("needName")); $("tn-name").focus(); return; }
+    try { D.sfxCtx(); } catch(_){}
+    const r = await api(path, Object.assign({ name, look:D.myLookRaw(), lvl:D.level ? D.level() : 1, target }, extra || {}));
+    if (r.error || !r.id){ K.toast("tn-toast", tt(r.error === "full" ? "full" : "noroom")); return; }
+    connect(r.id, r.code);
+  }
+  function connect(id, code){
+    onlineReset(); G = null; ON.id = id; ON.code = code;
+    try { sessionStorage.setItem("wsi-tn", JSON.stringify({ id, code })); } catch(_){}
+    ON.es = new EventSource("/tn/events?id=" + encodeURIComponent(id));
+    ON.es.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(_){ return; } if (m.now) ON.skew = m.now - Date.now(); if (m.t === "tn") onView(m); else if (m.t === "say") onSay(m); };
+    ON.es.onerror = () => {};
+  }
+  function onlineLeave(){ if (ON.id) api("leave", { id:ON.id }); onlineReset(); try { sessionStorage.removeItem("wsi-tn"); } catch(_){} }
+  async function act(body){
+    const r = await api("act", Object.assign({ id:ON.id }, body));
+    if (r.error){ if (G){ G.busy = false; renderNow(); } K.toast("tn-toast", tt(r.error === "mustFollow" ? "notYourTurn" : r.error === "gone" ? "gone" : "notYourTurn")); try { D.beep(false); } catch(_){} }
+    return r;
+  }
+  function onSay(m){ if (!ON.v || m.seat === ON.v.me) return; K.bubble("tn-bub-" + ((m.seat - ON.v.me + 4) % 4), m.k); }
+  const lookOf = s => s.look ? D.lookToChar(s.look) : (ON.looks[s.name] = ON.looks[s.name] || D.randomLook());
+  function dealFx(){
+    G.dealT = performance.now(); render();
+    const deck = $("tn-deck"), r = K.riffle(deck);
+    K.deal(deck, [1, 2, 3].map(seatEl), 3, r);
+    const t = K.dealInto(deck, [...document.querySelectorAll("#tn-hand .kk-card")], { delay:r, step:32 });
+    G.dealT = performance.now() + Math.max(0, t - 700);
+  }
+  function onView(v){
+    const prev = ON.v, prevG = G; ON.v = v;
+    if (v.phase === "lobby"){ G = null; $("tn-over").style.display = "none"; part("lobby"); return showLobby(v); }
+    part("game");
+    const me = v.me, S = v.seats, myTeam = T.team(me), rot = s => s == null || s < 0 ? -1 : (s - me + 4) % 4;
+    const order = [0, 1, 2, 3].map(k => (k + me) % 4);                    // my seat first, then counter-clockwise
+    const tm = a => [a[myTeam], a[1 - myTeam]];                            // [our team, their team]
+    const pl = abs => ({ name:abs === me ? tt("you") : S[abs].name + (S[abs].away ? " 💤" : ""), me:abs === me, look:abs === me ? D.myLook() : lookOf(S[abs]),
+      key:abs === me ? "me:" + JSON.stringify(D.myLookRaw()) : "tn:" + S[abs].name, lvl:abs === me && D.level ? D.level() : S[abs].lvl });
+    const ev = v.ev || { n:0 }, newEv = !!prev && ev.n > ON.lastEv; ON.lastEv = ev.n;
+    const trickCards = newEv && ev.kind === "trick" ? K.cardsOf("#tn-trick .kk-card") : null;
+    const same = prevG && prevG.online && prevG.hand === v.hand, highNow = v.high ? { seat:rot(v.high.seat), n:v.high.n } : null;
+    G = { online:true, target:v.target, hand:v.hand, players:order.map(pl), scores:tm(v.scores), dealer:rot(v.dealer),
+      hands:order.map(abs => abs === me ? v.cards : new Array(v.counts[abs]).fill(0)),
+      B:{ turn:rot(v.bidTurn), high:highNow, passed:order.map(abs => v.bids[abs] === "pass"), done:v.stage !== "bid" },
+      bids:order.map(abs => v.bids[abs]), phase:v.phase === "play" ? v.stage : "over", high:v.stage === "bid" ? null : highNow, trump:v.trump,
+      trick:v.trick.map(p => ({ seat:rot(p.seat), card:p.card })), tricks:tm(v.tricks), turn:rot(v.turn), busy:!!v.busy, turnEndsAt:v.turnEndsAt, seen:new Set(),
+      sel:same && v.cards.some(c => c.id === prevG.sel) ? prevG.sel : null, shownHand:prevG && prevG.online ? prevG.shownHand : 0, coins:prevG && prevG.coins,
+      dealT:prevG && prevG.dealT, over:v.phase === "end" };
+    if (v.dealN !== ON.lastDeal){ ON.lastDeal = v.dealN; if (v.phase === "play") dealFx(); else render(); } else render();
+    // other players' bids appear as speech bubbles
+    if (prev && prev.hand === v.hand) order.forEach((abs, rel) => { if (rel && v.bids[abs] != null && v.bids[abs] !== prev.bids[abs]) K.bubble("tn-bub-" + rel, v.bids[abs] === "pass" ? tt("pass") : String(v.bids[abs])); });
+    if (newEv){
+      if (ev.kind === "trick"){ const w = rot(ev.seat); if (trickCards) K.gather(trickCards, (w === 0 ? $("tn-myseat") : seatEl(w)).getBoundingClientRect());
+        K.toast("tn-toast", w === 0 ? tt("tookMe") : tt("took", { n:G.players[w].name })); setTimeout(() => G && K.scorePop(w === 0 ? $("tn-myseat") : seatEl(w), "+1", T.team(w) === 0 ? "good" : "info"), 420); }
+      else if (ev.kind === "allPass") K.toast("tn-toast", tt("allPass"));
+      else if (ev.kind === "trump"){ const w = rot(ev.seat); K.toast("tn-toast", stripTags(w === 0 ? tt("youDeclare", { b:G.high.n, s:K.SUITS[ev.s] }) : tt("declare", { n:G.players[w].name, b:G.high.n, s:K.SUITS[ev.s] }))); }
+    }
+    if (v.result && v.phase !== "play"){
+      const r = v.result;
+      showHandResult({ pts:tm(r.pts), made:r.made, high:{ seat:rot(r.high.seat), n:r.high.n }, trump:r.trump, tricks:tm(r.tricks), scores:tm(r.scores), over:r.over, winner:r.winner < 0 ? -1 : r.winner === myTeam ? 0 : 1, handNo:r.handNo });
+    } else $("tn-over").style.display = "none";
+  }
+  function showLobby(v){
+    $("tn-lb-title").textContent = tt("lobby", { c:v.code });
+    $("tn-lb-share").textContent = v.public ? "" : tt("share", { c:v.code });
+    $("tn-lb-seats").innerHTML = v.seats.map((s, i) => `<div class="kk-lb-seat">${i % 2 === 0 ? "🔵" : "🔴"} ${s ? (i === v.me ? "⭐ " : "") + D.esc(s.name) : `<span>${D.esc(tt("emptySeat"))}</span>`}</div>`).join("");
+    $("tn-lb-targets").style.display = v.host && !v.public ? "" : "none";
+    document.querySelectorAll("#tn-lb-targets button").forEach(b => b.classList.toggle("on", +b.dataset.n === v.target));
+    $("tn-lb-start").style.display = v.host && !v.public ? "" : "none";
+    lobbyTick();
+  }
+  function lobbyTick(){
+    const v = ON.v; if (!v || v.phase !== "lobby") return;
+    const left = v.autoStartAt ? Math.max(0, Math.ceil((v.autoStartAt - (Date.now() + ON.skew))/1000)) : 0;
+    $("tn-lb-wait").textContent = left ? tt("startsIn", { n:left }) : v.host ? tt("goal", { n:v.target }) : tt("waitHost");
+  }
+
   const signed = n => n > 0 ? "+" + n : String(n);
 
   // ---------------- drawing ----------------
@@ -223,8 +322,11 @@
 
   // the clock: 30 seconds, then the move is made for you (pass / best suit / a legal card)
   setInterval(() => {
+    lobbyTick();
+    const ni = $("tn-nextin"); if (ni && ON.v && ON.v.result && ON.v.result.nextAt) ni.textContent = tt("nextIn", { n:Math.max(0, Math.ceil((ON.v.result.nextAt - (Date.now() + ON.skew))/1000)) });
     if (!G || G.over || !document.querySelector("#s-tarneeb.on")) return;
     const myTurn = (G.phase === "bid" && G.B.turn === 0) || (G.phase === "trump" && G.high && G.high.seat === 0) || (G.phase === "play" && G.turn === 0 && !G.busy);
+    if (G.online){ K.ring("#tn-game .kk-seat.on .kk-ring", (G.turnEndsAt - (Date.now() + ON.skew))/(TURN_SEC*1000), myTurn, TURN_SEC); return; }
     const left = 1 - (performance.now() - (G.turnStart || 0))/1000/(myTurn ? TURN_SEC : 2.5);
     K.ring("#tn-game .kk-seat.on .kk-ring", left, myTurn, TURN_SEC);
     if (!myTurn) return;
@@ -292,6 +394,9 @@
   .tn-setup .rounds{display:flex;gap:8px} .tn-setup .rounds button{flex:1;padding:12px;background:transparent;border:2px solid var(--line);color:var(--muted)} .tn-setup .rounds button.on{background:#b2452f;border-color:#b2452f;color:#fff}
   @media (max-width:420px){ #tn-game .kk-seat{width:62px} #tn-game .kk-seat .kk-ring{width:44px;height:44px} .tn-slot.left{left:-88px} .tn-slot.right{left:30px} .kk-card.tn-c{width:52px;height:76px} }
   @media (orientation:landscape) and (max-height:620px){ #tn-hand .kk-card{top:8px} .tn-seat.left,.tn-seat.right{top:30%} #tn-trick{top:50%} }
+  /* sideways the table is short: the partner sits just left of the middle so the card he plays stays in view */
+  #tn-trick{z-index:4}
+  @media (orientation:landscape) and (max-height:620px){ .tn-seat.top{left:calc(50% - 140px)} }
   @media (orientation:landscape) and (max-height:620px){ #tn-game{padding-top:4px;gap:3px} #tn-hand .kk-card{top:8px} #tn-game .kk-bottom{padding:3px 10px} #tn-game #tn-myseat .kk-ring{width:34px;height:34px} #tn-game #tn-myseat .kk-nm{display:none} #tn-game .kk-top .kk-x{width:32px;height:32px} #tn-game .kk-seat .kk-ring{width:38px;height:38px} #tn-game .kk-seat .kk-nm{font-size:10px} #tn-game .kk-fan{display:none} }
   @media (orientation:landscape) and (max-height:620px){ #tn-trick{top:52%} .kk-card.tn-c{width:42px;height:60px} .kk-card.tn-c span{font-size:17px} .kk-card.tn-c b{font-size:13px;top:20px} .kk-card.tn-c em{font-size:22px} .tn-slot.me{left:-21px;top:4px} .tn-slot.top{left:-21px;top:-66px} .tn-slot.left{left:-92px;top:-31px} .tn-slot.right{left:50px;top:-31px} #tn-tip{bottom:4px;font-size:12px;padding:4px 10px} }`;
   document.head.appendChild(css);
@@ -307,6 +412,21 @@
       <div class="rounds" id="tn-targets">${T.TARGETS.map(n => `<button data-n="${n}">${n}</button>`).join("")}</div>
       <button class="btn primary" id="tn-start" style="margin-top:14px"></button>
       <p class="level-info" id="tn-note" style="margin-top:8px"></p>
+      <div class="card" style="margin-top:16px">
+        <h3 id="tn-onl-title"></h3>
+        <input class="kk-in" id="tn-name" maxlength="14" autocomplete="off">
+        <div class="kk-row" style="margin-top:8px"><button class="btn kk-b" id="tn-quick" style="background:#2c4d7a"></button><button class="btn kk-b" id="tn-create" style="background:#3d5a3a"></button></div>
+        <div class="kk-row" style="margin-top:8px"><input class="kk-in" id="tn-code" maxlength="4" autocomplete="off" style="flex:1;text-transform:uppercase"><button class="btn ghost kk-b" id="tn-join" style="flex:1"></button></div>
+      </div>
+    </div>
+    <div id="tn-lobby" class="tn-setup" style="display:none">
+      <h1 style="margin:6px 0" id="tn-lb-title"></h1>
+      <p class="sub" id="tn-lb-share"></p>
+      <div class="card" id="tn-lb-seats"></div>
+      <div class="rounds" id="tn-lb-targets" style="margin-top:10px">${T.TARGETS.map(n => `<button data-n="${n}">${n}</button>`).join("")}</div>
+      <p class="level-info" id="tn-lb-wait"></p>
+      <button class="btn primary" id="tn-lb-start"></button>
+      <button class="btn ghost" id="tn-lb-leave" style="margin-top:8px"></button>
     </div>
     <div id="tn-game" style="display:none">
       <div class="kk-top"><button class="kk-x" id="tn-quit" aria-label="Back">✕</button><span class="kk-pill" id="tn-score"></span><span class="kk-pill" id="tn-contract"></span><span class="grow"></span><button class="kk-x kk-radio" id="tn-radio" aria-label="Radio">📻</button></div>
@@ -323,18 +443,30 @@
   function labels(){
     $("tn-back0").textContent = tt("back"); $("tn-title").textContent = tt("title"); $("tn-how").innerHTML = tt("howText");
     $("tn-tlbl").textContent = tt("target"); $("tn-start").textContent = tt("start"); $("tn-note").textContent = tt("botsFill"); $("tn-radio").title = tt("radio");
+    $("tn-onl-title").textContent = tt("online"); $("tn-name").placeholder = tt("namePh"); $("tn-code").placeholder = tt("codePh");
+    $("tn-quick").textContent = tt("quick"); $("tn-create").textContent = tt("create"); $("tn-join").textContent = tt("joinBtn");
+    $("tn-lb-start").textContent = tt("startNow"); $("tn-lb-leave").textContent = tt("leave"); if (ON.v && ON.v.phase === "lobby") showLobby(ON.v);
     document.querySelectorAll("#tn-targets button").forEach(b => b.classList.toggle("on", +b.dataset.n === target));
     if (G) renderNow();
   }
   D.langCbs.push(labels); labels();
   document.querySelectorAll("#tn-targets button").forEach(b => b.onclick = () => { target = +b.dataset.n; try { localStorage.setItem("wsi-tn-target", target); } catch(_){} D.sfx.click(); labels(); });
-  const part = on => { $("tn-setup").style.display = on ? "none" : ""; $("tn-game").style.display = on ? "flex" : "none"; };
+  const part = w => { w = w === true ? "game" : w === false ? "setup" : w;
+    $("tn-setup").style.display = w === "setup" ? "" : "none"; $("tn-lobby").style.display = w === "lobby" ? "" : "none"; $("tn-game").style.display = w === "game" ? "flex" : "none"; };
+  try { $("tn-name").value = localStorage.getItem("wsi-name") || ""; } catch(_){}
+  $("tn-code").addEventListener("input", () => { $("tn-code").value = $("tn-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); });
+  $("tn-quick").onclick = () => onlineGo("quick");
+  $("tn-create").onclick = () => onlineGo("create");
+  $("tn-join").onclick = () => { const c = ($("tn-code").value || "").trim().toUpperCase(); if (c.length !== 4){ $("tn-code").focus(); return; } onlineGo("join", { code:c }); };
+  $("tn-lb-start").onclick = () => { try { D.sfx.click(); } catch(_){} api("start", { id:ON.id }); };
+  $("tn-lb-leave").onclick = () => { try { D.sfx.click(); } catch(_){} onlineLeave(); G = null; part("setup"); };
+  document.querySelectorAll("#tn-lb-targets button").forEach(b => b.onclick = () => { try { D.sfx.click(); } catch(_){} api("settings", { id:ON.id, target:+b.dataset.n }); });
   $("tn-start").onclick = () => { try { D.sfx.click(); } catch(_){} part(true); try { newGame(); } catch (e){ G = null; part(false); if (window.__report) window.__report("tarneeb.js start: " + (e && (e.stack || e.message) || e)); alert("⚠️ " + (e && e.message || e)); } };
-  function quit(){ G = null; $("tn-over").style.display = "none"; $("tn-emo").style.display = "none"; part(false); D.show("s-home"); }
+  function quit(){ if (ON.id) onlineLeave(); G = null; $("tn-over").style.display = "none"; $("tn-emo").style.display = "none"; part(false); D.show("s-home"); }
   $("tn-quit").onclick = () => { D.sfx.click(); quit(); };
   $("tn-back0").onclick = () => { D.sfx.click(); D.show("s-home"); };
   $("tn-radio").onclick = () => { if (D.radio) D.radio.open(); };
-  $("tn-emo-btn").onclick = () => { const el = $("tn-emo"); if (el.style.display === "none"){ K.emotePanel(el, k => { K.bubble("tn-bub-0", k); if (G && Math.random() < 0.5) K.botReact("tn", 2, "good"); }); el.style.display = ""; } else el.style.display = "none"; };
+  $("tn-emo-btn").onclick = () => { const el = $("tn-emo"); if (el.style.display === "none"){ K.emotePanel(el, k => { K.bubble("tn-bub-0", k); if (G && G.online) api("say", { id:ON.id, k }); else if (G && Math.random() < 0.5) K.botReact("tn", 2, "good"); }); el.style.display = ""; } else el.style.display = "none"; };
   addEventListener("resize", () => { if (G) renderNow(); });
 
   // home tile (the "Trix" area of the grid lists table games; Tarneeb gets its own tile)
@@ -344,6 +476,8 @@
     tile.innerHTML = `<span class="ic">♠️</span><b></b>`; grid.insertBefore(tile, grid.children[1] || null);
     const name = () => { tile.querySelector("b").textContent = tt("title"); }; name(); D.langCbs.push(name);
   }
-  $("t-tarneeb").onclick = () => { D.show("s-tarneeb"); window.scrollTo(0, 0); if (!G) part(false); else render(); };
-  if (D.isOwner) window.__tarneeb = { get G(){ return G; }, play, onBid, setTrump };
+  $("t-tarneeb").onclick = () => { D.show("s-tarneeb"); window.scrollTo(0, 0); if (G) return render(); if (ON.id) return; part("setup");
+    let sv = null; try { sv = JSON.parse(sessionStorage.getItem("wsi-tn") || "null"); } catch(_){}
+    if (sv && sv.id) api("join", { code:sv.code, id:sv.id }).then(r => { if (r && r.id === sv.id) connect(sv.id, sv.code); else try { sessionStorage.removeItem("wsi-tn"); } catch(_){} }); };
+  if (D.isOwner) window.__tarneeb = { get G(){ return G; }, get ON(){ return ON; }, play, onBid, setTrump };
 })();

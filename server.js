@@ -446,7 +446,7 @@ function readBody(req){
 }
 function json(res, obj, code=200){ res.writeHead(code, { "Content-Type":"application/json", "Cache-Control":"no-store" }); res.end(JSON.stringify(obj)); }
 
-const PRIVATE = new Set(["server.js", "kk-server.js", "pa-server.js", "package.json", "render.yaml", ".gitignore"]);
+const PRIVATE = new Set(["server.js", "kk-server.js", "pa-server.js", "tn-server.js", "package.json", "render.yaml", ".gitignore"]);
 function serveStatic(req, res){
   let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (rel === "/") rel = "/index.html";
@@ -536,10 +536,12 @@ const cleanName = n => String(n || "").normalize("NFC").replace(/[^\p{Script=Lat
 const kkHandle = require("./kk-server.js")({ json, readBody, cleanName, cleanLook });   // online Konkan tables
 const ERRS = [];
 const paHandle = require("./pa-server.js")({ json, readBody, cleanName, cleanLook });   // online Pasra tables
+const tnHandle = require("./tn-server.js")({ json, readBody, cleanName, cleanLook });   // online Tarneeb tables
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/kk/")) return kkHandle(req, res, url);
   if (url.pathname.startsWith("/pa/")) return paHandle(req, res, url);
+  if (url.pathname.startsWith("/tn/")) return tnHandle(req, res, url);
   // anonymous error reports from players' phones (report.js) – newest 200 kept in memory; GET /err lists them
   if (url.pathname === "/err"){
     if (req.method === "POST"){ const b = await readBody(req); if (b && b.m){ const s = (v, n) => String(v == null ? "" : v).slice(0, n);
@@ -547,7 +549,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(204); return res.end(); }
     return json(res, ERRS.slice(-100).reverse());
   }
-  if (url.pathname === "/online"){ const konkan = kkHandle.online(), pasra = paHandle.online(); return json(res, { players:konkan + pasra, games:{ konkan, pasra } }); }
+  if (url.pathname === "/online"){ const konkan = kkHandle.online(), pasra = paHandle.online(), tarneeb = tnHandle.online(); return json(res, { players:konkan + pasra + tarneeb, games:{ konkan, pasra, tarneeb } }); }
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].replace("::ffff:", "").trim();
   if (!seen.has(ip) && seen.size < 500){ seen.add(ip); console.log("  >> A device connected: " + ip + (ip === "127.0.0.1" || ip === "::1" ? " (this laptop)" : "")); }
   if (url.pathname === "/healthz") return json(res, { ok:1, rooms:rooms.size });

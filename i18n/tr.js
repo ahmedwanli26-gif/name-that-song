@@ -141,7 +141,7 @@
   mines: { title:"Mayın Tarlası", back:"‹ Tüm oyunlar", easy:"Kolay", medium:"Orta", hard:"Zor", best:"En iyi: {t}", noBest:"Henüz en iyi süre yok",
     how:"Mayın olmayan her kareyi aç. Sayı, o kareye kaç mayının değdiğini gösterir. Bir mayına 🚩 bayrak koymak için <b>basılı tut</b> (ya da sağ tıkla). Bayrakları tamam olan bir sayıya dokunursan çevresi açılır. İlk dokunuşun her zaman güvenlidir.",
     flagMode:"🚩 Bayrak modu", digMode:"⛏️ Açma modu", won:"Tarlayı temizledin! 🎉", lost:"Bum! 💥 Tekrar dene", again:"Yeni oyun", time:"{t} sn", newBest:"Yeni en iyi süre! 🏆", coins:"🪙 +{n} jeton" },
-  tarneeb: { title:"Tarneeb", back:"‹ Tüm oyunlar", target:"Hedef", start:"▶ Oyna", botsFill:"Boş yerlere botlar oturur. Çevrimiçi masalar sırada.",
+  tarneeb: { title:"Tarneeb", back:"‹ Tüm oyunlar", target:"Hedef", start:"▶ Oyna", botsFill:"Boş yerlere botlar oturur.",
     howText:"Dört oyuncu, iki takım – eşin karşında oturur. Herkese 13 kart.<br>Takımının kaç el alacağını <b>söyle</b> (7–13) ya da pas geç. En yüksek söyleyen <b>kozu (Tarneeb)</b> seçer ve başlar.<br>Elinde varsa <b>aynı renkten</b> oynamalısın. En yüksek koz eli alır, yoksa ilk açılan rengin en yüksek kartı.<br><b>Söz tutarsa:</b> takımın aldığı elleri yazar (13 elin hepsi = 16; 13 söyleyip almak = 26). <b>Söz tutmazsa:</b> sözünü kaybedersin (13 tutmazsa = −16) ve diğer takım aldığı elleri yazar.",
     you:"Sen", partner:"eş", bidTurn:"Sıra sende – takımın kaç el alacak?", pass:"Pas", bidding:"{n} söylüyor…", allPass:"Herkes pas geçti – yeniden dağıtılıyor",
     pickTrump:"İhaleyi aldın – kozu seç", declare:"{n} {b} dedi – koz {s}", youDeclare:"{b} dedin – koz {s}",

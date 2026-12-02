@@ -121,7 +121,7 @@
   async function fetchOnline(){
     if (location.protocol === "file:" || Date.now() - onlineAt < 15000) return;
     onlineAt = Date.now();
-    try { const r = await fetch("/online", { cache:"no-store" }); if (r.ok){ const j = await r.json(); online = j.players || 0; const g = j.games || {}; onlineGame = (g.pasra || 0) > (g.konkan || 0) ? "pasra" : "konkan"; paintOnline(); } } catch(_){}
+    try { const r = await fetch("/online", { cache:"no-store" }); if (r.ok){ const j = await r.json(); online = j.players || 0; const g = j.games || {}; onlineGame = Object.keys(g).sort((a, b) => (g[b] || 0) - (g[a] || 0))[0] || "konkan"; paintOnline(); } } catch(_){}
   }
   const regGame = () => (window.GAME_REGISTRY || []).find(x => x.id === onlineGame) || { icon:"🃏", name:{ en:"Konkan" }, launch:"t-konkan" };
   function paintOnline(){

@@ -265,7 +265,9 @@
   #tx-game .kk-nm{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:1px 9px}
   #tx-game .kk-info{font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
   #tx-game .kk-seat.on .kk-ring{background:conic-gradient(var(--sun) calc(var(--p)*1%), rgba(255,255,255,.15) 0)}
-  #tx-trick{position:absolute;left:50%;top:48%;width:0;height:0}
+  #tx-trick{position:absolute;left:50%;top:48%;width:0;height:0;z-index:4}
+  /* sideways the table is short: the player across sits just left of the middle so the card they play stays in view */
+  @media (orientation:landscape) and (max-height:620px){ .tx-seat.top{left:calc(50% - 140px)} }
   .tx-slot{position:absolute} .tx-slot.me{left:-29px;top:6px} .tx-slot.top{left:-29px;top:-92px} .tx-slot.left{left:-96px;top:-44px} .tx-slot.right{left:38px;top:-44px}
   .kk-card.tx-c{width:58px;height:84px;border-radius:8px;border:1px solid #d8d2c4;box-shadow:0 4px 10px rgba(0,0,0,.4)}
   .kk-card.tx-c span{font-size:23px;top:3px;left:5px} .kk-card.tx-c b{font-size:17px;top:27px;left:6px} .kk-card.tx-c em{font-size:32px}
