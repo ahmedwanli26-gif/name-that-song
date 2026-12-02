@@ -46,7 +46,7 @@ Jawaker's store pages list "more than 50 games"; this tracker uses the catalogue
 | Seven of Diamonds | 4 | B O | ⬜ | |
 | El-Shayeb | 2–4 | B O | ⬜ | |
 | Tonj | ? | | ⬜ | Rules to research |
-| Concan | 2–4 | B O | 🟡 | Hand now matches the Jawaker clip: one ordered row (sideways: full-width big cards, you + chat on the left, Sum / Drop a meld on the right), drag slots a card in between two others, drawn card goes on the end. Works: drawing, discarding, melds, 51 to open, 2 rule sets, online, reconnect. Missing: spectators, text chat, ranks |
+| Concan | 2–4 | B O | 🟡 | Hand now matches the Jawaker clip: one ordered row (sideways: full-width big cards, you + chat on the left, Sum / Drop a meld on the right), drag slots a card in between two others, drawn card goes on the end. Melds are built by placing cards side by side in order (sets any order, runs in sequence); Sum and corner marks follow the row live; Drop a meld lays them all (opening needs 51). Works: drawing, discarding, melds, 51 to open, 2 rule sets, online, reconnect. Missing: spectators, text chat, ranks |
 | Concan Partner | 4 (2v2) | B O T | 🟡 | Same as Concan |
 | Ronda | 2–4 | B O | ⬜ | |
 | Buraco | 2–4 | B O T | ⬜ | |

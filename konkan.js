@@ -113,6 +113,35 @@
   const suitKey = c => c.j ? 999 : c.s*20 + c.r, rankKey = c => c.j ? 999 : c.r*4 + c.s;
   // the sets and runs hidden in a hand (remembered, because it is asked for on every redraw)
   let groupMemo = { k:"", g:[] };
+  // a run only counts when its cards lie in sequence (up or down) – 8 7 9 is not a meld until it is 7 8 9
+  function inOrder(cards, a){
+    if (a.type !== "run") return true;
+    const seq = a.cards, same = (x, y) => (x.j && y.j) || x.id === y.id;
+    return cards.every((c, i) => same(c, seq[i])) || cards.every((c, i) => same(c, seq[seq.length - 1 - i]));
+  }
+  // left to right, the longest valid meld starting at each card
+  let rowMemo = { k:"", m:[] };
+  function rowMelds(hand){
+    const k = hand.map(c => c.id).join(","); if (k === rowMemo.k) return rowMemo.m;
+    const out = [], n = hand.length; let i = 0;
+    while (i < n){
+      let best = null;
+      for (let j = Math.min(n, i + 14) - 1; j >= i + 2; j--){ const seg = hand.slice(i, j + 1), a = analyse(seg); if (a && inOrder(seg, a)){ best = { i, j, cards:seg, a }; break; } }
+      if (best){ out.push(best); i = best.j + 1; } else i++;
+    }
+    rowMemo = { k, m:out }; return out;
+  }
+  // "Drop a meld": put down every meld you have built in your hand (opening needs 51 together)
+  function onDropRow(){
+    if (!G || G.turn !== 0 || G.phase !== "play") return;
+    const ms = rowMelds(me().hand); if (!ms.length){ toast(tt("notMeld")); D.beep(false); return; }
+    const total = ms.reduce((t, m) => t + m.a.value, 0);
+    if (!me().opened && pendingValue() + total < 51){ toast(tt("needOpen", { p:pendingValue() + total })); D.beep(false); return; }
+    if (G.online){ const opened = me().opened; G.sel.clear();
+      (async () => { for (const m of ms) await send({ a:"lay", cards:m.cards.map(c => c.id) }); if (!opened) await send({ a:"open" }); })(); return; }
+    for (const m of ms){ if (!G || G.roundOver) return; G.sel = new Set(m.cards.map(c => c.id)); onLay(); }
+    if (G && !G.roundOver) render();
+  }
   function handGroups(hand){
     const k = hand.map(c => c.id).sort((a, b) => a - b).join(",");
     if (k !== groupMemo.k) groupMemo = { k, g:hand.length >= 3 ? bestMelds(hand, false).melds : [] };
@@ -566,10 +595,13 @@
     let label = tt("konkanBtn"), act = null, cls = "";
     if (play && sel.length === 1 && !G.mustUse){ label = tt("throwBtn") + " " + cardName(sel[0]); act = onDiscard; cls = "go"; }
     else if (fin){ act = doKonkan; cls = "hot"; }
-    const pvS = G.pending.reduce((s2, m) => s2 + m.value, 0), aS = sel.length >= 3 ? analyse(sel) : null, sv = aS ? aS.value : 0;
+    const pvS = G.pending.reduce((s2, m) => s2 + m.value, 0), aS = sel.length >= 3 ? analyse(sel) : null;
+    const rm = rowMelds(me().hand), rv = rm.reduce((t, m) => t + m.a.value, 0), sv = aS ? aS.value : rv;
     const sumEl = $("kk-sum"); sumEl.textContent = me().opened ? String(sv) : (pvS + sv) + "/51";
-    sumEl.className = (me().opened ? aS : pvS + sv >= 51) ? "ok" : sel.length >= 3 && !aS ? "bad" : "";
-    const meldB = $("kk-b-meld"), canMeld = play && !!aS; meldB.disabled = !canMeld; meldB.classList.toggle("go", canMeld);
+    sumEl.className = (me().opened ? sv > 0 : pvS + sv >= 51) ? "ok" : sel.length >= 3 && !aS ? "bad" : "";
+    const meldB = $("kk-b-meld"), canMeld = play && (!!aS || (rm.length > 0 && (me().opened || pvS + rv >= 51)));
+    meldB.disabled = !canMeld; meldB.classList.toggle("go", canMeld);
+    meldB.onclick = () => { if (aS) { onLay(); render(); } else onDropRow(); };
     const mb = $("kk-b-main"); mb.textContent = label; mb.className = "kk-main " + cls; mb.disabled = !act; mb.onclick = act;
     $("kk-msg").textContent = G.turn === 0 ? (G.phase === "draw" ? tt("yourTurn") : fin ? tt("canKonkan") : G.mustUse ? tt(classic() ? "mustLay" : "mustUse") : G.round === 1 && !G.sel.size && me().hand.length >= 14 ? tt("tipDbl") : tt("yourPlay")) : tt("waitTurn", { n:P[G.turn].name });
     $("kk-msg").classList.toggle("hot", !!fin);
@@ -603,7 +635,7 @@
     box.style.height = (land ? top0 + Math.round(ch*0.86) : top0 + ch + (rows - 1)*gap + 4) + "px";
     box.style.setProperty("--cw", cw + "px"); box.style.setProperty("--ch", ch + "px");
     const dealing = !D.table && performance.now() - (G.dealT || 0) < 700;
-    const tag = {}; handGroups(hand).forEach((m, k) => m.forEach(c => tag[c.id] = TAGS[k % TAGS.length]));
+    const tag = {}; rowMelds(hand).forEach((m, k) => m.cards.forEach(c => tag[c.id] = TAGS[k % TAGS.length]));
     box.innerHTML = hand.map((c, i) => { const p = slot(i);
       return cardHTML(c, "hc " + (G.sel.has(c.id) ? "sel " : "") + (c.id === G.lastDrawn ? "new" : ""))
         .replace('class="kk-card', `style="left:${p.x}px;top:${p.y}px;z-index:${i + 1}${dealing ? `;animation-delay:${300 + i*35}ms` : ""}" class="kk-card${dealing ? " dealt" : ""}`)
@@ -636,8 +668,11 @@
     const hb0 = $("kk-hand").getBoundingClientRect();
     drag = { id, el, x0, left0, moved:false };
     // the other cards slide apart to show where it will go
-    const preview = order => document.querySelectorAll("#kk-hand .kk-card[data-id]").forEach(c => { const k = +c.dataset.id; if (k === id) return;
-      const i = order ? order.indexOf(k) : me().hand.findIndex(x => x.id === k); const p = HL.slot(i); c.style.left = p.x + "px"; c.style.top = p.y + "px"; c.style.zIndex = i + 1; });
+    const preview = order => { const at = order ? order.indexOf(id) : -1, extra = Math.max(0, HL.cw - HL.step)/2;
+      document.querySelectorAll("#kk-hand .kk-card[data-id]").forEach(c => { const k = +c.dataset.id; if (k === id) return;
+        const i = order ? order.indexOf(k) : me().hand.findIndex(x => x.id === k), p = HL.slot(i);
+        const sameRow = order && HL.slot(at).y === p.y, push = !sameRow ? 0 : i < at ? -extra : extra;
+        c.style.left = (p.x + push) + "px"; c.style.top = p.y + "px"; c.style.zIndex = i + 1; }); };
     try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch(_){}
     const move = ev => {
       const dx = ev.clientX - x0, dy = ev.clientY - y0; if (Math.abs(dx) > 6 || Math.abs(dy) > 10) drag.moved = true;
@@ -871,7 +906,7 @@
   #kk-hand .kk-card.hc:active{filter:brightness(.97)}
   #kk-hand .kk-card.hc.new{outline:3px solid #3ddc84;outline-offset:-3px}
   #kk-hand .kk-card.hc.new:not(.sel):not(.drag){transform:translateY(-9px);box-shadow:0 0 14px rgba(61,220,132,.55),0 8px 14px rgba(0,0,0,.4)}
-  #kk-hand .kk-card.hc.drag{transition:box-shadow .15s;transform:scale(1.1) rotate(var(--tilt,0deg));box-shadow:0 16px 28px rgba(0,0,0,.55);cursor:grabbing}
+  #kk-hand .kk-card.hc.drag{transition:box-shadow .15s;transform:scale(1.1) rotate(var(--tilt,0deg));box-shadow:0 16px 28px rgba(0,0,0,.55);cursor:grabbing;opacity:.86}
   .kk-card .tag{position:absolute;top:-1px;left:-1px;width:0;height:0;border-top:calc(var(--cw)*.26) solid var(--tc);border-right:calc(var(--cw)*.26) solid transparent;border-top-left-radius:9px;text-decoration:none}
   /* bottom bar: me, chat, sort, the big button */
   #kk-game #kk-hand{position:relative;z-index:2}
@@ -1026,7 +1061,7 @@
   }
   $("kk-emo-btn").onclick = () => { const el = $("kk-emo"); if (el.style.display === "none"){ emoPanel(); el.style.display = ""; } else el.style.display = "none"; };
   $("kk-b-undo").onclick = onUndoTake;
-  $("kk-b-meld").onclick = () => { onLay(); render(); };
+  // (Drop a meld's action is set on every redraw: the picked cards, or every meld built in the row)
   $("kk-radio-btn").onclick = () => { if (D.radio) D.radio.open(); };
   const SORTS = ["groups", "suit", "rank"];
   $("kk-b-sort").onclick = () => { if (!G) return;
@@ -1155,5 +1190,5 @@
   // open Konkan from the home page
   const card = $("t-konkan");
   if (card){ card.disabled = false; card.onclick = () => { D.show("s-konkan"); window.scrollTo(0, 0); if (!G){ $("kk-setup").style.display = ""; $("kk-game").style.display = "none"; } }; }
-  if (D.isOwner) window.__konkan = { analyse, bestMelds, get G(){ return G; } };
+  if (D.isOwner) window.__konkan = { analyse, bestMelds, rowMelds, onDropRow, render, get G(){ return G; } };
 })();
