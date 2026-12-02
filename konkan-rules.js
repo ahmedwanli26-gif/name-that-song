@@ -1,13 +1,19 @@
 // KONKAN RULES – shared by the game page and the server, so both play by exactly the same rules.
 (function(root){
   const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-  function newDeck(shuffle){
-    const d = []; let id = 0;
+  // two ways to play: "ours" (the house rules Dîlan started with) and "classic" (the rules most apps use)
+  const RULESETS = {
+    ours:    { jokers:4, joker:25, win:0,   hand:false, concan:false, takeLay:false },
+    classic: { jokers:2, joker:15, win:-30, hand:true,  concan:true,  takeLay:true }
+  };
+  const rulesOf = name => RULESETS[name] || RULESETS.ours;
+  function newDeck(shuffle, rules){
+    const d = []; let id = 0, J = (rules || RULESETS.ours).jokers;
     for (let k = 0; k < 2; k++) for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ id:id++, r, s, j:false });
-    for (let k = 0; k < 4; k++) d.push({ id:id++, j:true });
+    for (let k = 0; k < J; k++) d.push({ id:id++, j:true });
     return shuffle(d);
   }
-  const handValue = c => c.j ? 25 : c.r === 1 ? 11 : c.r >= 10 ? 10 : c.r;          // what a card left in your hand costs
+  const handValue = (c, rules) => c.j ? (rules || RULESETS.ours).joker : c.r === 1 ? 11 : c.r >= 10 ? 10 : c.r;   // what a card left in your hand costs
   const posValue = p => p === 1 ? 1 : p === 14 ? 11 : p >= 10 ? 10 : p;              // a card's worth inside a run (A low = 1, A high = 11)
   const setValue = r => r === 1 ? 11 : r >= 10 ? 10 : r;
   const cardName = c => c.j ? "🃏" : RANKS[c.r] + SUITS[c.s];
@@ -103,13 +109,35 @@
   }
   const fitsMeld = (m, c) => { const a = analyse(m.cards.concat([c])); return !!(a && a.type === m.type); };
   // bot decisions (used by the server's bots)
-  function botTakesDiscard(hand, opened, top, melds){
+  function botTakesDiscard(hand, opened, top, melds, rules){
     if (!top) return false;
     const bm = bestMelds(hand.concat([top]), true), usesTop = bm.melds.some(m => m.includes(top));
+    if (rules && rules.takeLay) return usesTop && (opened || bm.value >= 51);       // classic: taking it means laying a meld this turn
     return (opened && (usesTop || melds.some(m => fitsMeld(m, top)))) || (!opened && usesTop && bm.value >= 51);
+  }
+  // a Konkan: laid all at once as a 10-card run + 4-card set, or an 11-card run + 3-card set
+  function isConcan(melds){
+    if (melds.length !== 2) return false;
+    const a = melds.map(m => analyse(m)); if (a.some(x => !x)) return false;
+    const run = a.find(x => x.type === "run"), set = a.find(x => x.type === "set");
+    return !!(run && set && ((run.cards.length === 10 && set.cards.length === 4) || (run.cards.length >= 11 && set.cards.length === 3)));
+  }
+  // what kind of win it was. turn = what the winner did on the winning turn: { openedNow, added, melds }
+  function winKind(rules, turn){
+    if (!rules.hand || !turn || !turn.openedNow || turn.added) return "normal";
+    return rules.concan && isConcan(turn.melds) ? "concan" : "hand";
+  }
+  // points for one round (lowest total wins). players: [{ hand, opened }]
+  function roundScores(rules, players, winner, teams, kind){
+    const x = kind === "normal" ? 1 : 2;
+    return players.map((p, i) => {
+      if (winner >= 0 && i === winner) return rules.win*x;
+      if (winner >= 0 && teams && i % 2 === winner % 2) return 0;
+      return (!p.opened ? 100 : p.hand.reduce((s, c) => s + handValue(c, rules), 0))*x;
+    });
   }
   function worstCard(hand){ return hand.slice().sort((a, b) => keepScore(a, hand) - keepScore(b, hand))[0]; }
 
-  const api = { SUITS, RANKS, newDeck, handValue, cardName, analyse, bestMelds, addToMeld, keepScore, fitsMeld, botTakesDiscard, worstCard };
+  const api = { RULESETS, rulesOf, isConcan, winKind, roundScores, SUITS, RANKS, newDeck, handValue, cardName, analyse, bestMelds, addToMeld, keepScore, fitsMeld, botTakesDiscard, worstCard };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KonkanRules = api;
 })(this);

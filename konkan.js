@@ -15,7 +15,11 @@
       mustUse:"You took that card from the discards – use it in a meld first", opened:"opened", cards:"{n} cards", tapMeld:"Tap a meld on the table to add the selected card(s)",
       cantAdd:"That doesn't fit that meld", roundWin:"{n} wins the round!", youWinRound:"You win the round! 🎉", nextRound:"Next round", score:"Score",
       gameOver:"Game over", winner:"{n} wins Konkan!", youWin:"You win Konkan! 🏆", again:"Play again", total:"Total", left:"left in hand",
-      notOpened:"not opened (100)", stockEmpty:"The pile ran out – the discards were shuffled back in", round:"Round {r}/{n}", coins:"🪙 +{n} coins",
+      notOpened:"not opened",
+      rulesLbl:"Rules", r_ours:"Our rules", r_classic:"Classic",
+      r_oursNote:"4 jokers (25 points if left in your hand). The winner scores 0. If you take from the discards you must use that card.",
+      r_classicNote:"2 jokers (15 in hand). The winner scores −30. Take from the discards = lay a set or run that turn. Lay your whole hand at once = ✋ Hand: everyone's points ×2. In the last round, a 10-card run + 4-card set (or 11 + 3) laid at once = 🃏 Konkan – you win the whole game!",
+      mustLay:"You took from the discards – lay down a set or run this turn", kHand:"✋ Hand! Everyone's points are doubled", kConcan:"🃏 KONKAN! {n} wins the whole game!", kConcanMe:"🃏 KONKAN! You win the whole game!", kConcanEarly:"🃏 Konkan! Counts as a Hand – points doubled", stockEmpty:"The pile ran out – the discards were shuffled back in", round:"Round {r}/{n}", coins:"🪙 +{n} coins",
       took:"{n} took the {c}", laid:"{n} laid down {k} meld(s)", opensWith:"{n} opened with {p} points", went:"{n} went out!",
       modeLbl:"How to play", solo:"👤 Every player alone", team:"🤝 Partners (2 vs 2)", teamNote:"You play with the player opposite you. When one of you goes out, you both score 0.",
       online:"🌐 Play online", vsBots:"🤖 Play against bots", quick:"⚡ Quick play", create:"➕ New table", joinBtn:"Join", codePh:"Code", namePh:"Your name",
@@ -32,7 +36,11 @@
       mustUse:"Te ev qert ji avêtiyan girt – pêşî wê di komekê de bikar bîne", opened:"vekir", cards:"{n} qert", tapMeld:"Li komeke li ser maseyê bitikîne da ku qertên hilbijartî lê zêde bikî",
       cantAdd:"Ev li wê komê nayê", roundWin:"{n} ger qezenc kir!", youWinRound:"Te ger qezenc kir! 🎉", nextRound:"Gera din", score:"Xal",
       gameOver:"Lîstik qediya", winner:"{n} Konkan qezenc kir!", youWin:"Te Konkan qezenc kir! 🏆", again:"Dîsa bilîze", total:"Giştî", left:"di dest de ma",
-      notOpened:"venekir (100)", stockEmpty:"Deste qediya – qertên avêtî dîsa hatin tevlihevkirin", round:"Ger {r}/{n}", coins:"🪙 +{n} pere",
+      notOpened:"venekir",
+      rulesLbl:"Qeyd", r_ours:"Qeydên me", r_classic:"Klasîk",
+      r_oursNote:"4 joker (25 xal heke di destê te de bimîne). Yê ku biqedîne 0 digire. Heke tu ji avêtiyan bigirî, divê tu wê qertê bikar bînî.",
+      r_classicNote:"2 joker (15 di dest de). Yê ku biqedîne −30 digire. Ji avêtiyan girtin = di wê dorê de kom an rêzekê deyne. Hemû destê xwe bi carekê deyne = ✋ Dest: xalên her kesî ×2. Di gera dawî de rêzeke 10 qertî + komeke 4 qertî (an 11 + 3) bi carekê = 🃏 Konkan – tu tevahiya lîstikê qezenc dikî!",
+      mustLay:"Te ji avêtiyan girt – di vê dorê de kom an rêzekê deyne", kHand:"✋ Dest! Xalên her kesî du qat in", kConcan:"🃏 KONKAN! {n} tevahiya lîstikê qezenc dike!", kConcanMe:"🃏 KONKAN! Tu tevahiya lîstikê qezenc dikî!", kConcanEarly:"🃏 Konkan! Wek Dest tê hesibandin – xal du qat", stockEmpty:"Deste qediya – qertên avêtî dîsa hatin tevlihevkirin", round:"Ger {r}/{n}", coins:"🪙 +{n} pere",
       took:"{n} {c} girt", laid:"{n} {k} kom danî", opensWith:"{n} bi {p} xalan vekir", went:"{n} destê xwe vala kir!",
       modeLbl:"Çawa bilîzî", solo:"👤 Her kes bi tenê", team:"🤝 Hevpar (2 li hember 2)", teamNote:"Tu bi lîstikvanê hemberî xwe re dilîzî. Dema yek ji we destê xwe vala bike, her du jî 0 xal digirin.",
       online:"🌐 Serhêl bilîze", vsBots:"🤖 Li dijî botan", quick:"⚡ Lîstika bilez", create:"➕ Maseya nû", joinBtn:"Tevlî bibe", codePh:"Kod", namePh:"Navê te",
@@ -49,7 +57,11 @@
       mustUse:"ئەم کاغەزەت لە فڕێدراوەکان هەڵگرت – سەرەتا لە کۆمەڵێکدا بەکاری بهێنە", opened:"کردیەوە", cards:"{n} کاغەز", tapMeld:"کرتە لە کۆمەڵێکی سەر مێز بکە بۆ زیادکردنی کاغەزە هەڵبژێردراوەکان",
       cantAdd:"ئەمە لەگەڵ ئەو کۆمەڵە ناگونجێت", roundWin:"{n} گەڕەکەی بردەوە!", youWinRound:"تۆ گەڕەکەت بردەوە! 🎉", nextRound:"گەڕی دواتر", score:"خاڵ",
       gameOver:"یاری تەواو بوو", winner:"{n} کۆنکانی بردەوە!", youWin:"تۆ کۆنکانت بردەوە! 🏆", again:"دووبارە یاری بکە", total:"کۆ", left:"لە دەستدا ماوە",
-      notOpened:"نەیکردەوە (١٠٠)", stockEmpty:"دەستە تەواو بوو – فڕێدراوەکان دووبارە تێکەڵ کران", round:"گەڕ {r}/{n}", coins:"🪙 +{n} پارە",
+      notOpened:"نەیکردەوە",
+      rulesLbl:"یاسا", r_ours:"یاساکانی خۆمان", r_classic:"کلاسیک",
+      r_oursNote:"٤ جۆکەر (٢٥ خاڵ ئەگەر لە دەستتدا بمێنێتەوە). براوە ٠ وەردەگرێت. ئەگەر لە فڕێدراوەکان هەڵبگریت، دەبێت ئەو کاغەزە بەکاربهێنیت.",
+      r_classicNote:"٢ جۆکەر (١٥ لە دەستدا). براوە −٣٠ وەردەگرێت. هەڵگرتن لە فڕێدراوەکان = لەو نۆرەیەدا کۆمەڵ یان زنجیرەیەک دابنێ. هەموو دەستت بە یەکجار دابنێ = ✋ دەست: خاڵی هەمووان ×٢. لە دوایین گەڕدا زنجیرەیەکی ١٠ کاغەزی + کۆمەڵێکی ٤ کاغەزی (یان ١١ + ٣) بە یەکجار = 🃏 کۆنکان – هەموو یارییەکە دەبەیتەوە!",
+      mustLay:"لە فڕێدراوەکان هەڵتگرت – لەم نۆرەیەدا کۆمەڵ یان زنجیرەیەک دابنێ", kHand:"✋ دەست! خاڵی هەمووان دوو هێندە دەبێت", kConcan:"🃏 کۆنکان! {n} هەموو یارییەکە دەباتەوە!", kConcanMe:"🃏 کۆنکان! تۆ هەموو یارییەکە دەبەیتەوە!", kConcanEarly:"🃏 کۆنکان! وەک دەست حیساب دەکرێت – خاڵ دوو هێندە", stockEmpty:"دەستە تەواو بوو – فڕێدراوەکان دووبارە تێکەڵ کران", round:"گەڕ {r}/{n}", coins:"🪙 +{n} پارە",
       took:"{n} {c}ی هەڵگرت", laid:"{n} {k} کۆمەڵی دانا", opensWith:"{n} بە {p} خاڵ کردیەوە", went:"{n} دەستی بەتاڵ کرد!",
       modeLbl:"چۆن یاری بکەیت", solo:"👤 هەر کەس بە تەنیا", team:"🤝 هاوبەش (٢ بەرامبەر ٢)", teamNote:"تۆ لەگەڵ یاریزانی بەرامبەرت یاری دەکەیت. کاتێک یەکێکتان دەستی بەتاڵ کرد، هەردووکتان ٠ خاڵ وەردەگرن.",
       online:"🌐 یاریی ئۆنلاین", vsBots:"🤖 دژی بۆتەکان", quick:"⚡ یاریی خێرا", create:"➕ مێزی نوێ", joinBtn:"بەشداربە", codePh:"کۆد", namePh:"ناوت",
@@ -65,11 +77,15 @@
   const KR = window.KonkanRules; if (!KR) return;
   const { SUITS, RANKS, handValue, cardName, analyse, bestMelds, addToMeld, keepScore } = KR;
   const RED = [false, true, true, false];
-  const newDeck = () => KR.newDeck(D.shuffle);
+  const newDeck = () => KR.newDeck(D.shuffle, RS());
 
   // ---------------- game state ----------------
   const BOTS = ["Zana", "Narin", "Kawa", "Roj", "Dilan", "Ronya", "Ari", "Berfîn"];
-  let G = null, nRounds = 3, kkMode = "solo";
+  let G = null, nRounds = 3, kkMode = "solo", kkRules = "ours";
+  try { kkRules = localStorage.getItem("wsi-konkan-rules") === "classic" ? "classic" : "ours"; } catch(_){}
+  const RS = () => KR.rulesOf(G && G.rulesName);
+  const classic = () => !!(G && G.rulesName === "classic");
+  const freshTurn = () => { G.tl = { openedNow:false, added:false, melds:[] }; };
   const ON = { id:null, code:null, es:null, v:null, order:[], skew:0, awarded:false, sortBy:"groups", botLooks:{} };   // online table state
   try { nRounds = +localStorage.getItem("wsi-konkan-rounds") || 3; kkMode = localStorage.getItem("wsi-konkan-mode") === "team" ? "team" : "solo"; } catch(_){}
   const teamOf = i => i % 2;                 // partners sit opposite: you + top, right + left
@@ -77,7 +93,7 @@
     const names = D.shuffle(BOTS.slice()).slice(0, 3);
     G = { players:[{ name:tt("you"), me:true, look:D.myLook(), key:"me:" + JSON.stringify(D.myLookRaw()) }, ...names.map(n => ({ name:n, look:D.randomLook(), key:"bot:" + n + Math.random() }))]
             .map(p => Object.assign(p, { total:0, hand:[], opened:false })),
-          round:0, rounds:nRounds, teams:kkMode === "team", dealer:Math.floor(Math.random()*4), melds:[], stock:[], pile:[], turn:0, phase:"draw", sel:new Set(), pending:[], mustUse:null, sortBy:"groups", log:"", busy:false, over:false };
+          round:0, rounds:nRounds, teams:kkMode === "team", rulesName:kkRules, dealer:Math.floor(Math.random()*4), melds:[], stock:[], pile:[], turn:0, phase:"draw", sel:new Set(), pending:[], mustUse:null, sortBy:"groups", log:"", busy:false, over:false };
     newRound();
   }
   function newRound(){
@@ -87,7 +103,7 @@
     for (let k = 0; k < 14; k++) G.players.forEach(p => p.hand.push(G.stock.pop()));
     G.dealer = (G.dealer + 1) % 4; G.turn = G.dealer;
     G.players[G.turn].hand.push(G.stock.pop());          // the first player starts with 15 and only discards
-    G.phase = "play"; G.firstTurn = true; G.turnStart = performance.now();
+    G.phase = "play"; G.firstTurn = true; G.turnStart = performance.now(); freshTurn();
     sortHand(G.players[0]);
     render(); if (G.turn !== 0) botTurn(); else msg(tt("yourPlay"));
   }
@@ -164,7 +180,7 @@
     if (G.online){ if (!a){ toast(tt("notMeld")); D.beep(false); return; } send({ a:"lay", cards:cards.map(c => c.id) }); G.sel.clear(); return; }
     if (!a){ toast(tt("notMeld")); D.beep(false); return; }
     removeFromHand(me(), cards); G.sel.clear();
-    if (me().opened){ G.melds.push({ id:Math.random(), owner:0, type:a.type, cards:a.cards, value:a.value }); if (G.mustUse && cards.includes(G.mustUse)) G.mustUse = null; D.sfx.click(); if (checkOut(0)) return; }
+    if (me().opened){ G.melds.push({ id:Math.random(), owner:0, type:a.type, cards:a.cards, value:a.value }); G.tl.melds.push(a.cards); if (G.mustUse && (cards.includes(G.mustUse) || classic())) G.mustUse = null; D.sfx.click(); if (checkOut(0)) return; }
     else { G.pending.push({ type:a.type, cards:a.cards, value:a.value }); }
     render();
   }
@@ -172,8 +188,8 @@
   function onOpen(){
     if (G.online){ if (pendingValue() < 51) toast(tt("needOpen", { p:pendingValue() })); else { send({ a:"open" }); D.beep(true); } return; }
     if (pendingValue() < 51){ toast(tt("needOpen", { p:pendingValue() })); return; }
-    G.pending.forEach(m => { G.melds.push({ id:Math.random(), owner:0, type:m.type, cards:m.cards, value:m.value }); if (G.mustUse && m.cards.includes(G.mustUse)) G.mustUse = null; });
-    G.pending = []; me().opened = true; D.beep(true); botReact("open", 0); if (checkOut(0)) return; render();
+    G.pending.forEach(m => { G.melds.push({ id:Math.random(), owner:0, type:m.type, cards:m.cards, value:m.value }); G.tl.melds.push(m.cards); if (G.mustUse && (m.cards.includes(G.mustUse) || classic())) G.mustUse = null; });
+    G.pending = []; me().opened = true; G.tl.openedNow = true; D.beep(true); botReact("open", 0); if (checkOut(0)) return; render();
   }
   function onCancelPending(){ if (G.online){ send({ a:"cancel" }); return; } G.pending.forEach(m => me().hand.push(...m.cards)); G.pending = []; render(); }
   function onMeldTap(m){
@@ -183,14 +199,14 @@
     if (G.online){ send({ a:"add", cards:cards.map(c => c.id), meld:m.id }); G.sel.clear(); return; }
     const r = addToMeld(m, cards);
     if (!r){ toast(tt("cantAdd")); D.beep(false); return; }
-    removeFromHand(me(), cards); if (r !== true) me().hand.push(r);
-    if (G.mustUse && cards.includes(G.mustUse)) G.mustUse = null;
+    removeFromHand(me(), cards); if (r !== true) me().hand.push(r); G.tl.added = true;
+    if (G.mustUse && cards.includes(G.mustUse) && !classic()) G.mustUse = null;
     G.sel.clear(); D.sfx.click(); if (checkOut(0)) return; render();
   }
   function onDiscard(){
     if (!G || G.turn !== 0 || G.phase !== "play") return;
     const cards = selCards(); if (cards.length !== 1){ toast(tt("pickOne")); return; }
-    if (G.mustUse){ toast(tt("mustUse")); return; }
+    if (G.mustUse){ toast(tt(classic() ? "mustLay" : "mustUse")); return; }
     if (G.online){ send({ a:"discard", cards:[cards[0].id] }); G.sel.clear(); return; }
     if (G.pending.length) onCancelPending();
     removeFromHand(me(), cards); G.pile.push(cards[0]); G.sel.clear(); G.firstTurn = false; D.sfx.click();
@@ -198,7 +214,7 @@
     nextTurn();
   }
   function nextTurn(){
-    G.turn = (G.turn + 1) % 4; G.phase = "draw"; G.lastDrawn = null; G.turnStart = performance.now(); G.nudged = false; render();
+    G.turn = (G.turn + 1) % 4; G.phase = "draw"; G.lastDrawn = null; G.turnStart = performance.now(); G.nudged = false; freshTurn(); render();
     if (G.turn === 0) msg(tt("yourTurn")); else botTurn();
   }
 
@@ -263,7 +279,7 @@
       const top = G.pile[G.pile.length - 1]; let took = false;
       if (top){
         const bm = bestMelds(p.hand.concat([top]), true), usesTop = bm.melds.some(m => m.includes(top));
-        if ((p.opened && (usesTop || tableFits(top))) || (!p.opened && usesTop && bm.value >= 51)){
+        if (classic() ? usesTop && (p.opened || bm.value >= 51) : (p.opened && (usesTop || tableFits(top))) || (!p.opened && usesTop && bm.value >= 51)){
           G.pile.pop(); p.hand.push(top); took = true; note(tt("took", { n:p.name, c:cardName(top) })); if (Math.random() < 0.5) botReact("take", pi);
         }
       }
@@ -274,10 +290,10 @@
     // lay down
     const bm = bestMelds(p.hand, true);
     if (bm.melds.length && (p.opened || bm.value >= 51)){
-      if (!p.opened){ note(tt("opensWith", { n:p.name, p:bm.value })); botReact("open", pi); }
+      if (!p.opened){ note(tt("opensWith", { n:p.name, p:bm.value })); botReact("open", pi); G.tl.openedNow = true; }
       else note(tt("laid", { n:p.name, k:bm.melds.length }));
       p.opened = true;
-      bm.melds.forEach(cards => { const a = analyse(cards); removeFromHand(p, cards); G.melds.push({ id:Math.random(), owner:pi, type:a.type, cards:a.cards, value:a.value }); });
+      bm.melds.forEach(cards => { const a = analyse(cards); removeFromHand(p, cards); G.tl.melds.push(a.cards); G.melds.push({ id:Math.random(), owner:pi, type:a.type, cards:a.cards, value:a.value }); });
       D.sfx.click(); render(); await wait(450);
       if (!alive()) return;
     }
@@ -289,7 +305,7 @@
         for (const c of p.hand.slice()){
           if (c.j && p.hand.length > 2) continue;
           const m = G.melds.find(m => { const a = analyse(m.cards.concat([c])); return a && a.type === m.type; });
-          if (m && p.hand.length > 1){ addToMeld(m, [c]); removeFromHand(p, [c]); added = true; break; }
+          if (m && p.hand.length > 1){ addToMeld(m, [c]); removeFromHand(p, [c]); added = true; G.tl.added = true; break; }
         }
       }
       render();
@@ -309,24 +325,23 @@
   function endRound(winner){
     G.roundOver = true; G.busy = false;
     if (winner >= 0) botReact("out", winner);
-    const rows = G.players.map((p, i) => {
-      const won = i === winner || (G.teams && winner >= 0 && teamOf(i) === teamOf(winner));
-      const pts = won ? 0 : !p.opened ? 100 : p.hand.reduce((s, c) => s + handValue(c), 0);
-      p.total += pts; return { p, pts, i };
-    });
+    const kind = winner >= 0 ? KR.winKind(RS(), G.tl) : "normal";
+    const pts = KR.roundScores(RS(), G.players, winner, G.teams, kind);
+    const rows = G.players.map((p, i) => { p.total += pts[i]; return { p, pts:pts[i], i }; });
     const teamTotal = t => G.players.filter((_, i) => teamOf(i) === t).reduce((s, p) => s + p.total, 0);
-    const last = G.round >= G.rounds;
+    const last = G.round >= G.rounds, concanWin = kind === "concan" && last;
     if (winner === 0) D.beep(true); else if (winner > 0) D.beep(false);
-    const ranking = G.players.slice().sort((a, b) => a.total - b.total);
-    let html = `<div class="kk-big">${winner === 0 ? tt("youWinRound") : winner > 0 ? (G.teams && teamOf(winner) === 0 ? tt("teamWinsRound") : tt("roundWin", { n:D.esc(G.players[winner].name) })) : tt("stockEmpty")}</div>`;
+    let ranking = G.players.slice().sort((a, b) => a.total - b.total);
+    if (concanWin) ranking = [G.players[winner]].concat(ranking.filter(p => p !== G.players[winner]));
+    let html = `<div class="kk-big">${winner === 0 ? tt("youWinRound") : winner > 0 ? (G.teams && teamOf(winner) === 0 ? tt("teamWinsRound") : tt("roundWin", { n:D.esc(G.players[winner].name) })) : tt("stockEmpty")}</div>` + kindLine(kind, last, winner >= 0 ? G.players[winner].name : "", winner === 0);
     if (G.teams) html += `<div class="kk-teams"><span class="us">${tt("usTeam")}: <b>${teamTotal(0)}</b></span><span class="them">${tt("themTeam")}: <b>${teamTotal(1)}</b></span></div>`;
     html += `<table class="kk-score"><tr><th></th><th>${tt("score")}</th><th>${tt("total")}</th></tr>` +
-      rows.map(r => `<tr class="${r.p.me ? "me" : ""}"><td>${D.esc(r.p.name)}${r.i === winner ? " 🏆" : !r.p.opened ? ` <small>${tt("notOpened")}</small>` : ""}</td><td>+${r.pts}</td><td><b>${r.p.total}</b></td></tr>`).join("") + "</table>";
+      rows.map(r => `<tr class="${r.p.me ? "me" : ""}"><td>${D.esc(r.p.name)}${r.i === winner ? " 🏆" : !r.p.opened ? ` <small>${tt("notOpened")}</small>` : ""}</td><td>${signed(r.pts)}</td><td><b>${r.p.total}</b></td></tr>`).join("") + "</table>";
     if (last){
       G.over = true;
       const win = ranking[0];
       let myRank = ranking.indexOf(me()) + 1;
-      if (G.teams) myRank = teamTotal(0) <= teamTotal(1) ? 1 : 3;
+      if (G.teams) myRank = concanWin ? (teamOf(winner) === 0 ? 1 : 3) : teamTotal(0) <= teamTotal(1) ? 1 : 3;
       const coins = myRank === 1 ? 40 : myRank === 2 ? 20 : 8;
       D.addCoins(coins);
       const headline = G.teams ? (myRank === 1 ? tt("youTeamWin") : tt("themTeamWin")) : win.me ? tt("youWin") : tt("winner", { n:D.esc(win.name) });
@@ -341,6 +356,13 @@
     render();
   }
 
+  const signed = n => n > 0 ? "+" + n : String(n);
+  function kindLine(kind, last, name, isMe){
+    if (kind === "concan" && last && isMe) return `<div class="kk-kind gold">${tt("kConcanMe")}</div>`;
+    if (kind === "hand") return `<div class="kk-kind">${tt("kHand")}</div>`;
+    if (kind === "concan") return `<div class="kk-kind gold">${last ? tt("kConcan", { n:D.esc(name) }) : tt("kConcanEarly")}</div>`;
+    return "";
+  }
   // ---------------- drawing the table ----------------
   function cardHTML(c, extra = ""){
     if (c.j) return `<div class="kk-card joker ${extra}" data-id="${c.id}"><span>🃏</span><i>JOKER</i></div>`;
@@ -402,7 +424,7 @@
     else if (play && sel.length === 1 && !G.mustUse){ label = tt("throwBtn") + " " + cardName(sel[0]); act = onDiscard; cls = "go"; }
     else if (fin){ act = doKonkan; cls = "hot"; }
     const mb = $("kk-b-main"); mb.textContent = label; mb.className = "kk-main " + cls; mb.disabled = !act; mb.onclick = act;
-    $("kk-msg").textContent = G.turn === 0 ? (G.phase === "draw" ? tt("yourTurn") : fin ? tt("canKonkan") : G.mustUse ? tt("mustUse") : G.round === 1 && !G.sel.size && me().hand.length >= 14 ? tt("tipDbl") : tt("yourPlay")) : tt("waitTurn", { n:P[G.turn].name });
+    $("kk-msg").textContent = G.turn === 0 ? (G.phase === "draw" ? tt("yourTurn") : fin ? tt("canKonkan") : G.mustUse ? tt(classic() ? "mustLay" : "mustUse") : G.round === 1 && !G.sel.size && me().hand.length >= 14 ? tt("tipDbl") : tt("yourPlay")) : tt("waitTurn", { n:P[G.turn].name });
     $("kk-msg").classList.toggle("hot", !!fin);
   }
   // the hand: one overlapping fan; tap a card to pick it, drag it sideways to move it
@@ -544,6 +566,8 @@
   .kk-score td,.kk-score th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}
   .kk-score tr.me td{color:var(--sun)}
   .kk-coins{color:var(--sun);font-weight:800}
+  .kk-kind{font-size:18px;font-weight:900;color:#ffe9a8;background:rgba(255,255,255,.07);border-radius:12px;padding:6px 12px;text-align:center}
+  .kk-kind.gold{background:linear-gradient(135deg,#ffd54a,#f0a400);color:#3a2600}
   .kk-setup .rounds{display:flex;gap:8px}
   .kk-setup .kk-modes button{font-size:14px}
   .kk-setup .rounds button{flex:1;padding:12px;background:transparent;border:2px solid var(--line);color:var(--muted)}
@@ -622,6 +646,9 @@
       <p class="mini-lbl" id="kk-mlbl"></p>
       <div class="rounds kk-modes" id="kk-modes"><button data-m="solo"></button><button data-m="team"></button></div>
       <p class="level-info" id="kk-mnote"></p>
+      <p class="mini-lbl" id="kk-rulelbl"></p>
+      <div class="rounds kk-modes" id="kk-rulesel"><button data-r="ours"></button><button data-r="classic"></button></div>
+      <p class="level-info" id="kk-rnote"></p>
       <p class="mini-lbl" id="kk-rlbl"></p>
       <div class="rounds" id="kk-rounds">${[1, 3, 5].map(n => `<button data-n="${n}">${n}</button>`).join("")}</div>
       <button class="btn primary" id="kk-start" style="margin-top:14px"></button>
@@ -671,6 +698,8 @@
     if (ON.v && ON.v.phase === "lobby") showLobby(ON.v);
     $("kk-mlbl").textContent = tt("modeLbl"); $("kk-mnote").textContent = kkMode === "team" ? tt("teamNote") : "";
     document.querySelectorAll("#kk-modes button").forEach(b => { b.textContent = tt(b.dataset.m); b.classList.toggle("on", b.dataset.m === kkMode); });
+    $("kk-rulelbl").textContent = tt("rulesLbl"); $("kk-rnote").textContent = tt("r_" + kkRules + "Note");
+    document.querySelectorAll("#kk-rulesel button").forEach(b => { b.textContent = tt("r_" + b.dataset.r); b.classList.toggle("on", b.dataset.r === kkRules); });
     $("kk-b-sort").title = tt("sort"); $("kk-b-undo").title = tt("undo");
     document.querySelectorAll("#kk-rounds button").forEach(b => b.classList.toggle("on", +b.dataset.n === nRounds));
     if (G) render();
@@ -678,6 +707,7 @@
   D.langCbs.push(labels); labels();
   document.querySelectorAll("#kk-rounds button").forEach(b => b.onclick = () => { nRounds = +b.dataset.n; try { localStorage.setItem("wsi-konkan-rounds", nRounds); } catch(_){} labels(); });
   $("kk-back0").onclick = () => D.show("s-home");
+  document.querySelectorAll("#kk-rulesel button").forEach(b => b.onclick = () => { kkRules = b.dataset.r; try { localStorage.setItem("wsi-konkan-rules", kkRules); } catch(_){} labels(); });
   document.querySelectorAll("#kk-modes button").forEach(b => b.onclick = () => { kkMode = b.dataset.m; try { localStorage.setItem("wsi-konkan-mode", kkMode); } catch(_){} labels(); });
   $("kk-start").onclick = () => { D.sfxCtx(); $("kk-setup").style.display = "none"; $("kk-game").style.display = "flex"; newGame(); };
   $("kk-quit").onclick = () => { if (ON.id) onlineLeave(); G = null; $("kk-over").style.display = "none"; $("kk-game").style.display = "none"; $("kk-setup").style.display = ""; };
@@ -722,7 +752,7 @@
   async function onlineGo(path, extra){
     const name = myName(); if (!name){ toast(tt("needName")); $("kk-name").focus(); return; }
     D.sfxCtx();
-    const r = await api(path, Object.assign({ name, look:D.myLookRaw(), mode:kkMode, rounds:nRounds }, extra || {}));
+    const r = await api(path, Object.assign({ name, look:D.myLookRaw(), mode:kkMode, rules:kkRules, rounds:nRounds }, extra || {}));
     if (r.error || !r.id){ toast(tt(r.error || "noroom")); return; }
     ON.id = r.id; ON.code = r.code; ON.awarded = false; ON.order = [];
     try { sessionStorage.setItem("wsi-kk", JSON.stringify({ id:r.id, code:r.code })); } catch(_){}
@@ -756,7 +786,7 @@
       return { name:l === 0 ? tt("you") : seat.name + (seat.away ? " 💤" : seat.bot ? " 🤖" : ""), me:l === 0, look:lookFor(seat, sI), key:"kk:" + seat.name + JSON.stringify(seat.look),
                total:pl.total, opened:pl.opened, hand:l === 0 ? hand : new Array(pl.count).fill(0) }; });
     const sel = G && G.sel ? G.sel : new Set();
-    G = { online:true, players, round:v.round, rounds:v.rounds, teams:v.mode === "team", melds:v.melds.map(m => Object.assign({}, m, { owner:rot(v, m.owner) })),
+    G = { online:true, players, round:v.round, rounds:v.rounds, teams:v.mode === "team", rulesName:v.rules, tl:{ openedNow:false, added:false, melds:[] }, melds:v.melds.map(m => Object.assign({}, m, { owner:rot(v, m.owner) })),
           pile:v.top ? [v.top] : [], stock:{ length:v.stock }, turn:rot(v, v.turn), phase:v.tphase, pending:v.pending, lastDrawn:v.lastDrawn,
           mustUse:v.mustUse != null ? hand.find(c => c.id === v.mustUse) || null : null, sel:new Set([...sel].filter(id => ids.has(id))), sortBy:ON.sortBy,
           roundOver:v.phase !== "play", turnEndsAt:v.turnEndsAt, bub:G && G.bub, busy:false };
@@ -768,16 +798,17 @@
     const R0 = v.result, last = R0.last, rows = R0.rows.map((r, sI) => ({ r, sI, l:rot(v, sI) }));
     const teamTotal = t => rows.filter(x => x.l % 2 === t).reduce((s, x) => s + x.r.total, 0);
     const wl = R0.winner >= 0 ? rot(v, R0.winner) : -1;
-    let html = `<div class="kk-big">${wl === 0 ? tt("youWinRound") : wl > 0 ? (v.mode === "team" && wl % 2 === 0 ? tt("teamWinsRound") : tt("roundWin", { n:D.esc(v.seats[R0.winner].name) })) : tt("stockEmpty")}</div>`;
+    let html = `<div class="kk-big">${wl === 0 ? tt("youWinRound") : wl > 0 ? (v.mode === "team" && wl % 2 === 0 ? tt("teamWinsRound") : tt("roundWin", { n:D.esc(v.seats[R0.winner].name) })) : tt("stockEmpty")}</div>` + kindLine(R0.kind || "normal", last, R0.winner >= 0 ? v.seats[R0.winner].name : "", R0.winner === v.me);
     if (v.mode === "team") html += `<div class="kk-teams"><span class="us">${tt("usTeam")}: <b>${teamTotal(0)}</b></span><span class="them">${tt("themTeam")}: <b>${teamTotal(1)}</b></span></div>`;
     html += `<table class="kk-score"><tr><th></th><th>${tt("score")}</th><th>${tt("total")}</th></tr>` + rows.sort((a, b) => a.l - b.l).map(x =>
-      `<tr class="${x.l === 0 ? "me" : ""}"><td>${x.l === 0 ? tt("you") : D.esc(v.seats[x.sI].name)}${x.sI === R0.winner ? " 🏆" : !x.r.opened ? ` <small>${tt("notOpened")}</small>` : ""}</td><td>+${x.r.pts}</td><td><b>${x.r.total}</b></td></tr>`).join("") + "</table>";
+      `<tr class="${x.l === 0 ? "me" : ""}"><td>${x.l === 0 ? tt("you") : D.esc(v.seats[x.sI].name)}${x.sI === R0.winner ? " 🏆" : !x.r.opened ? ` <small>${tt("notOpened")}</small>` : ""}</td><td>${signed(x.r.pts)}</td><td><b>${x.r.total}</b></td></tr>`).join("") + "</table>";
     if (last){
       const myTotal = R0.rows[v.me].total, best = Math.min(...R0.rows.map(r => r.total));
-      const won = v.mode === "team" ? teamTotal(0) <= teamTotal(1) : myTotal === best;
+      const cw = R0.concanWin != null && R0.concanWin >= 0 ? R0.concanWin : -1;
+      const won = cw >= 0 ? (v.mode === "team" ? rot(v, cw) % 2 === 0 : cw === v.me) : v.mode === "team" ? teamTotal(0) <= teamTotal(1) : myTotal === best;
       const coins = won ? 40 : 10;
       if (!ON.awarded){ ON.awarded = true; D.addCoins(coins); if (won){ D.sfx.fanfare(); setTimeout(D.confettiShower, 200); } }
-      html = `<div class="kk-big">${tt("gameOver")}</div><div class="kk-big" style="font-size:22px">${won ? (v.mode === "team" ? tt("youTeamWin") : tt("youWin")) : v.mode === "team" ? tt("themTeamWin") : tt("winner", { n:D.esc(v.seats[R0.rows.findIndex(r => r.total === best)].name) })}</div>` + html.replace(/^<div class="kk-big">[^<]*<\/div>/, "") +
+      html = `<div class="kk-big">${tt("gameOver")}</div><div class="kk-big" style="font-size:22px">${won ? (v.mode === "team" ? tt("youTeamWin") : tt("youWin")) : v.mode === "team" ? tt("themTeamWin") : tt("winner", { n:D.esc(v.seats[cw >= 0 ? cw : R0.rows.findIndex(r => r.total === best)].name) })}</div>` + html.replace(/^<div class="kk-big">[^<]*<\/div>/, "") +
         `<p class="kk-coins">${tt("coins", { n:coins })}</p>` + (v.host ? `<button class="btn primary" id="kk-again">${tt("again")}</button>` : `<p class="level-info">${tt("waitHost")}</p>`) +
         `<button class="btn ghost" id="kk-home" style="margin-top:8px">${tt("leave")}</button>`;
     } else html += `<p class="level-info" id="kk-nextin"></p>`;
@@ -796,7 +827,7 @@
     $("kk-lb-wait").textContent = v.public && v.autoStartAt ? "" : v.host ? "" : tt("waitHost");
     clearInterval(ON.lcd);
     if (v.public && v.autoStartAt) ON.lcd = setInterval(() => { const n = Math.max(0, Math.ceil((v.autoStartAt - Date.now() - ON.skew)/1000)); $("kk-lb-wait").textContent = tt("startsIn", { n }); if (!n) clearInterval(ON.lcd); }, 300);
-    $("kk-lb-mode").textContent = (v.mode === "team" ? tt("team") : tt("solo")) + " · " + v.rounds + " × " + tt("rounds").toLowerCase();
+    $("kk-lb-mode").textContent = (v.mode === "team" ? tt("team") : tt("solo")) + " · " + tt("r_" + (v.rules || "ours")) + " · " + v.rounds + " × " + tt("rounds").toLowerCase();
   }
 
   // open Konkan from the home page

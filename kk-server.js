@@ -14,7 +14,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   const teamOf = i => i % 2;
 
   function makeTable(opts){
-    const t = { code:newCode(), public:!!opts.public, mode:opts.mode === "team" ? "team" : "solo", rounds:[1, 3, 5].includes(+opts.rounds) ? +opts.rounds : 3,
+    const t = { code:newCode(), public:!!opts.public, mode:opts.mode === "team" ? "team" : "solo", rules:opts.rules === "classic" ? "classic" : "ours", rounds:[1, 3, 5].includes(+opts.rounds) ? +opts.rounds : 3,
       seats:[null, null, null, null], hostId:null, phase:"lobby", streams:new Map(), timers:[], G:null, createdAt:Date.now(), autoStartAt:0, lastAct:Date.now() };
     tables.set(t.code, t); return t;
   }
@@ -30,7 +30,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   // ---------- what each player is allowed to see ----------
   function view(t, i){
     const G = t.G, s = t.seats;
-    const v = { t:"kk", code:t.code, phase:t.phase, mode:t.mode, rounds:t.rounds, me:i, host:s[i] && s[i].id === t.hostId, public:t.public, autoStartAt:t.autoStartAt,
+    const v = { t:"kk", code:t.code, phase:t.phase, mode:t.mode, rules:t.rules, rounds:t.rounds, me:i, host:s[i] && s[i].id === t.hostId, public:t.public, autoStartAt:t.autoStartAt,
       seats:s.map(x => x && { name:x.name, look:x.look, bot:x.bot, away:x.away }) };
     if (G){
       Object.assign(v, { round:G.round, turn:G.turn, tphase:G.tphase, turnEndsAt:G.turnEndsAt, stock:G.stock.length, top:G.pile[G.pile.length - 1] || null,
@@ -58,14 +58,14 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   }
   function newRound(t){
     const G = t.G; G.round++; G.melds = []; G.result = null; G.mustUse = null; G.note = "";
-    G.stock = R.newDeck(shuffle); G.pile = [];
+    G.stock = R.newDeck(shuffle, R.rulesOf(t.rules)); G.pile = [];
     G.players.forEach(p => { p.hand = []; p.opened = false; p.pending = []; });
     for (let k = 0; k < 14; k++) G.players.forEach(p => p.hand.push(G.stock.pop()));
     G.dealer = (G.dealer + 1) % 4; G.turn = G.dealer; G.players[G.turn].hand.push(G.stock.pop());
     t.phase = "play"; beginTurn(t, "play");
   }
   function beginTurn(t, tphase){
-    const G = t.G; G.tphase = tphase; G.lastDrawn = null; G.turnEndsAt = Date.now() + TURN_MS; t.lastAct = Date.now();
+    const G = t.G; G.tphase = tphase; G.lastDrawn = null; G.tl = { openedNow:false, added:false, melds:[] }; G.turnEndsAt = Date.now() + TURN_MS; t.lastAct = Date.now();
     clearTimers(t); push(t);
     const s = t.seats[G.turn];
     if (s.bot || s.away) later(t, () => botPlay(t), BOT_MS + Math.random()*500);
@@ -84,13 +84,11 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
   }
   function endRound(t, winner){
     clearTimers(t);
-    const G = t.G, rows = G.players.map((p, i) => {
-      const won = winner >= 0 && (i === winner || (t.mode === "team" && teamOf(i) === teamOf(winner)));
-      const pts = won ? 0 : !p.opened ? 100 : p.hand.reduce((s, c) => s + R.handValue(c), 0);
-      p.total += pts; return { pts, total:p.total, opened:p.opened };
-    });
+    const G = t.G, rules = R.rulesOf(t.rules), kind = winner >= 0 ? R.winKind(rules, G.tl) : "normal";
+    const pts = R.roundScores(rules, G.players, winner, t.mode === "team", kind);
+    const rows = G.players.map((p, i) => { p.total += pts[i]; return { pts:pts[i], total:p.total, opened:p.opened }; });
     const last = G.round >= t.rounds;
-    G.result = { winner, rows, last, nextAt:last ? 0 : Date.now() + NEXT_ROUND_MS };
+    G.result = { winner, rows, last, kind, concanWin:kind === "concan" && last ? winner : -1, nextAt:last ? 0 : Date.now() + NEXT_ROUND_MS };
     t.phase = last ? "end" : "roundEnd"; push(t);
     if (winner >= 0) t.seats.forEach((s, i) => { if (s.bot && i !== winner && Math.random() < 0.4) later(t, () => say(t, i, ["biji", "dest", "ax", "bas"][Math.random()*4|0]), 500 + Math.random()*900); });
     if (!last) later(t, () => newRound(t), NEXT_ROUND_MS);
@@ -109,15 +107,15 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     const i = G.turn, p = G.players[i];
     if (G.tphase === "draw"){
       const top = G.pile[G.pile.length - 1];
-      if (R.botTakesDiscard(p.hand, p.opened, top, G.melds)){ G.pile.pop(); p.hand.push(top); G.note = "take:" + i + ":" + R.cardName(top); }
+      if (R.botTakesDiscard(p.hand, p.opened, top, G.melds, R.rulesOf(t.rules))){ G.pile.pop(); p.hand.push(top); G.note = "take:" + i + ":" + R.cardName(top); }
       else if (!drawStock(t, p)) return endRound(t, -1);
       G.tphase = "play";
     }
     const bm = R.bestMelds(p.hand, true);
     if (bm.melds.length && (p.opened || bm.value >= 51)){
-      if (!p.opened) G.note = "open:" + i + ":" + bm.value;
+      if (!p.opened){ G.note = "open:" + i + ":" + bm.value; G.tl.openedNow = true; }
       p.opened = true;
-      bm.melds.forEach(cards => { const a = R.analyse(cards); remove(p, cards); G.melds.push({ id:Math.random(), owner:i, type:a.type, cards:a.cards, value:a.value }); });
+      bm.melds.forEach(cards => { const a = R.analyse(cards); remove(p, cards); G.tl.melds.push(a.cards); G.melds.push({ id:Math.random(), owner:i, type:a.type, cards:a.cards, value:a.value }); });
     }
     if (p.opened){
       let added = true;
@@ -126,7 +124,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
         for (const c of p.hand.slice()){
           if (c.j && p.hand.length > 2) continue;
           const m = G.melds.find(m => R.fitsMeld(m, c));
-          if (m){ R.addToMeld(m, [c]); remove(p, [c]); added = true; break; }
+          if (m){ R.addToMeld(m, [c]); remove(p, [c]); added = true; G.tl.added = true; break; }
         }
       }
     }
@@ -156,14 +154,14 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
         const cards = byIds(b.cards); if (cards.length !== (b.cards || []).length) return "no";
         const a = R.analyse(cards); if (!a) return "notMeld";
         remove(p, cards);
-        if (p.opened){ G.melds.push({ id:Math.random(), owner:i, type:a.type, cards:a.cards, value:a.value }); if (G.mustUse && cards.includes(G.mustUse)) G.mustUse = null; }
+        if (p.opened){ G.melds.push({ id:Math.random(), owner:i, type:a.type, cards:a.cards, value:a.value }); G.tl.melds.push(a.cards); if (G.mustUse && (cards.includes(G.mustUse) || t.rules === "classic")) G.mustUse = null; }
         else p.pending.push({ type:a.type, cards:a.cards, value:a.value });
         break;
       }
       case "open": {
         const v = p.pending.reduce((s, m) => s + m.value, 0); if (v < 51) return "needOpen";
-        p.pending.forEach(m => { G.melds.push({ id:Math.random(), owner:i, type:m.type, cards:m.cards, value:m.value }); if (G.mustUse && m.cards.includes(G.mustUse)) G.mustUse = null; });
-        p.pending = []; p.opened = true; G.note = "open:" + i + ":" + v; break;
+        p.pending.forEach(m => { G.melds.push({ id:Math.random(), owner:i, type:m.type, cards:m.cards, value:m.value }); G.tl.melds.push(m.cards); if (G.mustUse && (m.cards.includes(G.mustUse) || t.rules === "classic")) G.mustUse = null; });
+        p.pending = []; p.opened = true; G.tl.openedNow = true; G.note = "open:" + i + ":" + v; break;
       }
       case "cancel": p.pending.forEach(m => p.hand.push(...m.cards)); p.pending = []; break;
       case "add": {
@@ -171,8 +169,8 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
         const cards = byIds(b.cards), m = G.melds.find(x => String(x.id) === String(b.meld));
         if (!m || !cards.length) return "no";
         const r = R.addToMeld(m, cards); if (!r) return "cantAdd";
-        remove(p, cards); if (r !== true) p.hand.push(r);
-        if (G.mustUse && cards.includes(G.mustUse)) G.mustUse = null;
+        remove(p, cards); if (r !== true) p.hand.push(r); G.tl.added = true;
+        if (G.mustUse && cards.includes(G.mustUse) && t.rules !== "classic") G.mustUse = null;
         break;
       }
       case "discard": {
@@ -230,7 +228,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     const b = await readBody(req);
     if (url.pathname === "/kk/create"){
       if (tables.size > 300) return json(res, { error:"busy" }, 503), true;
-      const t = makeTable({ mode:b.mode, rounds:b.rounds }); const id = seatPlayer(t, b.name, b.look);
+      const t = makeTable({ mode:b.mode, rules:b.rules, rounds:b.rounds }); const id = seatPlayer(t, b.name, b.look);
       return json(res, { id, code:t.code }), true;
     }
     if (url.pathname === "/kk/join"){
@@ -250,8 +248,8 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     }
     if (url.pathname === "/kk/quick"){
       // join a public table that is still filling up, or open one that starts by itself in 20 seconds
-      let t = [...tables.values()].find(x => x.public && x.phase === "lobby" && x.seats.some(s => !s) && x.mode === (b.mode === "team" ? "team" : "solo"));
-      if (!t){ t = makeTable({ public:true, mode:b.mode, rounds:3 }); t.autoStartAt = Date.now() + 20000; }
+      let t = [...tables.values()].find(x => x.public && x.phase === "lobby" && x.seats.some(s => !s) && x.mode === (b.mode === "team" ? "team" : "solo") && x.rules === (b.rules === "classic" ? "classic" : "ours"));
+      if (!t){ t = makeTable({ public:true, mode:b.mode, rules:b.rules, rounds:3 }); t.autoStartAt = Date.now() + 20000; }
       const id = seatPlayer(t, b.name, b.look);
       if (t.seats.every(Boolean)) start(t); else push(t);
       return json(res, { id, code:t.code }), true;
@@ -263,7 +261,7 @@ module.exports = function makeKonkan({ json, readBody, cleanName, cleanLook }){
     if (url.pathname === "/kk/say"){ if (PHRASES.includes(b.k)) say(t, i, b.k); return json(res, { ok:1 }), true; }
     if (url.pathname === "/kk/start"){ if (t.hostId === b.id) start(t); return json(res, { ok:1 }), true; }
     if (url.pathname === "/kk/settings"){
-      if (t.hostId === b.id && t.phase === "lobby"){ if (b.mode) t.mode = b.mode === "team" ? "team" : "solo"; if ([1, 3, 5].includes(+b.rounds)) t.rounds = +b.rounds; push(t); }
+      if (t.hostId === b.id && t.phase === "lobby"){ if (b.mode) t.mode = b.mode === "team" ? "team" : "solo"; if (b.rules) t.rules = b.rules === "classic" ? "classic" : "ours"; if ([1, 3, 5].includes(+b.rounds)) t.rounds = +b.rounds; push(t); }
       return json(res, { ok:1 }), true;
     }
     if (url.pathname === "/kk/again"){
